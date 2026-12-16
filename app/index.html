@@ -113,6 +113,9 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .qlist li{display:flex;gap:8px;align-items:center}
 .qlist .n{flex:none;width:28px;text-align:center;font-weight:800;color:var(--navy)}
 .icon{border:0;background:var(--soft);border-radius:8px;min-width:44px;min-height:44px;font-weight:700}
+.f5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.etc{margin-top:6px;display:block;width:100%}
+.etc[hidden]{display:none}
 .qlist button.n{border:0;background:none;border-radius:8px;min-height:44px;width:36px;font-weight:800;color:var(--navy)}
 .qlist li.sel button.n{background:var(--navy);color:var(--on)}
 .qlist li.sel input{border-color:var(--navy)}
@@ -250,23 +253,27 @@ const FORMS=['시간','비용','건수','비율','규모','최초·순위'];
 const ATT=['적극성','창의성','주도성','성과지향','변화적응'];
 const FIT=['핵심가치·인재상','미션·비전','청렴·윤리'];
 const CON=['단독','주도','참여'];
+const TYPES=['공공','사기업','기타'],EMPS=['정규직','계약직','인턴','아르바이트','기타'];
+const typeL=c=>c.orgType==='기타'?(c.orgEtc||'기타 경험'):(c.orgType||'');
+const empL=c=>c.emp==='기타'?(c.empEtc||''):(c.emp||'');
+const role=c=>[c.job,empL(c)].filter(Boolean).join(' · ');
 const DEFQ=['1분 자기소개를 해 주세요','우리 기관(회사)에 지원한 이유는 무엇인가요','입사 후 이루고 싶은 목표는 무엇인가요','가장 큰 성과를 낸 경험을 말해 주세요','실패했던 경험과 극복 과정을 말해 주세요','갈등을 해결한 경험이 있나요','팀으로 협업해 목표를 이룬 경험을 말해 주세요','문제를 스스로 찾아 개선한 경험이 있나요','어려운 고객이나 민원인을 응대한 경험이 있나요','원칙과 효율 사이에서 고민한 경험이 있나요'];
 const SAMPLES=[
-{title:'민원 응대 매뉴얼 개편으로 처리 시간 단축',org:'OO공단',orgType:'공공',job:'행정 정규직',period:'2024.03 – 2024.12',
+{title:'민원 응대 매뉴얼 개편으로 처리 시간 단축',org:'OO공단',orgType:'공공',job:'행정',emp:'정규직',period:'2024.03 – 2024.12',
  situation:'같은 유형의 민원도 담당자마다 안내가 달라 재문의가 잦았다.',action:'자주 묻는 민원 40개 유형을 정리해 응대 매뉴얼과 답변 예시를 만들고, 팀 회의에서 공유했다.',result:'민원 1건당 평균 처리 시간이 줄고 재문의가 감소했다.',
  ach:[{a:'고객',f:'시간',t:'민원 1건당 평균 처리 시간 15분 → 9분',e:true},{a:'품질·리스크',f:'건수',t:'월 재문의 30건 → 12건',e:true}],con:'주도',
  comp:[{n:'의사소통능력',s:'문서작성능력',ev:'민원 40개 유형의 답변 예시를 문서로 정리'},{n:'문제해결능력',s:'문제처리능력',ev:'재문의 원인을 안내 편차로 짚고 표준화'},{n:'대인관계능력',s:'고객서비스능력',ev:'민원인 입장에서 안내 문구를 다시 씀'},{n:'조직이해능력',s:'업무이해능력',ev:'팀 공통 업무 흐름을 파악해 매뉴얼에 반영'}],
  att:['주도성','성과지향'],skills:'민원 응대, 행정 문서 작성',fit:[{k:'핵심가치·인재상',t:'고객 중심: 민원인이 한 번에 답을 듣게 함'}],
  pub:'민원 응대 매뉴얼을 표준화해 1건당 처리 시간을 약 40% 줄이며 고객서비스능력과 문서작성능력을 발휘했습니다.',
  pri:'고객 문의 대응 프로세스를 표준화해 처리 시간을 약 40% 단축하고 재문의를 절반 이하로 줄였습니다.',tip:'재문의 감소를 만족도나 비용(인력 시간)으로 바꿔 보면 연봉협상 보고서에서 더 강해져요.'},
-{title:'엑셀 자동화로 월간 실적 보고 시간 절감',org:'OO유통',orgType:'사기업',job:'영업지원 계약직',period:'2025.01 – 2025.06',
+{title:'엑셀 자동화로 월간 실적 보고 시간 절감',org:'OO유통',orgType:'사기업',job:'영업지원',emp:'계약직',period:'2025.01 – 2025.06',
  situation:'매달 지점별 실적을 손으로 옮겨 보고서를 만드느라 하루 가까이 걸렸다.',action:'원자료를 붙여 넣으면 표와 그래프가 만들어지는 엑셀 양식을 만들었다.',result:'보고서 작성 시간이 크게 줄고 입력 실수가 사라졌다.',
  ach:[{a:'비용·효율',f:'시간',t:'월간 보고서 작성 6시간 → 1시간',e:true},{a:'품질·리스크',f:'건수',t:'수기 입력 오류 0건 유지',e:false}],con:'단독',
  comp:[{n:'정보능력',s:'컴퓨터활용능력',ev:'함수와 피벗으로 자동 양식 제작'},{n:'수리능력',s:'도표작성능력',ev:'지점별 실적을 그래프로 시각화'},{n:'자원관리능력',s:'시간관리능력',ev:'반복 업무 시간을 줄여 다른 업무에 배분'}],
  att:['창의성','적극성'],skills:'엑셀 자동화, 실적 데이터 정리',fit:[],
  pub:'엑셀 자동화 양식을 만들어 월간 보고 시간을 약 6시간에서 1시간으로 줄이며 컴퓨터활용능력을 발휘했습니다.',
  pri:'보고 자동화로 월 5시간의 반복 업무를 없애고, 데이터 오류 없이 실적 리포트를 제공했습니다.',tip:'절약한 5시간에 무엇을 했는지 한 줄 더하면 성과지향이 또렷해져요.'},
-{title:'인턴 기간 사내 행사 참가 신청 절차 정리',org:'OO공사',orgType:'공공',job:'체험형 인턴',period:'2023.07 – 2023.08',
+{title:'인턴 기간 사내 행사 참가 신청 절차 정리',org:'OO공사',orgType:'공공',job:'교육 행사 지원',emp:'인턴',period:'2023.07 – 2023.08',
  situation:'사내 교육 행사 신청을 전화와 메일로 따로 받아 명단 관리가 어려웠다.',action:'온라인 신청서와 명단 정리표를 만들고 안내문을 작성했다.',result:'참가자 명단을 한 곳에서 관리하게 되었다.',
  ach:[{a:'조직·사람',f:'규모',t:'참가자 120명 신청 관리',e:true}],con:'참여',
  comp:[{n:'자원관리능력',s:'인적자원관리능력',ev:'참가자 명단과 일정을 한 표로 관리'},{n:'대인관계능력',s:'팀워크능력',ev:'담당 직원과 역할을 나눠 준비'}],
@@ -353,7 +360,7 @@ function renderHome(){
       <div class="bars">${cc.map(x=>`<div class="bar ${x.c?'':'zero'}"><span class="nm">${esc(x.n)}</span><div class="tr"><div class="fl" style="width:${x.c/max*100}%"></div></div><span class="ct">${x.c}</span></div>`).join('')}</div></div>
     <div>${zero.length?`<div class="warnbox"><h3>빈 역량 ${zero.length}개</h3><p>${zero.map(x=>esc(x.n)).join(', ')}을(를) 물으면 꺼낼 카드가 없어요.</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 채우러 가기</a></div>`:''}
       <div class="panel"><div class="row spread"><h2>최근 카드</h2><a href="#cards" style="color:var(--navy);font-weight:700">보관함 →</a></div>
-      <div style="display:grid;gap:10px;margin-top:12px">${recent.map(c=>`<button class="card" data-open="${esc(c.id)}" style="min-height:0"><h3>${esc(c.title)}</h3><span class="meta">${esc(c.org)} · ${esc(c.job)}</span></button>`).join('')}</div></div></div>
+      <div style="display:grid;gap:10px;margin-top:12px">${recent.map(c=>`<button class="card" data-open="${esc(c.id)}" style="min-height:0"><h3>${esc(c.title)}</h3><span class="meta">${esc([c.org,role(c)].filter(Boolean).join(' · '))}</span></button>`).join('')}</div></div></div>
   </div>`;
 }
 async function seed(){
@@ -368,7 +375,7 @@ function fillFilters(){
 function tile(c){
   const comp=c.comp||[],top=comp.slice(0,3),more=comp.length-3,a=(c.ach||[])[0];
   return `<button class="card" data-open="${esc(c.id)}">
-    <div class="row spread"><span class="meta">${esc(c.org)} · ${esc(c.orgType)}</span>${c.con?`<span class="badge">${esc(c.con)}</span>`:''}</div>
+    <div class="row spread"><span class="meta">${esc([c.org,typeL(c)].filter(Boolean).join(' · '))}</span>${c.con?`<span class="badge">${esc(c.con)}</span>`:''}</div>
     <h3>${esc(c.title)}</h3>
     ${c.memo?`<span class="memo">${esc(c.memo)}</span>`:''}
     ${a?`<div class="metric">${a.e?'약 ':''}${esc(a.t)}</div>`:''}
@@ -378,7 +385,7 @@ function tile(c){
 function renderCards(){
   fillFilters();
   const q=$('#fq').value.trim().toLowerCase(),fc=$('#fcomp').value,fa=$('#farea').value,fn=$('#fcon').value,fo=$('#forg').value;
-  const list=cards.filter(c=>(!q||JSON.stringify([c.title,c.memo,c.org,c.job,c.situation,c.action,c.result]).toLowerCase().includes(q))
+  const list=cards.filter(c=>(!q||JSON.stringify([c.title,c.memo,c.org,c.orgEtc,c.job,c.empEtc,c.situation,c.action,c.result]).toLowerCase().includes(q))
     &&(!fc||(c.comp||[]).some(v=>v.n===fc))&&(!fa||(c.ach||[]).some(v=>v.a===fa))&&(!fn||c.con===fn)&&(!fo||c.org===fo))
     .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   $('#cardsSub').textContent=cards.length?`전체 ${cards.length}장 중 ${list.length}장`:'아직 카드가 없어요';
@@ -391,7 +398,7 @@ const dlg=$('#dlg');
 function openCard(id){
   const c=cards.find(x=>x.id===id);if(!c)return;
   const comp=c.comp||[];
-  dlg.innerHTML=`<div class="dh"><div><h2>${esc(c.title)}</h2><span class="meta">${esc(c.org)} · ${esc(c.orgType)} · ${esc(c.job)} · ${esc(c.period)}</span>${c.memo?`<span class="memo" style="margin-top:6px">${esc(c.memo)}</span>`:''}</div>
+  dlg.innerHTML=`<div class="dh"><div><h2>${esc(c.title)}</h2><span class="meta">${esc([c.org,typeL(c),role(c),c.period].filter(Boolean).join(' · '))}</span>${c.memo?`<span class="memo" style="margin-top:6px">${esc(c.memo)}</span>`:''}</div>
     <button class="icon" data-close aria-label="닫기">✕</button></div>
   <div class="db">
     <div class="row spread"><div class="seg" role="group" aria-label="표현 방식"><button data-dm="public" aria-pressed="${mode==='public'}">공공 표현</button><button data-dm="private" aria-pressed="${mode==='private'}">사기업 표현</button></div>${c.con?`<span class="badge">기여도 ${esc(c.con)}</span>`:''}</div>
@@ -421,11 +428,12 @@ function openForm(c={}){
   dlg.innerHTML=`<form id="cf"><div class="dh"><h2>${isNew?'새 경험 카드':'카드 수정'}</h2><button type="button" class="icon" data-close aria-label="닫기">✕</button></div>
   <div class="db">
     <div><label for="f-title">경험 제목</label><input id="f-title" required value="${esc(c.title)}" placeholder="예: 민원 응대 매뉴얼 개편으로 처리 시간 단축"></div>
-    <div><label for="f-memo">메모 <span class="note">(선택, 나만 보는 기록)</span></label><input id="f-memo" value="${esc(c.memo)}" placeholder="언제, 어디서 일할 때인지. 예: 2024년 OO공단 민원팀, 입사 3개월 차"></div>
-    <div class="f4">
-      <div><label for="f-org">회사·기관</label><input id="f-org" value="${esc(c.org)}" placeholder="OO공단"></div>
-      <div><label for="f-type">구분</label>${sel(['공공','사기업'],c.orgType).replace('<select>','<select id="f-type">')}</div>
-      <div><label for="f-job">직무·고용 형태</label><input id="f-job" value="${esc(c.job)}" placeholder="행정 정규직"></div>
+    <div><label for="f-memo">메모 <span class="note">(선택, 나만 보는 기록)</span></label><input id="f-memo" value="${esc(c.memo)}" placeholder="언제, 어디서 한 경험인지. 예: 2024년 OO공단 민원팀 / 대학 2학년 사진동아리"></div>
+    <div class="f4 f5">
+      <div><label for="f-org">회사·기관·단체</label><input id="f-org" value="${esc(c.org)}" placeholder="OO공단, OO동아리"></div>
+      <div><label for="f-type">구분</label>${sel(TYPES,c.orgType,'선택').replace('<select>','<select id="f-type">')}<input id="f-type-etc" class="etc" value="${esc(c.orgEtc)}" placeholder="예: 대외활동, 동아리, 학교 프로젝트" aria-label="기타 구분 직접 입력"${c.orgType==='기타'?'':' hidden'}></div>
+      <div><label for="f-job">직무·역할</label><input id="f-job" value="${esc(c.job)}" placeholder="행정, 행사 기획 담당"></div>
+      <div><label for="f-emp">고용 형태</label>${sel(EMPS,c.emp,'선택').replace('<select>','<select id="f-emp">')}<input id="f-emp-etc" class="etc" value="${esc(c.empEtc)}" placeholder="예: 프리랜서, 해당 없음" aria-label="기타 고용 형태 직접 입력"${c.emp==='기타'?'':' hidden'}></div>
       <div><label for="f-period">기간</label><input id="f-period" value="${esc(c.period)}" placeholder="2024.03 – 2024.12"></div>
     </div>
     <div class="f4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -457,12 +465,13 @@ function openForm(c={}){
   <div class="df"><button type="button" class="btn plain" data-close>취소</button><button class="btn">${isNew?'카드 저장':'수정 저장'}</button></div></form>`;
   if(!dlg.open)dlg.showModal();
   const f=$('#cf');
+  [['f-type','f-type-etc'],['f-emp','f-emp-etc']].forEach(([a,b])=>{const x=$('#'+a),y=$('#'+b);x.onchange=()=>{y.hidden=x.value!=='기타';if(!y.hidden)y.focus()}});
   f.onsubmit=async e=>{
     e.preventDefault();
     const v=id=>$('#'+id).value.trim();
     const rows=k=>$$(`[data-row="${k}"]`,f);
     const out={...c,id:c.id||uid(),createdAt:c.createdAt||Date.now(),
-      title:v('f-title'),org:v('f-org'),orgType:$('#f-type').value,job:v('f-job'),period:v('f-period'),
+      title:v('f-title'),org:v('f-org'),orgType:$('#f-type').value,orgEtc:$('#f-type').value==='기타'?v('f-type-etc'):'',job:v('f-job'),emp:$('#f-emp').value,empEtc:$('#f-emp').value==='기타'?v('f-emp-etc'):'',period:v('f-period'),
       situation:v('f-sit'),action:v('f-act'),result:v('f-res'),
       ach:rows('ach').map(r=>{const s=$$('select',r),i=$$('input',r);return{a:s[0].value,f:s[1].value,t:i[0].value.trim(),e:i[1].checked}}).filter(a=>a.t),
       con:(f.querySelector('[name=con]:checked')||{}).value||'',
@@ -507,7 +516,7 @@ function ivPrompt(){
 7. 카드가 충분히 강하거나 남은 질문 횟수가 0이면 questions를 빈 배열로 하고 done을 true로 한다.
 8. pub은 공공기관 지원용 NCS 표현, pri는 사기업 지원용 비즈니스 성과 표현으로 각각 한 문장. 사용자가 말한 사실만 쓴다.
 9. tip은 점수나 등급 없이, 카드를 더 강하게 만들 제안 한 가지.
-10. orgType은 기관명으로 분명할 때만 "공공" 또는 "사기업", 아니면 "".
+10. orgType은 회사·기관에서 한 경험이면 기관명으로 분명할 때만 "공공" 또는 "사기업"으로 쓴다. 동아리, 대외활동, 학교 수업·프로젝트, 봉사, 공모전처럼 회사·기관 밖의 경험이면 "기타"로 하고 orgEtc에 그 종류를 짧게 쓴다(예: "대외활동"). 분명하지 않으면 "". job에는 직무나 맡은 역할만 쓴다. emp는 고용 형태로, 사용자가 말했을 때만 정규직, 계약직, 인턴, 아르바이트, 기타 중 하나를 쓴다. 목록에 없으면 "기타"로 하고 empEtc에 쓴다(예: "프리랜서"). 고용 관계가 없는 활동이면 emp는 "".
 11. understood는 경험을 어떻게 이해했고 어떤 역량 방향이 보이는지 1~2문장, 해요체.
 
 목록
@@ -522,12 +531,12 @@ ${qa||'(없음)'}
 남은 질문 횟수: ${left}
 
 아래 JSON 하나만 답한다.
-{"understood":"","card":{"title":"","org":"","orgType":"","job":"","period":"","situation":"","action":"","result":"","ach":[{"a":"","f":"","t":"","e":false}],"con":"","comp":[{"n":"","s":"","ev":""}],"att":[],"skills":"","fit":[{"k":"","t":""}],"pub":"","pri":"","tip":""},"questions":[{"q":"","why":""}],"done":false}`;
+{"understood":"","card":{"title":"","org":"","orgType":"","orgEtc":"","job":"","emp":"","empEtc":"","period":"","situation":"","action":"","result":"","ach":[{"a":"","f":"","t":"","e":false}],"con":"","comp":[{"n":"","s":"","ev":""}],"att":[],"skills":"","fit":[{"k":"","t":""}],"pub":"","pri":"","tip":""},"questions":[{"q":"","why":""}],"done":false}`;
 }
 function clean(c){
   c=c&&typeof c==='object'?c:{};
   const s=v=>typeof v==='string'?v.trim():'',inL=(v,l)=>l.includes(v)?v:'',arr=v=>Array.isArray(v)?v:[];
-  return{title:s(c.title),org:s(c.org),orgType:inL(c.orgType,['공공','사기업']),job:s(c.job),period:s(c.period),
+  return{title:s(c.title),org:s(c.org),orgType:inL(c.orgType,TYPES),orgEtc:c.orgType==='기타'?s(c.orgEtc):'',job:s(c.job),emp:inL(c.emp,EMPS),empEtc:c.emp==='기타'?s(c.empEtc):'',period:s(c.period),
     situation:s(c.situation),action:s(c.action),result:s(c.result),
     ach:arr(c.ach).map(a=>({a:inL(a&&a.a,AREAS)||AREAS[5],f:inL(a&&a.f,FORMS)||FORMS[2],t:s(a&&a.t),e:!!(a&&a.e)})).filter(a=>a.t).slice(0,3),
     con:inL(c.con,CON),
@@ -578,7 +587,7 @@ function renderIv(){
   m.scrollTop=m.scrollHeight;
   const box=$('#ivIn');
   if(iv.busy){box.innerHTML='';}
-  else if(!iv.story){box.innerHTML=`<div><label for="ivMemo">메모 <span class="note">(선택, 나만 보는 기록)</span></label><input id="ivMemo" placeholder="언제, 어디서 일할 때인지 적어 두세요. 예: 2024년 OO공단 민원팀, 입사 3개월 차"></div><label for="ivStory">내 경험</label><textarea id="ivStory" rows="6" placeholder="예: 공단에서 민원 업무를 하면서 같은 질문에도 직원마다 안내가 달라 재문의가 많았어요. 그래서 자주 묻는 질문을 모아 응대 매뉴얼을 만들고 팀에 공유했어요. 그 뒤로 민원 처리가 빨라졌어요."></textarea>
+  else if(!iv.story){box.innerHTML=`<div><label for="ivMemo">메모 <span class="note">(선택, 나만 보는 기록)</span></label><input id="ivMemo" placeholder="언제, 어디서 한 경험인지 적어 두세요. 예: 2024년 OO공단 민원팀 / 대학 2학년 사진동아리"></div><label for="ivStory">내 경험</label><textarea id="ivStory" rows="6" placeholder="예: 공단에서 민원 업무를 하면서 같은 질문에도 직원마다 안내가 달라 재문의가 많았어요. 그래서 자주 묻는 질문을 모아 응대 매뉴얼을 만들고 팀에 공유했어요. 그 뒤로 민원 처리가 빨라졌어요."></textarea>
     <div class="row spread"><button class="btn plain" data-ivform>직접 입력으로 만들기</button><button class="btn" data-ivgo>분석하기</button></div>`;}
   else if(iv.qs.length){box.innerHTML=`<p class="note" style="margin:0">모르는 질문은 비워 두면 건너뛰어요. (질문 ${iv.rounds.length+1} / ${MAXR}회차)</p>`
     +iv.qs.map((q,i)=>`<div><label for="iva${i}"></label><textarea id="iva${i}" rows="2"></textarea><span class="note"></span></div>`).join('')
@@ -625,7 +634,7 @@ const aiErr=e=>e&&e.code==='no_ai'?'이 화면에서는 AI를 쓸 수 없어요.
 function cardBrief(c){
   const j=(a,f)=>(a||[]).map(f).filter(Boolean).join('; ');
   return `[id:${c.id}] ${c.title}
-- 경력: ${[c.org,c.orgType,c.job,c.period].filter(Boolean).join(' / ')}
+- 경력: ${[c.org,typeL(c),role(c),c.period].filter(Boolean).join(' / ')}
 - 상황: ${c.situation||''} / 행동: ${c.action||''} / 결과: ${c.result||''}
 - 업적: ${j(c.ach,a=>(a.e?'약 ':'')+a.t)} (기여도: ${c.con||'-'})
 - 역량: ${j(c.comp,v=>`${v.n}›${v.s}: ${v.ev}`)}
@@ -685,7 +694,7 @@ function resHTML(r,kind,lim){
     ${r.comps.length?`<div><h3>요구 역량</h3><ul class="plain">${r.comps.map(v=>`<li><b>${esc(pName(v.n))}</b>${v.s?' › '+esc(v.s):''}<span class="ev">${esc(v.why)}</span></li>`).join('')}</ul></div>`:''}
     <div><h3>추천 카드</h3>${r.picks.map((p,i)=>{const c=cards.find(x=>x.id===p.id);return c?`<div class="pick">
         <div class="row spread"><b>${i+1}. ${esc(c.title)}</b><span class="badge${p.level==='보완 필요'?' wb':''}">${esc(p.level)}</span></div>
-        <span class="meta">${esc(c.org)} · ${esc(c.job)}${p.n?` · 어필할 관점: ${esc(pName(p.n))}${p.s?' › '+esc(p.s):''}`:''}</span>
+        <span class="meta">${esc([c.org,role(c)].filter(Boolean).join(' · '))}${p.n?` · 어필할 관점: ${esc(pName(p.n))}${p.s?' › '+esc(p.s):''}`:''}</span>
         ${p.why.length?`<ul class="why">${p.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
         <button class="btn plain sm" data-open="${esc(c.id)}">카드 보기</button></div>`:`<p class="note">추천했던 카드가 보관함에 없어요. 다시 준비해 주세요.</p>`}).join('')||'<p class="note">이 질문에 맞는 카드를 찾지 못했어요.</p>'}</div>
     ${r.gap?`<div class="warnbox" style="margin:0"><h3>채우면 좋은 경험</h3><p>${esc(r.gap)}</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 카드 만들기</a></div>`:''}
