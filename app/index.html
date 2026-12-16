@@ -114,6 +114,7 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .qlist .n{flex:none;width:28px;text-align:center;font-weight:800;color:var(--navy)}
 .icon{border:0;background:var(--soft);border-radius:8px;min-width:44px;min-height:44px;font-weight:700}
 .f5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.estb{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:700;color:var(--mut);vertical-align:2px}
 .etc{margin-top:6px;display:block;width:100%}
 .etc[hidden]{display:none}
 .qlist button.n{border:0;background:none;border-radius:8px;min-height:44px;width:36px;font-weight:800;color:var(--navy)}
@@ -379,7 +380,7 @@ function tile(c){
     <div class="row spread"><span class="meta">${esc([c.org,typeL(c)].filter(Boolean).join(' · '))}</span>${c.con?`<span class="badge">${esc(c.con)}</span>`:''}</div>
     <h3>${esc(c.title)}</h3>
     ${c.memo?`<span class="memo">${esc(c.memo)}</span>`:''}
-    ${a?`<div class="metric">${est(a)?'약 ':''}${esc(a.t)}</div>`:''}
+    ${a?`<div class="metric">${esc(a.t)}${est(a)?' <span class="estb">추정</span>':''}</div>`:''}
     <div class="chips">${top.map(v=>`<span class="chip">${esc(pName(v.n))}</span>`).join('')}${more>0?`<span class="chip">+${more} 더보기</span>`:''}</div>
     ${c.sample?'<span class="note">시연용 예시 카드</span>':''}</button>`;
 }
@@ -406,7 +407,7 @@ function openCard(id){
     <p class="quote">${esc(mode==='private'?(c.pri||c.pub):(c.pub||c.pri))||'<span class="note">대표 문장이 아직 없어요</span>'}</p>
     ${c.situation||c.action||c.result?`<div class="f4" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><label>상황</label>${esc(c.situation)}</div><div><label>행동</label>${esc(c.action)}</div><div><label>결과</label>${esc(c.result)}</div></div>`:''}
     <div class="tiers">
-      <div class="tier"><h3>업적</h3><ul>${(c.ach||[]).map(a=>`<li><b>${est(a)?'약 ':''}${esc(a.t)}</b><span class="ev">${esc(a.a)} · ${esc(a.f)}${est(a)?' · 함께 추정한 값':''}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
+      <div class="tier"><h3>업적</h3><ul>${(c.ach||[]).map(a=>`<li><b>${esc(a.t)}</b>${est(a)?' <span class="estb">추정</span>':''}<span class="ev">${esc(a.a)} · ${esc(a.f)}${est(a)?' · 답변에서는 숫자 앞에 \'약\'을 붙여요':''}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
       <div class="tier"><h3>역량</h3><ul>${comp.map((v,i)=>`<li${i>2?' class="more" hidden':''}><b>${esc(pName(v.n))}</b> › ${esc(v.s)}<span class="ev">${esc(v.ev)}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul>
         ${comp.length>3?`<button class="btn plain" data-more style="margin-top:10px">관점 ${comp.length-3}개 더보기</button>`:''}
         ${(c.att||[]).length?`<div class="chips" style="margin-top:12px">${c.att.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:''}
@@ -421,7 +422,7 @@ function openCard(id){
 
 /* ---------- 카드 입력 폼 ---------- */
 const sel=(list,v,ph)=>`<select>${ph?`<option value="">${ph}</option>`:''}${list.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
-const achRow=(a={})=>`<div class="r" data-row="ach">${sel(AREAS,a.a)}${sel(FORMS,a.f)}<input type="text" placeholder="예: 처리 시간 15분 → 9분" value="${esc(a.t)}" aria-label="지표 내용"><label class="est"><input type="checkbox"${est(a)?' checked':''}>약</label><button type="button" class="icon" data-rm aria-label="줄 삭제">✕</button></div>`;
+const achRow=(a={})=>`<div class="r" data-row="ach">${sel(AREAS,a.a)}${sel(FORMS,a.f)}<input type="text" placeholder="예: 처리 시간 15분 → 9분" value="${esc(a.t)}" aria-label="지표 내용"><label class="est"><input type="checkbox"${est(a)?' checked':''}>추정</label><button type="button" class="icon" data-rm aria-label="줄 삭제">✕</button></div>`;
 const compRow=(v={})=>{const n=v.n||NCS[0].n,subs=NCS.find(x=>x.n===n).s;return `<div class="r c3" data-row="comp">${sel(NCS.map(x=>x.n),n)}${sel(subs,v.s)}<input type="text" placeholder="근거 한 줄" value="${esc(v.ev)}" aria-label="근거"><button type="button" class="icon" data-rm aria-label="줄 삭제">✕</button></div>`};
 const fitRow=(f={})=>`<div class="r c2" data-row="fit">${sel(FIT,f.k)}<input type="text" placeholder="예: 고객 중심 가치와 연결되는 행동" value="${esc(f.t)}" aria-label="연결 내용"><button type="button" class="icon" data-rm aria-label="줄 삭제">✕</button></div>`;
 function openForm(c={}){
@@ -442,7 +443,7 @@ function openForm(c={}){
       <div><label for="f-act">행동</label><textarea id="f-act">${esc(c.action)}</textarea></div>
       <div><label for="f-res">결과</label><textarea id="f-res">${esc(c.result)}</textarea></div>
     </div>
-    <fieldset><legend>업적</legend><p class="note" style="margin:0">성과 영역 · 지표 형태 · 내용. 함께 추정한 숫자는 '약'에 표시하세요.</p>
+    <fieldset><legend>업적</legend><p class="note" style="margin:0">성과 영역 · 지표 형태 · 내용. 정확하지 않은 숫자는 '추정'에 표시하면 자소서·면접 답변에서 숫자 앞에 '약'을 붙여 줘요.</p>
       <div class="dyn" id="d-ach">${(c.ach&&c.ach.length?c.ach:[{}]).map(achRow).join('')}</div>
       <div class="row spread"><button type="button" class="btn plain" data-add="ach">업적 추가</button>
         <div class="row" role="radiogroup" aria-label="기여도"><span class="note">기여도</span>${CON.map(x=>`<label class="est"><input type="radio" name="con" value="${x}"${(c.con||'주도')===x?' checked':''}>${x}</label>`).join('')}</div></div>
@@ -509,13 +510,13 @@ function ivPrompt(){
 
 규칙
 1. 사용자가 말한 사실만 쓴다. 숫자, 기관명, 기간, 결과를 지어내지 않는다. 모르는 칸은 빈 문자열로 둔다.
-2. 업적(ach)의 숫자는 사용자가 말한 값만 쓴다. "한 30분쯤"처럼 대략 말한 값이면 e를 true로 한다(예: "한 30분쯤" → "약 30분"). e는 숫자 자체가 추정치일 때만 true다. "절반 이상", "두 배", "대부분"처럼 사용자가 말한 표현은 그대로 쓰고 e는 false로 한다. 기간·횟수를 나타내는 숫자(예: "1분기 만에")만 있고 성과 숫자가 추정치가 아니면 e는 false. t에 숫자가 없으면 e는 false로 한다. 숫자가 없으면 t에 결과를 짧게 쓰고, 그 숫자를 끌어낼 질문을 한다. 업적은 최대 3개.
+2. 업적(ach)의 숫자는 사용자가 말한 값만 쓴다. "한 30분쯤"처럼 대략 말한 값이면 e를 true로 한다(예: "한 30분쯤" → t에는 "30분"으로 쓰고 e는 true). t에는 "약"을 쓰지 않는다. e는 숫자 자체가 추정치일 때만 true다. "절반 이상", "두 배", "대부분"처럼 사용자가 말한 표현은 그대로 쓰고 e는 false로 한다. 기간·횟수를 나타내는 숫자(예: "1분기 만에")만 있고 성과 숫자가 추정치가 아니면 e는 false. t에 숫자가 없으면 e는 false로 한다. 숫자가 없으면 t에 결과를 짧게 쓰고, 그 숫자를 끌어낼 질문을 한다. 업적은 최대 3개.
 3. a, f, con, n, s, att, k는 아래 목록에 있는 값만 글자 그대로 쓴다.
 4. 한 경험에서 드러나는 역량 관점을 근거가 강한 순서로 최대 5개 찾고, ev에는 근거가 된 사용자의 행동을 한 줄로 쓴다.
 5. situation, action, result는 각각 1~2문장으로 정리한다.
 6. 질문(questions)은 카드의 빈칸이나 약한 부분을 채우기 위한 것이다. 우선순위: 전후 비교 숫자 → 빈도·시간·규모 → 본인 역할과 기여 범위 → 시작한 이유와 어려움을 넘은 방법 → 조직의 핵심가치·미션과의 연결. 한 질문에는 한 가지만 묻고, 답하기 쉽게 예를 들어 준다. 한 번에 최대 3개. 이미 답했거나 건너뛴 질문은 다시 묻지 않는다. 회사·기관명, 구분, 직무, 고용 형태, 기간은 사용자가 직접 입력하는 선택 칸이므로 묻지 않고, 말하지 않았으면 비워 둔다. 친근한 해요체로 쓴다.
 7. 카드가 충분히 강하거나 남은 질문 횟수가 0이면 questions를 빈 배열로 하고 done을 true로 한다.
-8. pub은 공공기관 지원용 NCS 표현, pri는 사기업 지원용 비즈니스 성과 표현으로 각각 한 문장. 사용자가 말한 사실만 쓴다.
+8. pub은 공공기관 지원용 NCS 표현, pri는 사기업 지원용 비즈니스 성과 표현으로 각각 한 문장. 사용자가 말한 사실만 쓴다. e가 true인 숫자는 문장에서 그 숫자 바로 앞에 '약'을 붙인다.
 9. tip은 점수나 등급 없이, 카드를 더 강하게 만들 제안. 기여 범위를 정리하면서 애매하거나 아쉬운 점이 있으면 그것을 먼저 쓴다(최대 2문장).
 10. orgType은 회사·기관에서 한 경험이면 기관명으로 분명할 때만 "공공" 또는 "사기업"으로 쓴다. 동아리, 대외활동, 학교 수업·프로젝트, 봉사, 공모전처럼 회사·기관 밖의 경험이면 "기타"로 하고 orgEtc에 그 종류를 짧게 쓴다(예: "대외활동"). 분명하지 않으면 "". job에는 직무나 맡은 역할만 쓴다. emp는 고용 형태로, 사용자가 말했을 때만 정규직, 계약직, 인턴, 아르바이트, 기타 중 하나를 쓴다. 목록에 없으면 "기타"로 하고 empEtc에 쓴다(예: "프리랜서"). 고용 관계가 없는 활동이면 emp는 "".
 11. understood는 경험을 어떻게 이해했고 어떤 역량 방향이 보이는지 1~2문장, 해요체.
@@ -608,7 +609,7 @@ function renderPv(){
   $('#pvBar').style.width=n/items.length*100+'%';
   $('#pvCheck').innerHTML=items.map(x=>`<li class="${x[1]?'ok':''}">${esc(x[0])}</li>`).join('');
   $('#pvBody').innerHTML=!c?'':`<div class="pv">
-    ${c.ach.length?`<h3>업적</h3><ul>${c.ach.map(a=>`<li><b>${est(a)?'약 ':''}${esc(a.t)}</b> <span class="ev">${esc(a.a)} · ${esc(a.f)}</span></li>`).join('')}</ul>`:''}
+    ${c.ach.length?`<h3>업적</h3><ul>${c.ach.map(a=>`<li><b>${esc(a.t)}</b>${est(a)?' <span class="estb">추정</span>':''} <span class="ev">${esc(a.a)} · ${esc(a.f)}</span></li>`).join('')}</ul>`:''}
     ${c.comp.length?`<h3>역량</h3><div class="chips">${c.comp.slice(0,3).map(v=>`<span class="chip">${esc(v.n)} › ${esc(v.s)}</span>`).join('')}${c.comp.length>3?`<span class="chip">+${c.comp.length-3}</span>`:''}</div>`:''}
     ${c.situation?`<h3>상황 · 행동 · 결과</h3><p>${esc(c.situation)}</p><p>${esc(c.action)}</p><p>${esc(c.result)}</p>`:''}
     ${c.tip?`<div class="tip"><b>보완 팁</b> ${esc(c.tip)}</div>`:''}</div>`;
@@ -639,7 +640,7 @@ function cardBrief(c){
   return `[id:${c.id}] ${c.title}
 - 경력: ${[c.org,typeL(c),role(c),c.period].filter(Boolean).join(' / ')}
 - 상황: ${c.situation||''} / 행동: ${c.action||''} / 결과: ${c.result||''}
-- 업적: ${j(c.ach,a=>(est(a)?'약 ':'')+a.t)} (기여도: ${c.con||'-'})
+- 업적: ${j(c.ach,a=>a.t+(est(a)?' (추정치)':''))} (기여도: ${c.con||'-'})
 - 역량: ${j(c.comp,v=>`${v.n}›${v.s}: ${v.ev}`)}
 - 태도: ${(c.att||[]).join(', ')} / 직무수행능력: ${c.skills||''}
 - 조직적합도: ${j(c.fit,f=>`${f.k}: ${f.t}`)}`;
@@ -651,7 +652,7 @@ function matchPrompt(q,kind,lim,used){
   return `너는 공공기관(NCS)과 사기업 채용 평가 기준을 잘 아는 커리어 코치다. 지원자가 쌓아 둔 경험 카드 중에서 질문에 가장 잘 맞는 경험을 골라 ${kind==='essay'?'자소서':'면접'} 준비를 돕는다.
 
 규칙
-1. 카드에 적힌 사실만 쓴다. 숫자, 기관명, 기간, 결과를 지어내지 않는다. 카드에 '약'이 붙은 숫자는 답변에서도 '약'을 붙인다.
+1. 카드에 적힌 사실만 쓴다. 숫자, 기관명, 기간, 결과를 지어내지 않는다. 업적에 (추정치)라고 표시된 숫자는 답변에서 그 숫자 바로 앞에 '약'을 붙여 자연스럽게 쓴다(예: '처리 시간을 약 40% 줄였습니다'). '절반 이상'처럼 이미 대략적인 표현은 그대로 쓴다.
 2. intent는 질문이 확인하려는 것을 1~2문장으로 쓴다.
 3. comps는 질문이 묻는 NCS 직업기초능력(n)과 세부 요소(s) 최대 3개. why에 그렇게 본 이유를 한 줄로 쓴다. n과 s는 아래 목록의 값만 글자 그대로 쓴다. 규정·법·절차 준수(준법)는 직업윤리 › 공동체윤리, 근면·정직·성실은 근로윤리이다.
 4. picks는 카드 목록의 id만 쓴다. 잘 맞는 순서로 최대 3장. n과 s는 그 카드에서 어필할 역량 관점이다. level은 "잘 맞음" 또는 "보완 필요". why에는 매칭 근거 2~3개를 "질문의 요구 → 카드의 사실" 형태의 짧은 문장으로 쓴다.
