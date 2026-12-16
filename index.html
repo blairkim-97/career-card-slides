@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커리어 카드 발표 자료</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#141a26;--mut:#5b6476;--line:#e2e6ee;--soft:#f4f6fa;--navy:#1d3a8a;--navyd:#152b68;--tint:#e8eefc;--warn:#b8430b;--warnbg:#fff3ea;--ok:#1f7a4d;--okbg:#e9f6ef}
+html,body{height:100%;background:#0b1220;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.slide{position:absolute;inset:0;padding:56px 76px 64px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.kick{font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--navy);margin-bottom:10px}
+h1{font-size:64px;line-height:1.15;letter-spacing:-.02em}
+h2{font-size:38px;line-height:1.25;letter-spacing:-.02em;margin-bottom:8px}
+h3{font-size:22px;margin-bottom:8px;letter-spacing:-.01em}
+p,li,td,th{font-size:20px;line-height:1.55}
+.lead{font-size:22px;color:var(--mut);margin-bottom:26px}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;min-height:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.box.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.box.navy .mut{color:#c9d5f5}
+.box.tint{background:var(--tint);border-color:#cbd7f5}
+.box.warn{background:var(--warnbg);border-color:#f3cdb5}
+.box.ok{background:var(--okbg);border-color:#bfe3cf}
+.box p,.box li{font-size:18px}
+.mut{color:var(--mut)}
+.big{font-size:52px;font-weight:800;color:var(--navy);line-height:1.1;letter-spacing:-.02em}
+.em{color:var(--navy);font-weight:800}
+ul.dot{list-style:none;display:grid;gap:10px}
+ul.dot li{padding-left:22px;position:relative}
+ul.dot li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--navy)}
+ul.chk{list-style:none;display:grid;gap:8px}
+ul.chk li::before{content:"✓ ";color:var(--navy);font-weight:800}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:17px;vertical-align:top}
+th{background:var(--soft);font-weight:800;color:var(--navyd)}
+td.hl{background:var(--tint);font-weight:700;color:var(--navyd)}
+.tag{display:inline-block;border:1px solid #cbd7f5;background:var(--tint);color:var(--navyd);border-radius:999px;padding:3px 12px;font-size:15px;font-weight:700;margin:3px 4px 3px 0}
+.tag.w{border-color:#f3cdb5;background:var(--warnbg);color:var(--warn)}
+.tag.g{border-color:#bfe3cf;background:var(--okbg);color:var(--ok)}
+.flow{display:flex;align-items:stretch;gap:12px}
+.flow>.box{flex:1}
+.arr{display:flex;align-items:center;font-size:30px;color:var(--navy);font-weight:800}
+.step{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;align-items:center;justify-content:center;font-weight:800;font-size:17px;margin-bottom:10px}
+.note{font-size:14px;color:var(--mut);margin-top:auto;padding-top:10px}
+.foot{position:absolute;left:76px;right:76px;bottom:22px;display:flex;justify-content:space-between;font-size:13px;color:#9aa3b5}
+/* cover */
+.cover{background:linear-gradient(135deg,#152b68 0%,#1d3a8a 60%,#2e55c0 100%);color:#fff}
+.cover .kick{color:#b9ccff}
+.cover .foot{color:#9fb3e8}
+.cover .sub{font-size:26px;line-height:1.6;color:#dfe7ff;margin-top:26px;max-width:960px}
+.cover .meta{margin-top:auto;font-size:19px;color:#c9d5f5}
+.deco{position:absolute;right:70px;top:150px;display:grid;gap:14px;transform:rotate(-6deg)}
+.deco div{width:280px;height:96px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:16px 18px;font-size:17px;color:#fff}
+.deco div b{display:block;font-size:13px;color:#b9ccff;margin-bottom:4px}
+/* toc */
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;counter-reset:t}
+.toc div{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0;font-size:22px}
+.toc b{color:var(--navy);font-size:20px;min-width:34px}
+/* section divider */
+.sec{background:var(--soft)}
+.sec h1{font-size:58px}
+.sec .num{font-size:120px;font-weight:900;color:#d5def3;line-height:1}
+/* mock screens */
+.mock{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(20,26,38,.08)}
+.mock .bar{background:var(--navy);color:#fff;padding:10px 16px;font-size:14px;font-weight:800;display:flex;gap:16px;align-items:center}
+.mock .bar span{font-weight:600;opacity:.75}
+.mock .bar span.on{opacity:1;background:#fff;color:var(--navy);border-radius:6px;padding:2px 8px}
+.mock .in{padding:16px 18px;display:grid;gap:10px}
+.mock .in p,.mock .in li{font-size:15px;line-height:1.55}
+.mock h4{font-size:13px;color:var(--mut);font-weight:800;margin-bottom:2px}
+.mock .t{font-size:19px;font-weight:800}
+.ans{background:var(--soft);border-left:4px solid var(--navy);border-radius:8px;padding:10px 14px}
+.pick{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+/* bars */
+.bars{display:grid;gap:12px}
+.bars .r{display:grid;grid-template-columns:330px 1fr 56px;align-items:center;gap:14px;font-size:17px}
+.bars .tr{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bars .fl{height:100%;background:var(--navy);border-radius:6px}
+.bars .v{font-weight:800;color:var(--navy);text-align:right}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
+.tl div{border-radius:12px;padding:12px 10px;background:var(--soft);border:1px solid var(--line);font-size:14px;line-height:1.45;min-height:150px}
+.tl div b{display:block;font-size:15px;margin-bottom:6px;color:var(--navyd)}
+.tl div.done{background:var(--okbg);border-color:#bfe3cf}
+.tl div.now{background:var(--tint);border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.tl div.pres{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tl div.pres b{color:#fff}
+.tl i{display:block;font-style:normal;font-weight:800;font-size:12px;margin-top:8px}
+.tl .done i{color:var(--ok)}
+/* controls */
+.ctl{position:fixed;bottom:14px;right:18px;display:flex;gap:8px;align-items:center;z-index:5;opacity:.35;transition:opacity .2s}
+.ctl:hover,.ctl:focus-within{opacity:1}
+.ctl button{background:#1e2a44;color:#fff;border:1px solid #33456b;border-radius:8px;min-width:44px;min-height:40px;font-size:16px;cursor:pointer;padding:0 12px}
+.ctl span{color:#c9d5f5;font-size:14px;min-width:64px;text-align:center}
+.prog{position:fixed;left:0;top:0;height:4px;background:#5d84ee;z-index:5;transition:width .25s}
+@media print{
+  html,body{overflow:visible;background:#fff;height:auto}
+  .stage{position:static;transform:none!important;box-shadow:none;width:1280px;height:auto;background:none}
+  .slide{position:relative;display:flex!important;width:1280px;height:720px;page-break-after:always;break-after:page}
+  .ctl,.prog{display:none}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<main class="stage" id="stage" aria-live="polite">
+
+<!-- 1 표지 -->
+<section class="slide cover">
+  <div class="kick">제주 콘텐츠 AI 부트캠프 · 결과 발표</div>
+  <h1>커리어 카드</h1>
+  <p class="sub">경험 카드를 한 번 쌓아 두면,<br>이직할 땐 <b>이력서·자소서·면접 준비</b>에,<br>회사에 남을 땐 <b>연봉협상 보고서</b>에 씁니다.</p>
+  <div class="deco" aria-hidden="true">
+    <div><b>업적</b>민원 처리 시간 15분 → 9분</div>
+    <div><b>역량</b>문제해결능력 › 문제처리능력</div>
+    <div><b>조직적합도</b>고객 중심 · 한 번에 답을 듣게 함</div>
+  </div>
+  <p class="meta">AI 경험 인터뷰 기반 커리어 관리 웹앱 · 2026. 12. 23.</p>
+</section>
+
+<!-- 2 목차 -->
+<section class="slide">
+  <div class="kick">CONTENTS</div>
+  <h2>오늘 이야기할 순서</h2>
+  <div class="body">
+    <div class="toc">
+      <div><b>01</b>왜 만들었나 — 계기와 문제</div>
+      <div><b>06</b>지금까지 만든 것 — 구현 현황</div>
+      <div><b>02</b>누구를 위한 서비스인가</div>
+      <div><b>07</b>어떻게 만들었나 — 도구와 과정</div>
+      <div><b>03</b>어떻게 해결하나 — 발굴·기록·활용</div>
+      <div><b>08</b>뒷받침 설문 — 설계와 중간 결과</div>
+      <div><b>04</b>경험 카드와 AI 원칙</div>
+      <div><b>09</b>일정과 다음 단계</div>
+      <div><b>05</b>사용 흐름과 화면 구성</div>
+      <div><b>10</b>기대 효과와 앞으로의 계획</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 섹션 -->
+<section class="slide sec">
+  <div class="body" style="justify-content:center">
+    <div class="num">01</div>
+    <h1>왜 만들었나</h1>
+    <p class="lead">경험은 있는데, 꺼내 쓰기가 어렵다</p>
+  </div>
+</section>
+
+<!-- 4 계기 -->
+<section class="slide">
+  <div class="kick">01 · 만든 계기</div>
+  <h2>여러 곳에서 일했지만, 경험은 흩어져 있었다</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="box">
+        <div class="big">5곳</div>
+        <h3 style="margin-top:8px">내 경력</h3>
+        <p>공기업 인턴 3회 · 공직유관기관 정규직 1회 · 사기업 계약직 1회</p>
+        <p class="mut" style="margin-top:8px">지원할 때마다 기억을 더듬어 처음부터 다시 정리해야 했다</p>
+      </div>
+      <div class="box">
+        <div class="big">평가</div>
+        <h3 style="margin-top:8px">회사 안에서도 필요했다</h3>
+        <p>연봉표가 정해진 공공기관도 다면평가 등급에 따라 인센티브가 달라졌다</p>
+        <p class="mut" style="margin-top:8px">팀장 면담에서 보여 줄 정리된 성과 자료가 없었다</p>
+      </div>
+      <div class="box">
+        <div class="big">주변</div>
+        <h3 style="margin-top:8px">같은 고민을 듣는다</h3>
+        <p>"경험은 있는데 뭘 써야 할지 모르겠다"</p>
+        <p>"면접에서 준비한 걸 다 못 보여 줬다"</p>
+        <p>"평가 시즌에 내세울 근거가 없다"</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 문제 -->
+<section class="slide">
+  <div class="kick">01 · 문제 정의</div>
+  <h2>구직자와 직장인이 겪는 4가지 불편</h2>
+  <div class="body">
+    <div class="g4">
+      <div class="box"><div class="step">1</div><h3>경험이 기억나지 않는다</h3><p>평소에 기록하지 않아, 막상 쓰려면 떠오르지 않는다</p></div>
+      <div class="box"><div class="step">2</div><h3>성과를 숫자로 표현하지 못한다</h3><p>한 일은 있는데 "몇 % 개선"처럼 말하기 어렵다</p></div>
+      <div class="box"><div class="step">3</div><h3>상황마다 새로 써야 한다</h3><p>공고·자소서·면접이 바뀔 때마다 처음부터 다시 준비한다</p></div>
+      <div class="box"><div class="step">4</div><h3>어떤 경험을 써야 할지 모른다</h3><p>질문이 어떤 역량을 묻는지, 무엇이 맞는지 판단하기 어렵다</p></div>
+    </div>
+    <div class="box tint" style="display:flex;gap:28px;align-items:center">
+      <div class="big" style="white-space:nowrap">10명 중 9명</div>
+      <p>구직자 10명 중 9명이 자소서·이력서를 쓸 때 막막함을 느낀다 — 흔한 고민이자, 나의 고민이었다.</p>
+    </div>
+  </div>
+  <p class="note">출처: 잡코리아·알바몬, 신입 구직자 2,158명 대상 조사(2020)</p>
+</section>
+
+<!-- 6 섹션 -->
+<section class="slide sec">
+  <div class="body">
+    <div class="num">02</div>
+    <h1>누구를 위한 서비스인가</h1>
+    <p class="lead">신입부터 경력자까지 · 공공기관과 사기업 모두</p>
+  </div>
+</section>
+
+<!-- 7 타깃 -->
+<section class="slide">
+  <div class="kick">02 · 타깃 사용자</div>
+  <h2>같은 카드를, 두 가지 상황에서 쓴다</h2>
+  <div class="body">
+    <div class="g2">
+      <div class="box navy">
+        <h3>이직·구직할 때</h3>
+        <ul class="dot" style="margin-top:10px">
+          <li>공고에 맞는 이력서 문장</li>
+          <li>자소서 문항별 답변 초안</li>
+          <li>면접 1분 답변과 꼬리질문</li>
+          <li>면접 전날 볼 질문-카드 연결표</li>
+        </ul>
+        <p class="mut" style="margin-top:14px">공공기관(NCS) · 사기업 모두</p>
+      </div>
+      <div class="box tint">
+        <h3>지금 회사에 남을 때</h3>
+        <ul class="dot" style="margin-top:10px">
+          <li>내 기여를 보여 주는 연봉협상 보고서</li>
+          <li>성과 요약 · 지표 근거 · 어필 포인트</li>
+          <li>다면평가 · 팀장 면담 준비</li>
+        </ul>
+        <p class="mut" style="margin-top:14px">연봉표가 고정된 공공기관에서도 평가 면담에 활용</p>
+      </div>
+    </div>
+    <div class="box">
+      <p><span class="em">예시</span> "업무를 개선한 경험" 면접 질문을 넣으면 → AI가 <b>문제해결·주도성</b>을 보는 질문이라 분석 → '민원 응대 매뉴얼 개편' 카드를 근거와 함께 추천 → 1분 답변과 꼬리질문 준비</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 섹션 -->
+<section class="slide sec">
+  <div class="body">
+    <div class="num">03</div>
+    <h1>어떻게 해결하나</h1>
+    <p class="lead">발굴 → 기록 → 활용</p>
+  </div>
+</section>
+
+<!-- 9 핵심 아이디어 -->
+<section class="slide">
+  <div class="kick">03 · 핵심 아이디어</div>
+  <h2>AI가 묻고, 카드로 쌓고, 상황에 맞게 꺼낸다</h2>
+  <div class="body">
+    <div class="flow">
+      <div class="box"><div class="step">1</div><h3>발굴</h3><p>AI 인터뷰로 숨은 경험·노력·수치를 끌어낸다</p><p style="margin-top:12px"><span class="tag w">기억나지 않음</span><span class="tag w">숫자로 표현 못 함</span></p></div>
+      <div class="arr">→</div>
+      <div class="box"><div class="step">2</div><h3>기록</h3><p>업적·역량·조직적합도 3단 지표로 카드에 저장한다</p><p style="margin-top:12px"><span class="tag w">숫자로 표현 못 함</span></p></div>
+      <div class="arr">→</div>
+      <div class="box"><div class="step">3</div><h3>활용</h3><p>공고·문항·질문·평가 시즌에 맞는 카드를 추천하고 문장으로 바꾼다</p><p style="margin-top:12px"><span class="tag w">매번 새로 씀</span><span class="tag w">무엇을 쓸지 모름</span></p></div>
+    </div>
+    <p class="mut">주황 태그 = 해결하는 불편</p>
+  </div>
+</section>
+
+<!-- 10 AI 인터뷰 -->
+<section class="slide">
+  <div class="kick">03 · 발굴</div>
+  <h2>AI 경험 인터뷰는 이렇게 진행된다</h2>
+  <div class="body">
+    <div class="g2" style="grid-template-columns:1.1fr .9fr;align-items:start">
+      <div style="display:grid;gap:12px">
+        <div class="box" style="padding:14px 20px"><p><b class="em">① 경험 듣기</b> — 경험을 줄글로 편하게 적는다</p></div>
+        <div class="box" style="padding:14px 20px"><p><b class="em">② 역량 방향 잡기</b> — AI가 드러날 역량을 제안하고 사용자가 확인</p></div>
+        <div class="box" style="padding:14px 20px"><p><b class="em">③ 집중 질문</b> — 전후 비교, 빈도·시간, 규모, 내 역할</p></div>
+        <div class="box" style="padding:14px 20px"><p><b class="em">④ 빈칸 점검</b> — 상황·과제·행동·결과·지표 중 빈 곳만 다시 묻기</p></div>
+        <div class="box" style="padding:14px 20px"><p><b class="em">⑤ 카드 완성</b> — 등급 대신 보완 팁을 준다</p></div>
+      </div>
+      <div class="mock">
+        <div class="bar">커리어 카드 <span>홈</span><span class="on">AI 인터뷰</span><span>보관함</span><span>활용하기</span></div>
+        <div class="in">
+          <div class="ans"><p>매달 지점 실적을 손으로 옮겨 보고서를 만들었는데, 엑셀 양식을 만들어서 시간을 줄였어요.</p></div>
+          <p><b>AI</b> 정보능력(컴퓨터활용)과 시간관리가 잘 드러날 것 같아요.</p>
+          <p><b>AI</b> 양식을 만들기 전과 후, 보고서 한 번에 몇 시간이 걸렸나요?</p>
+          <div class="ans"><p>6시간쯤 걸리던 게 1시간이면 끝났어요.</p></div>
+          <p class="mut">→ 카드: 월간 보고서 작성 6시간 → 1시간 (비용·효율 · 시간)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note">대화 예시는 앱의 시연용 예시 카드 내용으로 구성했습니다.</p>
+</section>
+
+<!-- 11 3단 지표 -->
+<section class="slide">
+  <div class="kick">04 · 기록</div>
+  <h2>경험 카드의 3단 지표 — HR이 보는 기준으로</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="box navy">
+        <h3>업적 · 무엇을 이뤘나</h3>
+        <p style="margin-top:6px"><b>성과 영역 6</b> — 매출·성장, 비용·효율, 고객, 품질·리스크, 조직·사람, 혁신·개선</p>
+        <p style="margin-top:6px"><b>지표 형태 6</b> — 시간, 비용, 건수, 비율, 규모, 최초·순위</p>
+        <p style="margin-top:6px"><b>기여도</b> — 단독 · 주도 · 참여</p>
+        <p class="mut" style="margin-top:10px">→ 이력서, 연봉협상 보고서</p>
+      </div>
+      <div class="box tint">
+        <h3>역량 · 어떻게 해냈나</h3>
+        <p style="margin-top:6px"><b>NCS 직업기초능력 10개</b>와 세부 요소 34개</p>
+        <p style="margin-top:6px"><b>태도</b> — 적극성, 창의성, 주도성, 성과지향, 변화적응</p>
+        <p style="margin-top:6px"><b>직무수행능력</b> — 공고에서 뽑은 기술</p>
+        <p class="mut" style="margin-top:10px">→ 자소서, 면접</p>
+      </div>
+      <div class="box">
+        <h3>조직적합도 · 이 조직과 맞나</h3>
+        <p style="margin-top:6px">핵심가치 · 인재상</p>
+        <p style="margin-top:6px">미션 · 비전</p>
+        <p style="margin-top:6px">청렴 · 윤리의식</p>
+        <p class="mut" style="margin-top:10px">→ 지원동기, 입사 포부, 인성 면접</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 NCS -->
+<section class="slide">
+  <div class="kick">04 · 역량 기준</div>
+  <h2>NCS 직업기초능력 10개와 세부 요소</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:22%">직업기초능력</th><th>세부 요소</th><th style="width:22%">직업기초능력</th><th>세부 요소</th></tr>
+      <tr><td class="hl">의사소통능력</td><td>문서이해, 문서작성, 경청, 의사표현, 기초외국어</td><td class="hl">대인관계능력</td><td>팀워크, 리더십, 갈등관리, 협상, 고객서비스</td></tr>
+      <tr><td class="hl">수리능력</td><td>기초연산, 기초통계, 도표분석, 도표작성</td><td class="hl">정보능력</td><td>컴퓨터활용, 정보처리</td></tr>
+      <tr><td class="hl">문제해결능력</td><td>사고력, 문제처리</td><td class="hl">기술능력</td><td>기술이해, 기술선택, 기술적용</td></tr>
+      <tr><td class="hl">자기개발능력</td><td>자아인식, 자기관리, 경력개발</td><td class="hl">조직이해능력</td><td>국제감각, 조직체제이해, 경영이해, 업무이해</td></tr>
+      <tr><td class="hl">자원관리능력</td><td>시간관리, 예산관리, 물적자원관리, 인적자원관리</td><td class="hl">직업윤리</td><td>근로윤리, 공동체윤리</td></tr>
+    </table>
+    <p class="mut">AI 인터뷰 · 카드 분류 · 질문 매칭이 모두 이 공통 기준을 쓴다</p>
+  </div>
+</section>
+
+<!-- 13 여러 관점 + 표현 전환 -->
+<section class="slide">
+  <div class="kick">04 · 하나의 경험, 여러 쓰임</div>
+  <h2>카드 한 장에 여러 역량 관점, 두 가지 표현</h2>
+  <div class="body">
+    <div class="g2">
+      <div>
+        <h3>질문에 맞는 관점을 골라 꺼낸다</h3>
+        <table>
+          <tr><th>질문</th><th>꺼내는 관점</th></tr>
+          <tr><td>문제를 해결한 경험은?</td><td>문제해결능력 › 문제처리</td></tr>
+          <tr><td>주도적으로 한 일은?</td><td>태도 › 주도성</td></tr>
+          <tr><td>고객을 응대한 경험은?</td><td>대인관계능력 › 고객서비스</td></tr>
+          <tr><td>문서로 정리한 경험은?</td><td>의사소통능력 › 문서작성</td></tr>
+        </table>
+      </div>
+      <div style="display:grid;gap:14px">
+        <h3>지원처에 맞게 표현이 바뀐다</h3>
+        <div class="box tint"><p><span class="tag">공공기관 (NCS)</span></p><p style="margin-top:6px">민원 응대 매뉴얼을 표준화해 1건당 처리 시간을 약 40% 줄이며 <b>고객서비스능력과 문서작성능력</b>을 발휘했습니다.</p></div>
+        <div class="box"><p><span class="tag g">사기업</span></p><p style="margin-top:6px">고객 문의 대응 <b>프로세스를 표준화</b>해 처리 시간을 약 40% 단축하고 재문의를 절반 이하로 줄였습니다.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">예시: 앱의 시연용 카드 '민원 응대 매뉴얼 개편으로 처리 시간 단축' (15분 → 9분, 재문의 30건 → 12건)</p>
+</section>
+
+<!-- 14 AI 원칙 -->
+<section class="slide">
+  <div class="kick">04 · AI 원칙</div>
+  <h2>AI는 돕지만, 지어내거나 평가하지 않는다</h2>
+  <div class="body">
+    <div class="g2">
+      <div class="box ok"><h3>숫자를 지어내지 않는다</h3><p>카드에 없는 숫자·사실은 쓰지 않는다. 함께 추정한 값은 <b>"약 30%"</b>처럼 표시하고, 답변에도 "약"을 그대로 유지한다.</p></div>
+      <div class="box ok"><h3>점수·등급을 매기지 않는다</h3><p>"절약한 시간을 비용으로 바꾸면 더 강해져요"처럼 <b>보완 팁</b>만 준다.</p></div>
+      <div class="box ok"><h3>기관 정보를 추측하지 않는다</h3><p>핵심가치·인재상은 공고와 사용자가 붙여 넣은 자료에서만 가져온다.</p></div>
+      <div class="box ok"><h3>근거를 보여 준다</h3><p>모든 추천에 "카드의 어느 부분을, 어떤 이유로" 골랐는지 <b>매칭 근거</b>를 붙인다. 개인 메모는 AI에 보내지 않는다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 차별점 -->
+<section class="slide">
+  <div class="kick">04 · 다른 방법과의 차이</div>
+  <h2>그냥 AI 챗봇에 물어보는 것과 무엇이 다른가</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:22%">비교 항목</th><th>일반 이력서 생성기</th><th>AI 챗봇에 직접 묻기</th><th>커리어 카드</th></tr>
+      <tr><td><b>경험 발굴</b></td><td>입력한 내용만 다듬음</td><td>입력한 내용만 다듬음</td><td class="hl">질문으로 새로 끌어냄</td></tr>
+      <tr><td><b>HR 평가 기준</b></td><td>없음</td><td>질문을 잘해야 가능</td><td class="hl">업적·역량·조직적합도 3단 지표</td></tr>
+      <tr><td><b>매칭 근거</b></td><td>없음</td><td>일정하지 않음</td><td class="hl">카드의 어느 부분을, 어떤 이유로</td></tr>
+      <tr><td><b>보관과 재사용</b></td><td>일부</td><td>대화가 흩어짐</td><td class="hl">카드 보관함</td></tr>
+      <tr><td><b>공공기관·사기업</b></td><td>구분 없음</td><td>구분 없음</td><td class="hl">표현 자동 전환</td></tr>
+      <tr><td><b>회사에 남을 때</b></td><td>없음</td><td>없음</td><td class="hl">연봉협상 보고서</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 16 Agent -->
+<section class="slide">
+  <div class="kick">04 · Agent가 스스로 판단하는 일</div>
+  <h2>정해진 순서 대신, 매 단계 무엇이 부족한지 판단한다</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:24%">상황</th><th>Agent가 스스로 하는 일</th><th style="width:26%">사용자가 확인하는 지점</th></tr>
+      <tr><td>경험이 들어오면</td><td>드러날 역량을 판단해 방향을 제안</td><td>방향 확정 또는 변경</td></tr>
+      <tr><td>답변을 받을 때마다</td><td>3단 지표의 빈칸을 찾아 가장 필요한 다음 질문을 고름</td><td>질문 건너뛰기</td></tr>
+      <tr><td>숫자가 없을 때</td><td>빈도·시간·규모를 쪼개 물어 계산을 도움</td><td>추정값은 '약'으로 승인</td></tr>
+      <tr><td>질문·문항이 들어오면</td><td>의도와 요구 역량을 분석해 카드·관점을 고르고 근거를 적음</td><td>추천 카드 중 선택</td></tr>
+      <tr><td>여러 문항을 준비할 때</td><td>같은 카드의 중복을 찾아 다른 카드를 제안, 빈 역량은 인터뷰 권유</td><td>인터뷰 시작 여부</td></tr>
+      <tr><td>면접 답변을 만들 때</td><td>면접관의 꼬리질문을 예측하고 대응 포인트 준비</td><td>답변 수정</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 17 섹션 -->
+<section class="slide sec">
+  <div class="body">
+    <div class="num">05</div>
+    <h1>사용 흐름과 화면 구성</h1>
+    <p class="lead">경험 한 줄에서 시작해, 네 가지 결과물로</p>
+  </div>
+</section>
+
+<!-- 18 흐름 -->
+<section class="slide">
+  <div class="kick">05 · 사용 흐름</div>
+  <h2>쌓고, 분석하고, 꺼내 쓰고, 빈 곳은 다시 채운다</h2>
+  <div class="body">
+    <div class="flow">
+      <div class="box"><h3>경험 입력</h3><p>줄글로 편하게</p></div><div class="arr">→</div>
+      <div class="box"><h3>AI 인터뷰</h3><p>방향 잡기 · 집중 질문</p></div><div class="arr">→</div>
+      <div class="box"><h3>경험 카드 저장</h3><p>3단 지표 · 두 표현</p></div><div class="arr">→</div>
+      <div class="box navy"><h3>질문·공고 분석</h3><p>의도 · 요구 역량 · 카드 추천</p></div>
+    </div>
+    <div class="box warn" style="text-align:center"><p>↺ 꺼낼 카드가 없는 역량이 있으면 → <b>AI 인터뷰로 돌아가 카드를 채운다</b></p></div>
+    <div class="g2">
+      <div class="box tint"><h3>이직할 때</h3><p>이력서 문장 · 자소서 초안 · 면접 1분 답변과 꼬리질문 · 질문-카드 연결표</p></div>
+      <div class="box tint"><h3>회사에 남을 때</h3><p>연봉협상 보고서 — 성과 요약 · 지표 근거 · 어필 포인트</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 메뉴 -->
+<section class="slide">
+  <div class="kick">05 · 메뉴 구성</div>
+  <h2>4개 탭으로 단순하게</h2>
+  <div class="body">
+    <div class="g4">
+      <div class="box"><div class="step">1</div><h3>홈</h3><p>카드 수, 역량 지도, 빈 역량 경고, 최근 카드, 빠른 시작</p></div>
+      <div class="box"><div class="step">2</div><h3>AI 인터뷰</h3><p>왼쪽 대화, 오른쪽 카드 미리보기 — 답할 때마다 빈칸이 채워짐</p></div>
+      <div class="box"><div class="step">3</div><h3>카드 보관함</h3><p>역량·성과 영역별 찾기, 카드 상세, 공공·사기업 표현 전환, 메모</p></div>
+      <div class="box navy"><div class="step" style="background:#fff;color:var(--navy)">4</div><h3>활용하기</h3><p>이력서 · 자소서 · 면접 준비 · 연봉협상 보고서</p></div>
+    </div>
+    <p class="mut">화면은 흰 바탕에 남색 포인트, 큰 글씨와 넓은 버튼으로 모바일에서도 쓰기 쉽게</p>
+  </div>
+</section>
+
+<!-- 20 섹션 -->
+<section class="slide sec">
+  <div class="body">
+    <div class="num">06</div>
+    <h1>지금까지 만든 것</h1>
+    <p class="lead">12월 16일 기준 구현 현황</p>
+  </div>
+</section>
+
+<!-- 21 구현 현황 -->
+<section class="slide">
+  <div class="kick">06 · 구현 현황</div>
+  <h2>핵심 흐름은 동작한다 — 인터뷰부터 면접 준비까지</h2>
+  <div class="body">
+    <div class="g2">
+      <div class="box ok">
+        <h3>완성 ✓</h3>
+        <ul class="chk" style="margin-top:6px">
+          <li>4개 탭 화면과 계정별 카드 저장</li>
+          <li>AI 인터뷰 — 줄글 분석, 추가 질문, 카드 완성</li>
+          <li>카드 보관함 — 찾기, 상세, 수정, 메모, 표현 전환</li>
+          <li>홈 — 역량 지도, 빈 역량, 최근 카드</li>
+          <li><b>활용하기 · 면접 준비</b> — 대표 질문 10개, 1분 답변, 꼬리질문</li>
+          <li><b>활용하기 · 자소서</b> — 문항 분석, 글자 수 맞춤 초안, 중복 알림</li>
+          <li>매칭 근거 체크리스트, 복사 버튼</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>남은 일</h3>
+        <ul class="dot" style="margin-top:6px">
+          <li>공고 맞춤 이력서 문장 <span class="mut">(12/19~20)</span></li>
+          <li>연봉협상 보고서 <span class="mut">(12/19~20)</span></li>
+          <li>질문-카드 연결표 <span class="mut">(12/19~20)</span></li>
+          <li>실제 카드로 AI 답변 품질 점검</li>
+          <li>설문 결과 반영해 화면 다듬기 <span class="mut">(12/21)</span></li>
+        </ul>
+        <div class="box tint" style="margin-top:16px;padding:14px 18px"><p><b>자소서·면접 분석은 계획(12/18)보다 이틀 먼저 완성</b></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 카드 화면 -->
+<section class="slide">
+  <div class="kick">06 · 화면 예시 ① 경험 카드</div>
+  <h2>카드 한 장에 담기는 것</h2>
+  <div class="body">
+    <div class="mock">
+      <div class="bar">커리어 카드 <span>홈</span><span>AI 인터뷰</span><span class="on">카드 보관함</span><span>활용하기</span></div>
+      <div class="in" style="grid-template-columns:1.1fr 1fr;gap:18px 28px">
+        <div style="display:grid;gap:10px">
+          <div><div class="t">민원 응대 매뉴얼 개편으로 처리 시간 단축</div><p class="mut">OO공단 · 행정 정규직 · 2024.03 – 2024.12 · 기여도 <b>주도</b></p></div>
+          <div><h4>상황</h4><p>같은 유형의 민원도 담당자마다 안내가 달라 재문의가 잦았다.</p></div>
+          <div><h4>행동</h4><p>자주 묻는 민원 40개 유형을 정리해 응대 매뉴얼과 답변 예시를 만들고, 팀 회의에서 공유했다.</p></div>
+          <div><h4>결과</h4><p>민원 1건당 평균 처리 시간이 줄고 재문의가 감소했다.</p></div>
+        </div>
+        <div style="display:grid;gap:10px;align-content:start">
+          <div><h4>업적 지표</h4><p><span class="tag">고객 · 시간</span> 15분 → 9분 <span class="mut">(약)</span></p><p><span class="tag">품질·리스크 · 건수</span> 월 재문의 30건 → 12건 <span class="mut">(약)</span></p></div>
+          <div><h4>역량 관점</h4><p><span class="tag">의사소통 › 문서작성</span><span class="tag">문제해결 › 문제처리</span><span class="tag">대인관계 › 고객서비스</span><span class="tag">조직이해 › 업무이해</span></p></div>
+          <div><h4>태도 · 조직적합도</h4><p><span class="tag g">주도성</span><span class="tag g">성과지향</span><span class="tag g">고객 중심</span></p></div>
+          <div class="box warn" style="padding:10px 14px"><p style="font-size:15px"><b>보완 팁</b> 재문의 감소를 만족도나 비용(인력 시간)으로 바꿔 보면 연봉협상 보고서에서 더 강해져요.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note">앱에 들어 있는 시연용 예시 카드입니다. 회사명은 "OO"으로 가렸습니다.</p>
+</section>
+
+<!-- 23 활용하기 화면 -->
+<section class="slide">
+  <div class="kick">06 · 화면 예시 ② 활용하기 · 면접 준비</div>
+  <h2>질문 하나를 넣으면, 의도부터 꼬리질문까지</h2>
+  <div class="body">
+    <div class="mock">
+      <div class="bar">커리어 카드 <span>홈</span><span>AI 인터뷰</span><span>카드 보관함</span><span class="on">활용하기</span></div>
+      <div class="in" style="grid-template-columns:1fr 1fr;gap:14px 26px">
+        <div style="display:grid;gap:10px;align-content:start">
+          <div class="t">문제를 스스로 찾아 개선한 경험이 있나요</div>
+          <div><h4>질문 의도</h4><p>문제를 스스로 발견하고 끝까지 개선하는지, 그 결과를 확인했는지 보려는 질문</p></div>
+          <div><h4>요구 역량</h4><p><b>문제해결능력</b> › 문제처리능력 · <b>태도</b> › 주도성</p></div>
+          <div class="pick"><p><b>1. 민원 응대 매뉴얼 개편</b> <span class="tag g">잘 맞음</span></p>
+            <p>✓ 문제 발견 → 재문의 원인을 안내 편차로 짚음</p><p>✓ 개선 결과 → 처리 시간 15분 → 9분</p></div>
+          <div class="pick"><p><b>2. 엑셀 자동화로 보고 시간 절감</b> <span class="tag w">보완 필요</span></p></div>
+        </div>
+        <div style="display:grid;gap:10px;align-content:start">
+          <div><h4>1분 답변 <span class="mut" style="font-weight:600">· 350~450자 · 복사하기</span></h4>
+            <div class="ans"><p>같은 민원인데도 담당자마다 안내가 달라 재문의가 잦은 문제를 발견했습니다. 자주 묻는 민원 40개 유형을 정리해 응대 매뉴얼을 만들고 팀 회의에서 공유했습니다. 그 결과 1건당 처리 시간이 약 15분에서 9분으로 줄었고…</p></div></div>
+          <div><h4>예상 꼬리질문</h4>
+            <p>• 매뉴얼을 만들 때 가장 어려웠던 점은? <span class="mut">→ 40개 유형 분류 과정</span></p>
+            <p>• 동료들은 어떻게 받아들였나요? <span class="mut">→ 팀 회의 공유</span></p></div>
+          <div class="box tint" style="padding:10px 14px"><p style="font-size:15px"><b>공공기관 (NCS) / 사기업</b> 버튼으로 답변 표현 전환 · 준비한 질문은 ✓로 저장</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note">화면 구성을 보여 주기 위한 예시입니다. 실제 결과는 사용자의 카드와 AI 분석에 따라 달라집니다.</p>
+</section>
+
+<!-- 24 자소서 -->
+<section class="slide">
+  <div class="kick">06 · 화면 예시 ③ 활용하기 · 자소서</div>
+  <h2>문항마다 다른 경험을 보여 주도록</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="box"><div class="step">1</div><h3>문항과 글자 수 입력</h3><p>"공동의 목표를 위해 협력한 경험을 기술하시오" · 500자</p></div>
+      <div class="box"><div class="step">2</div><h3>분석과 초안</h3><p>의도 · 요구 역량 · 추천 카드와 근거 → <b>[소제목]</b>을 단 글자 수 맞춤 초안</p><p class="mut" style="margin-top:6px">넘치면 글자 수가 빨간색으로</p></div>
+      <div class="box"><div class="step">3</div><h3>중복 알림</h3><p>같은 카드를 여러 문항에 1순위로 쓰면 알려 주고, AI도 다음 문항에선 다른 카드를 먼저 고른다</p></div>
+    </div>
+    <div class="box warn"><p><b>중복 알림</b> 1순위 카드 '민원 응대 매뉴얼 개편…'을 다른 문항에도 1순위로 추천했어요. 문항마다 다른 경험을 보여 주려면 2순위 카드를 써 보세요.</p></div>
+    <div class="box"><p>맞는 카드가 없으면 → <b>"채우면 좋은 경험"</b>을 알려 주고 AI 인터뷰로 바로 이동</p></div>
+  </div>
+</section>
+
+<!-- 25 섹션 -->
+<section class="slide sec">
+  <div class="body">
+    <div class="num">07</div>
+    <h1>어떻게 만들었나</h1>
+    <p class="lead">코딩 초보 기획자 × Claude</p>
+  </div>
+</section>
+
+<!-- 26 도구 -->
+<section class="slide">
+  <div class="kick">07 · 만드는 방법</div>
+  <h2>API 키도, 서버도 없이 — 링크 하나로 여는 웹앱</h2>
+  <div class="body">
+    <div class="g2">
+      <table>
+        <tr><th>항목</th><th>쉬운 설명</th></tr>
+        <tr><td><b>Claude 아티팩트 웹앱</b></td><td>링크로 여는 웹페이지</td></tr>
+        <tr><td><b>웹앱 안 Claude 호출</b></td><td>API 키 없이 AI 사용</td></tr>
+        <tr><td><b>웹앱 데이터 저장</b></td><td>창을 닫았다 열어도 카드가 남음</td></tr>
+        <tr><td><b>Claude Code</b></td><td>Claude가 코드를 쓰고 고침</td></tr>
+        <tr><td><b>Claude 문서</b></td><td>기획서 작성과 피드백</td></tr>
+        <tr><td><b>Google 설문지</b></td><td>뒷받침 설문 (익명)</td></tr>
+        <tr><td><b>GitHub</b></td><td>작업마다 저장 · 기록 남기기</td></tr>
+      </table>
+      <div style="display:grid;gap:14px;align-content:start">
+        <div class="box navy"><h3>역할 나누기</h3><p><b>나</b> — 기획, 테스트, 피드백, 결정</p><p><b>Claude</b> — 코드 작성, 점검, 수정</p></div>
+        <div class="box"><h3>AI 지시문의 핵심 규칙</h3>
+          <ul class="dot"><li>빈칸이 채워질 때까지 묻되, 건너뛸 수 있게</li><li>숫자는 지어내지 않고 추정값은 "약"</li><li>어필 가능한 관점을 모두 찾고 근거를 붙임</li><li>공공기관은 NCS, 사기업은 비즈니스 표현</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 27 작업 기록 -->
+<section class="slide">
+  <div class="kick">07 · 작업 기록</div>
+  <h2>사흘 동안의 저장 기록 (GitHub)</h2>
+  <div class="body">
+    <div class="g3" style="align-items:start">
+      <div class="box"><h3>12/14 – 15</h3>
+        <ul class="dot"><li>기획서 · 소개글 초안</li><li>설문지 작성</li><li>설문지 오류 점검, 보기 5개 이내로</li><li>도입부 · 익명성 안내 수정</li><li>기획서에 뒷받침 설문 추가</li></ul></div>
+      <div class="box tint"><h3>12/16 오전</h3>
+        <ul class="dot"><li>AI 인터뷰 연결 — 줄글 분석과 추가 질문으로 카드 완성</li><li>카드 메모 기능 (언제·어디서)</li></ul></div>
+      <div class="box ok"><h3>12/16 오후</h3>
+        <ul class="dot"><li>설문 배포용 안내 문구 3종</li><li>설문 제목 정리 · 실제 배포</li><li>활용하기 — 자소서·면접 질문 분석과 카드 추천</li></ul></div>
+    </div>
+    <div class="box" style="display:flex;gap:30px;align-items:center">
+      <div class="big">14회</div><p>작업이 끝날 때마다 한글 제목으로 저장하고 GitHub에 올렸다. 언제 무엇을 바꿨는지 되돌아볼 수 있다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 28 섹션 -->
+<section class="slide sec">
+  <div class="body">
+    <div class="num">08</div>
+    <h1>뒷받침 설문</h1>
+    <p class="lead">문제 정의와 기능 우선순위를 실제 응답으로 확인한다</p>
+  </div>
+</section>
+
+<!-- 29 설문 설계 -->
+<section class="slide">
+  <div class="kick">08 · 설문 설계</div>
+  <h2>「커리어 경험 관리 설문」 — 10문항, 약 3분</h2>
+  <div class="body">
+    <div class="g2" style="grid-template-columns:1.15fr .85fr">
+      <table>
+        <tr><th style="width:8%">#</th><th>문항</th><th>확인하려는 것</th></tr>
+        <tr><td>1–2</td><td>현재 상황 · 일한 기간</td><td>응답자 구분</td></tr>
+        <tr><td>3</td><td>평소 기록 방식</td><td>기억나지 않음</td></tr>
+        <tr><td>4</td><td>어려웠던 점 (최대 2개)</td><td>4가지 불편</td></tr>
+        <tr><td>5</td><td>지원 1건당 서류 준비 시간</td><td>매번 새로 씀</td></tr>
+        <tr><td>6</td><td>면접에서 경험 전달 정도</td><td>면접 준비</td></tr>
+        <tr><td>7</td><td>평가 면담에서 성과 설명 방식</td><td>연봉협상 보고서</td></tr>
+        <tr><td>8–9</td><td>사용 의향 · 필요한 기능</td><td>수요 · 우선순위</td></tr>
+        <tr><td>10</td><td>가장 불편했던 점 (주관식)</td><td>실제 목소리</td></tr>
+      </table>
+      <div style="display:grid;gap:12px;align-content:start">
+        <div class="box ok"><h3>익명</h3><p>이름·연락처·이메일을 받지 않는다</p></div>
+        <div class="box"><h3>편향 줄이기</h3><p>서비스 소개는 8번 바로 앞에 · 유도 표현과 두 가지를 한 번에 묻는 문항 수정</p></div>
+        <div class="box tint"><h3>배포</h3><p>12/16 배포 · 12/17–20 수집 · 목표 50명 (최소 30명)</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 30 중간 결과 -->
+<section class="slide">
+  <div class="kick">08 · 중간 결과</div>
+  <h2>실제 응답자 3명 — 아직은 경향만</h2>
+  <div class="body">
+    <div class="g2" style="grid-template-columns:1.25fr .75fr;align-items:start">
+      <div class="bars">
+        <h3>9. 가장 필요한 기능 (최대 2개)</h3>
+        <div class="r"><span>AI가 질문하며 경험 정리</span><div class="tr"><div class="fl" style="width:100%"></div></div><span class="v">3명</span></div>
+        <div class="r"><span>면접 답변 준비</span><div class="tr"><div class="fl" style="width:33.3%"></div></div><span class="v">1명</span></div>
+        <div class="r"><span>공고·문항에 맞는 경험 추천</span><div class="tr"><div class="fl" style="width:33.3%"></div></div><span class="v">1명</span></div>
+        <div class="r"><span>연봉협상 보고서</span><div class="tr"><div class="fl" style="width:33.3%"></div></div><span class="v">1명</span></div>
+        <h3 style="margin-top:12px">4. 어려웠던 점 (최대 2개)</h3>
+        <div class="r"><span>경험이 기억나지 않는다</span><div class="tr"><div class="fl" style="width:66.6%"></div></div><span class="v">2명</span></div>
+        <div class="r"><span>어떤 역량을 묻는지 판단이 어렵다</span><div class="tr"><div class="fl" style="width:66.6%"></div></div><span class="v">2명</span></div>
+        <div class="r"><span>성과를 숫자로 표현하기 어렵다</span><div class="tr"><div class="fl" style="width:33.3%"></div></div><span class="v">1명</span></div>
+      </div>
+      <div style="display:grid;gap:12px">
+        <div class="box"><h3>8. 사용 의향</h3><p>매우 있다 1명 · 조금 있다 2명</p></div>
+        <div class="box tint"><h3>10. 실제 목소리</h3><p>"자료를 그때그때 찾아야 하는게 불편했다."</p></div>
+        <div class="box warn"><p style="font-size:16px">12/16 기준 중간 집계 · <b>기획자 본인 응답 1건 포함</b> · 표본이 적어 비율 해석은 하지 않음. 최종 결과는 12/21에 반영.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 31 설문 활용 계획 -->
+<section class="slide">
+  <div class="kick">08 · 설문 결과 활용 계획</div>
+  <h2>응답 → 페르소나 → "누구를 가장 먼저 만족시킬까?"</h2>
+  <div class="body">
+    <div class="flow">
+      <div class="box"><div class="step">1</div><h3>실제 응답 정리</h3><p>"실제 응답자 ○○명"으로만 보고</p></div><div class="arr">→</div>
+      <div class="box"><div class="step">2</div><h3>가상 페르소나 4–5명</h3><p>실제 응답 + 공개 통계 + 내 경험으로 구성, <b>"가상"</b>으로 표기</p></div><div class="arr">→</div>
+      <div class="box navy"><div class="step" style="background:#fff;color:var(--navy)">3</div><h3>핵심 페르소나 선정</h3><p>문제 심각도 · 빈도 · 앱이 바로 도울 수 있는지 · 데려오기 쉬운지</p></div><div class="arr">→</div>
+      <div class="box"><div class="step">4</div><h3>보완과 점검</h3><p>메뉴 흐름·기능·화면을 다듬고, 다른 페르소나로 다시 점검</p></div>
+    </div>
+    <div class="box ok"><p><b>원칙</b> 가상으로 만든 응답은 실제 설문 결과에 섞지 않는다. 숫자는 실제 응답만 보고하고, 페르소나는 가상임을 밝힌다.</p></div>
+  </div>
+</section>
+
+<!-- 32 섹션 -->
+<section class="slide sec">
+  <div class="body">
+    <div class="num">09</div>
+    <h1>일정과 다음 단계</h1>
+    <p class="lead">12/23 발표까지</p>
+  </div>
+</section>
+
+<!-- 33 일정 -->
+<section class="slide">
+  <div class="kick">09 · 일정</div>
+  <h2>계획보다 조금 앞서 가는 중</h2>
+  <div class="body">
+    <div class="tl">
+      <div class="done"><b>12/14 월</b>기획서 완성<i>완료</i></div>
+      <div class="done"><b>12/15 화</b>화면·카드 저장 · 설문지<i>완료</i></div>
+      <div class="done now"><b>12/16 수</b>AI 인터뷰 · 설문 배포 · <u>자소서·면접 분석</u><i>완료 (앞당김)</i></div>
+      <div><b>12/17 목</b>카드·보관함·홈 다듬기 · 설문 수집</div>
+      <div><b>12/18 금</b>실제 카드로 AI 품질 점검</div>
+      <div><b>12/19–20</b>연결표 · 이력서 · 연봉협상 보고서</div>
+      <div><b>12/21 월</b>설문 정리 · 페르소나 · 화면 다듬기</div>
+      <div><b>12/22 화</b>발표 자료 · 리허설 · 백업 영상</div>
+      <div class="pres"><b>12/23 수</b>결과 발표</div>
+    </div>
+    <div class="box"><p><b>일정이 밀리면 줄일 순서</b> 자격증 정리 → 이력서 → 연봉협상 보고서. <b>AI 인터뷰, 경험 카드, 면접 준비는 끝까지 지킨다.</b></p></div>
+  </div>
+</section>
+
+<!-- 34 시연 -->
+<section class="slide">
+  <div class="kick">09 · 발표 시연 계획</div>
+  <h2>내 실제 경험으로 5분 시연</h2>
+  <div class="body">
+    <div style="display:grid;gap:12px">
+      <div class="box" style="padding:14px 22px"><p><b class="em">1 홈</b> — 공기업 인턴·정규직·계약직에서 모은 카드와 비어 있는 역량</p></div>
+      <div class="box" style="padding:14px 22px"><p><b class="em">2 AI 인터뷰</b> — 정규직 경험 한 줄로 시작해 지표가 담긴 카드 완성</p></div>
+      <div class="box" style="padding:14px 22px"><p><b class="em">3 면접 준비</b> — 의도 분석, 카드 추천과 근거, 1분 답변, 꼬리질문 → 사기업 표현으로 전환</p></div>
+      <div class="box" style="padding:14px 22px"><p><b class="em">4 질문-카드 연결표</b> — 면접 전날 볼 한 장, 빈 역량에서 인터뷰로 이동</p></div>
+      <div class="box navy" style="padding:14px 22px"><p><b>5 연봉협상 보고서</b> — 같은 카드로 다면평가 면담용 보고서 → "같은 카드, 다른 활용"</p></div>
+    </div>
+  </div>
+  <p class="note">회사명과 개인 정보는 "OO공사"처럼 가립니다.</p>
+</section>
+
+<!-- 35 섹션 -->
+<section class="slide sec">
+  <div class="body">
+    <div class="num">10</div>
+    <h1>기대 효과와 앞으로의 계획</h1>
+  </div>
+</section>
+
+<!-- 36 기대효과 -->
+<section class="slide">
+  <div class="kick">10 · 기대 효과</div>
+  <h2>흩어진 경험을, HR이 알아보는 성과로</h2>
+  <div class="body">
+    <table>
+      <tr><th style="width:18%">상황</th><th>전</th><th>후</th></tr>
+      <tr><td><b>자소서·이력서</b></td><td>지원할 때마다 처음부터 떠올리고 다시 쓴다</td><td class="hl">쌓아 둔 카드를 근거와 함께 꺼내 조합한다</td></tr>
+      <tr><td><b>면접</b></td><td>어떤 경험으로 답할지 몰라 질문을 놓친다</td><td class="hl">질문별 카드, 1분 답변, 꼬리질문을 미리 준비한다</td></tr>
+      <tr><td><b>성과 표현</b></td><td>"열심히 했다"로 끝난다</td><td class="hl">성과 영역과 지표, 역량 키워드로 말한다</td></tr>
+      <tr><td><b>지원처별 표현</b></td><td>공공기관과 사기업에 같은 문장을 쓴다</td><td class="hl">지원처에 맞는 언어로 자동 전환된다</td></tr>
+      <tr><td><b>회사에 남을 때</b></td><td>평가 시즌에 내세울 근거가 없다</td><td class="hl">연봉협상 보고서 한 장을 준비한다</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 37 앞으로 -->
+<section class="slide">
+  <div class="kick">10 · 앞으로의 계획</div>
+  <h2>한 번 쌓고, 계속 쓰는 커리어 기록으로</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="box navy"><h3>정기 성과 기록 알림</h3><p>매달·분기마다 "이번에 한 일" 인터뷰를 열어 평가 시즌 보고서를 미리 쌓는다</p></div>
+      <div class="box tint"><h3>직무별 역량 사전</h3><p>행정, 마케팅, 개발 등 직무에 맞는 질문 세트와 지표</p></div>
+      <div class="box tint"><h3>포트폴리오 연결</h3><p>카드에 결과물 파일과 링크를 붙여 포트폴리오로</p></div>
+    </div>
+    <div class="g4">
+      <div class="box"><p><b>문서에서 경험 추출</b><br><span class="mut">기존 이력서·보고서 올리기</span></p></div>
+      <div class="box"><p><b>경력 타임라인</b><br><span class="mut">카드를 시간순으로</span></p></div>
+      <div class="box"><p><b>지원 현황 관리</b><br><span class="mut">회사·쓴 카드·결과</span></p></div>
+      <div class="box"><p><b>면접 회고</b><br><span class="mut">받은 질문을 목록에 더하기</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 38 마무리 -->
+<section class="slide cover">
+  <div class="kick">THANK YOU</div>
+  <h1 style="font-size:54px">경험은 이미 충분합니다.<br>꺼내 쓰는 방법이 필요했을 뿐.</h1>
+  <p class="sub">커리어 카드 — AI와 대화하며 경험을 카드로 쌓고,<br>필요한 순간에 근거와 함께 꺼내 씁니다.</p>
+  <p class="meta">제주 콘텐츠 AI 부트캠프 · 2026. 12. 23. · 질문 받겠습니다</p>
+</section>
+
+</main>
+<nav class="ctl" aria-label="슬라이드 이동">
+  <button id="prev" aria-label="이전 슬라이드">‹</button>
+  <span id="cnt">1 / 1</span>
+  <button id="next" aria-label="다음 슬라이드">›</button>
+  <button id="fs" aria-label="전체 화면">⛶</button>
+</nav>
+<script>
+(()=>{
+  const S=[...document.querySelectorAll('.slide')],st=document.getElementById('stage'),cnt=document.getElementById('cnt'),pr=document.getElementById('prog');
+  S.forEach((s,i)=>{if(!s.classList.contains('cover')){const f=document.createElement('div');f.className='foot';f.innerHTML='<span>커리어 카드</span><span>'+(i+1)+'</span>';s.appendChild(f)}});
+  let i=Math.min(Math.max((parseInt(location.hash.slice(1))||1)-1,0),S.length-1);
+  function show(n){i=Math.min(Math.max(n,0),S.length-1);S.forEach((s,k)=>s.classList.toggle('on',k===i));cnt.textContent=(i+1)+' / '+S.length;pr.style.width=((i+1)/S.length*100)+'%';history.replaceState(null,'','#'+(i+1))}
+  function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);st.style.transform='translate(-50%,-50%) scale('+k+')'}
+  addEventListener('resize',fit);fit();show(i);
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1)}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1)}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+    else if(e.key==='f'||e.key==='F')full();
+  });
+  function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.getElementById('next').onclick=()=>show(i+1);
+  document.getElementById('fs').onclick=full;
+  let x0=null;addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)show(i+(d<0?1:-1));x0=null});
+  addEventListener('hashchange',()=>{const n=(parseInt(location.hash.slice(1))||1)-1;if(n!==i)show(n)});
+})();
+</script>
+</body>
+</html>
