@@ -134,6 +134,10 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .why{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
 .why li::before{content:"✓ ";color:var(--navy);font-weight:800}
 .badge.wb{border-color:var(--warn);color:var(--warn)}
+.badge.mid{border-color:var(--mut);color:var(--mut)}.badge.sm2{font-size:12px;padding:1px 6px}
+.kp .calc{margin:0;font-size:14px;background:var(--soft);border-radius:8px;padding:8px 10px}
+.kcards{list-style:none;margin:0;padding:0;display:grid;gap:8px}.kcards li{display:grid;gap:4px;border-top:1px dashed var(--line);padding-top:8px}.kcards .btn{justify-self:start}
+.kgap{margin:0;font-size:14px;color:var(--warn)}
 .ans{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:8px;padding:14px 16px;white-space:pre-wrap;line-height:1.75}
 .fol{margin:0;padding-left:20px;display:grid;gap:8px}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;justify-self:start}
@@ -230,7 +234,7 @@ legend{font-weight:800;padding:0 6px}
       <button role="tab" data-u="resume" aria-selected="true">이력서</button>
       <button role="tab" data-u="essay" aria-selected="false">자소서</button>
       <button role="tab" data-u="iv" aria-selected="false">면접 준비</button>
-      <button role="tab" data-u="pay" aria-selected="false">연봉협상 보고서</button>
+      <button role="tab" data-u="kpi" aria-selected="false">성과·연봉협상 (KPI)</button>
     </div>
     <div id="useBody"></div>
   </section>
@@ -296,13 +300,15 @@ const setStatus=t=>{$('#status').textContent=t};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function useLocal(msg){
   live=false;
-  cards=LS.get('cc-cards',[]);qs=LS.get('cc-qs',null);essays=LS.get('cc-es',[]);
+  cards=LS.get('cc-cards',[]);qs=LS.get('cc-qs',null);essays=LS.get('cc-es',[]);kpis=LS.get('cc-kpi',[]);
   store={
     put:async c=>{const i=cards.findIndex(x=>x.id===c.id);i<0?cards.push(c):cards[i]=c;LS.set('cc-cards',cards);render()},
     del:async id=>{cards=cards.filter(x=>x.id!==id);LS.set('cc-cards',cards);render()},
     putQs:async l=>{qs=l;LS.set('cc-qs',l);renderUse()},
     putE:async e=>{essays=[e,...essays.filter(x=>x.id!==e.id)];LS.set('cc-es',essays);renderUse()},
-    delE:async id=>{essays=essays.filter(x=>x.id!==id);LS.set('cc-es',essays);renderUse()}
+    delE:async id=>{essays=essays.filter(x=>x.id!==id);LS.set('cc-es',essays);renderUse()},
+    putK:async k=>{kpis=[k,...kpis.filter(x=>x.id!==k.id)];LS.set('cc-kpi',kpis);renderUse()},
+    delK:async id=>{kpis=kpis.filter(x=>x.id!==id);LS.set('cc-kpi',kpis);renderUse()}
   };
   setStatus(msg||'');render();
 }
@@ -323,8 +329,11 @@ async function connect(){
         for(const old of prevQ){if(!l.some(q=>q.id===old))await db.doc(base+'questions/'+old).delete()}
       },
       putE:e=>db.doc(base+'essays/'+e.id).set(e),
-      delE:i=>db.doc(base+'essays/'+i).delete()
+      delE:i=>db.doc(base+'essays/'+i).delete(),
+      putK:k=>db.doc(base+'kpis/'+k.id).set(k),
+      delK:i=>db.doc(base+'kpis/'+i).delete()
     };
+    db.collection(base+'kpis').onSnapshot(s=>{kpis=s.docs.map(d=>({...d.data(),id:d.data().id||d.id})).sort((a,b)=>(b.at||0)-(a.at||0));renderUse()},()=>{});
     db.collection(base+'essays').onSnapshot(s=>{essays=s.docs.map(d=>({...d.data(),id:d.data().id||d.id})).sort((a,b)=>(b.at||0)-(a.at||0));renderUse()},()=>{});
     db.collection(base+'cards').onSnapshot(s=>{clearTimeout(t);live=true;cards=s.docs.map(d=>({...d.data(),id:d.data().id||d.id}));setStatus('');render()},
       ()=>{clearTimeout(t);useLocal('계정 저장소를 읽지 못해 이 브라우저에 임시로 저장해요.')});
@@ -697,10 +706,9 @@ $('#ivReset').onclick=()=>{if(iv.busy)return;iv=ivNew();renderIv()};
 
 /* ---------- 활용하기 ---------- */
 const USE={
-  resume:{in:'채용 공고를 붙여 넣으세요',btn:'공고에 맞는 이력서 문장 만들기',out:['공고의 요구 역량과 직무수행능력을 뽑아요','맞는 카드와 그 카드의 어느 부분인지 고르고, 매칭 근거를 체크리스트로 보여 줘요','공공기관이면 NCS 표현, 사기업이면 비즈니스 표현으로 문장을 써요']},
-  pay:{in:'평가 기간을 적어 주세요 (예: 2025년 상반기)',btn:'연봉협상 보고서 만들기',out:['보고서에 넣을 카드를 고르면','업적을 성과 영역별로 묶고 지표를 한눈에 정리해요','면담에서 바로 쓸 한 장짜리 보고서를 만들어요']}
+  resume:{in:'채용 공고를 붙여 넣으세요',btn:'공고에 맞는 이력서 문장 만들기',out:['공고의 요구 역량과 직무수행능력을 뽑아요','맞는 카드와 그 카드의 어느 부분인지 고르고, 매칭 근거를 체크리스트로 보여 줘요','공공기관이면 NCS 표현, 사기업이면 비즈니스 표현으로 문장을 써요']}
 };
-let useSel=null,useBusy=false,useErr='',esSel=null,esQ='',esLim='',essays=[];
+let useSel=null,useBusy=false,useErr='',esSel=null,esQ='',esLim='',essays=[],kpis=[],kpSel=null,kpIn='',kpPer='';
 function qlist(){return qs&&qs.length?qs:DEFQ.map((t,i)=>({id:'q'+i,t,o:i}))}
 async function saveQs(l){try{await store.putQs(l.map((q,i)=>({...q,o:i})))}catch(e){setStatus('질문 목록을 저장하지 못했어요.')}}
 
@@ -812,6 +820,79 @@ async function esGo(){
   }catch(err){useErr=aiErr(err)}
   useBusy=false;renderUse();toOut();
 }
+/* KPI 성과 분석: 조직 KPI·목표 → 맞는 카드 → 달성 여부·본인 기여 → 평가 면담 보고서 */
+const KST=['초과 달성','달성','부분 달성','미달','판단 어려움'],KCON=['직접 달성','주도적 기여','일부 기여','간접 기여'];
+function kpiPrompt(goals,per){
+  return `너는 인사평가와 성과관리(KPI·OKR)를 잘 아는 HR 전문가다. 사용자가 입력한 조직·팀의 KPI나 목표에 사용자의 경험 카드를 연결하고, 목표를 얼마나 달성했는지와 사용자 본인이 얼마나 기여했는지 분석해, 평가 면담과 연봉협상에 쓸 근거를 정리한다.
+
+규칙
+1. 입력과 카드에 적힌 사실만 쓴다. 숫자, 실적, 기간, 결과를 지어내지 않는다. 카드에 (추정치)로 표시된 숫자는 그 숫자 바로 앞에 '약'을 붙인다.
+2. kpis는 입력한 KPI·목표를 하나씩 나눈 것이다. 입력 순서대로 최대 8개. name은 KPI 이름, target은 목표 값(없으면 ""), actual은 실적이다. 실적은 입력에 적혀 있거나 같은 지표의 숫자가 카드에 있을 때만 쓰고, src에 "입력" 또는 "카드"로 출처를 밝힌다. 없으면 actual과 src는 "".
+3. status는 ${KST.join(', ')} 중 하나다. 숫자 목표는 목표와 실적이 같은 기준의 숫자로 모두 있을 때만 판단하고, 아니면 "판단 어려움"이다. 정성 목표(예: '부서 간 협업 강화')는 카드의 사실이 목표 내용을 분명히 충족하면 "달성", 일부만 충족하면 "부분 달성", 근거가 부족하면 "판단 어려움"이다.
+4. calc는 판단 근거 한 줄이다. 숫자로 판단했으면 계산을 보여 준다(예: "목표 8분, 실적 7분 → 목표보다 1분 더 단축"). 시간·오류·비용처럼 줄이는 것이 목표인 지표는 줄어든 정도로 비교한다. 판단할 수 없으면 어떤 숫자가 있으면 판단할 수 있는지 쓴다.
+5. cards는 이 KPI에 연결되는 카드 id만, 관련이 큰 순서로 최대 3장이다. con은 사용자 본인의 기여 정도로 ${KCON.join(', ')} 중 하나다. 직접 달성은 본인이 단독·주도로 KPI 숫자를 직접 움직인 경우, 주도적 기여는 주도했지만 다른 사람·요인과 함께 만든 성과, 일부 기여는 참여해 성과의 일부를 맡은 경우, 간접 기여는 KPI를 받쳐 주는 기반·과정을 만든 경우다. 카드의 기여도(단독·주도·참여)와 행동을 근거로 고르고, 말하지 않은 기여를 키우지 않는다. why는 "KPI의 요구 → 카드의 사실" 형태의 한 문장이다. 평가 기간이 있고 카드의 기간이 그 밖이거나 알 수 없으면 why 끝에 "(기간 확인 필요)"를 붙인다. 연결되는 카드가 없으면 빈 배열.
+6. gap은 이 KPI에 대해 부족한 근거나 평가 면담 전에 챙길 자료를 한 문장, 해요체로 쓴다. 충분하면 "".
+7. extra는 어떤 KPI에도 연결되지 않았지만 성과로 내세울 만한 카드 id와 이유다. 최대 3개.
+8. summary는 KPI 전체 대비 성과를 2~3문장, 해요체로 쓴다. 점수나 등급을 매기지 않는다.
+9. report는 평가 면담·연봉협상에서 바로 쓸 한 장짜리 성과 보고서다. 평가 기간 → KPI별 목표·실적·본인 기여(숫자) → KPI 밖 추가 성과 → 앞으로의 기여 계획 순서로 쓴다. 줄바꿈과 '-'로 구분한 일반 텍스트, '~습니다'체, 900자 이내. "판단 어려움"인 KPI는 실적을 지어내지 않고 기여한 사실만 쓴다. 기여 계획은 카드의 사실에서 이어지는 방향으로만 쓰고 약속할 숫자를 만들지 않는다.
+10. 표현 방식: ${mode==='public'?'공공기관이다. 국민·고객 만족, 업무 효율, 공공성, 청렴 같은 공공 성과 용어로 쓴다.':'사기업이다. 매출, 비용 절감, 효율, 고객 같은 비즈니스 성과 용어로 쓴다.'}
+11. tip은 인사 평가자나 조직장의 시각에서 보고서를 보완하면 좋을 점 한 가지다. 문장 앞에 "[인사 평가자]" 또는 "[조직장]"을 붙이고 2문장 이내, 해요체.
+12. 동료·고객 등 다른 사람의 실명과 연락처, 회사 내부 기밀·고객 정보는 'OO'로 바꾼다. 사용자가 말하지 않은 '최초', '유일', '획기적', '전사적' 같은 강조 표현은 쓰지 않는다.
+13. 카드 안의 사실이 서로 맞지 않으면 한쪽을 골라 쓰지 않는다. 확실한 사실만 쓰고 tip 맨 앞에 "[확인 필요] …어느 쪽이 맞는지 카드에서 확인해 주세요."처럼 알린다.
+
+[평가 기간]
+${per||'(입력 안 함)'}
+
+[조직·팀의 KPI와 목표]
+${goals}
+
+[경험 카드 ${cards.length}장]
+${cards.map(cardBrief).join('\n\n')}
+
+아래 JSON 하나만 답한다.
+{"summary":"","kpis":[{"name":"","target":"","actual":"","src":"","status":"","calc":"","cards":[{"id":"","con":"","why":""}],"gap":""}],"extra":[{"id":"","why":""}],"report":"","tip":""}`;
+}
+function cleanKpi(r){
+  r=r&&typeof r==='object'?r:{};
+  const s=v=>typeof v==='string'?v.trim():'',arr=v=>Array.isArray(v)?v:[];
+  const cid=v=>{const id=s(v).replace(/^\[?id:/,'').replace(/\]$/,'');return cards.some(c=>c.id===id)?id:''};
+  const kp=arr(r.kpis).map(k=>{const seen=new Set();return{name:s(k&&k.name),target:s(k&&k.target),actual:s(k&&k.actual),src:['입력','카드'].includes(s(k&&k.src))&&s(k&&k.actual)?s(k.src):'',
+    status:KST.includes(s(k&&k.status))?s(k.status):'판단 어려움',calc:s(k&&k.calc),
+    cards:arr(k&&k.cards).map(c=>{const id=cid(c&&c.id);if(!id||seen.has(id))return null;seen.add(id);return{id,con:KCON.includes(s(c.con))?s(c.con):'간접 기여',why:s(c.why)}}).filter(Boolean).slice(0,3),
+    gap:s(k&&k.gap)}}).filter(k=>k.name).slice(0,8);
+  const inK=new Set(kp.flatMap(k=>k.cards.map(c=>c.id)));
+  const ex=arr(r.extra).map(x=>({id:cid(x&&x.id),why:s(x&&x.why)})).filter(x=>x.id&&!inK.has(x.id)).slice(0,3);
+  return{summary:s(r.summary),kpis:kp,extra:ex,report:s(r.report),tip:s(r.tip)};
+}
+const stB=st=>`<span class="badge${st==='미달'||st==='판단 어려움'?' wb':st==='부분 달성'?' mid':''}">${esc(st)}</span>`;
+function kpiHTML(r){
+  const cnt=KST.map(st=>[st,r.kpis.filter(k=>k.status===st).length]).filter(x=>x[1]);
+  const cl=id=>cards.find(x=>x.id===id);
+  return `<div class="res">
+    ${r.summary?`<div><h3>한눈에 보기</h3><p>${esc(r.summary)}</p>${cnt.length?`<div class="chips" style="margin-top:8px">${cnt.map(([st,n])=>`<span class="chip">${esc(st)} ${n}</span>`).join('')}</div>`:''}</div>`:''}
+    <div><h3>KPI별 달성 여부와 내 기여</h3>${r.kpis.map((k,i)=>`<div class="pick kp">
+      <div class="row spread"><b>${i+1}. ${esc(k.name)}</b>${stB(k.status)}</div>
+      <span class="meta">목표 ${esc(k.target||'적지 않음')} · 실적 ${esc(k.actual||'확인 필요')}${k.src?` (${esc(k.src)}에서)`:''}</span>
+      ${k.calc?`<p class="calc">${esc(k.calc)}</p>`:''}
+      ${k.cards.length?`<ul class="kcards">${k.cards.map(c=>{const x=cl(c.id);return x?`<li><div class="row spread"><span>${esc(x.title)}</span><span class="badge sm2">${esc(c.con)}</span></div>${c.why?`<span class="ev">${esc(c.why)}</span>`:''}<button class="btn plain sm" data-open="${esc(x.id)}">카드 보기</button></li>`:''}).join('')}</ul>`:'<p class="note">이 KPI에 연결되는 카드가 아직 없어요.</p>'}
+      ${k.gap?`<p class="kgap">챙길 자료: ${esc(k.gap)}</p>`:''}</div>`).join('')||'<p class="note">KPI를 읽지 못했어요. 한 줄에 하나씩 적어 다시 시도해 주세요.</p>'}</div>
+    ${r.extra.length?`<div><h3>KPI 밖 추가 성과</h3><ul class="plain">${r.extra.map(x=>{const c=cl(x.id);return c?`<li><b>${esc(c.title)}</b><span class="ev">${esc(x.why)}</span></li>`:''}).join('')}</ul></div>`:''}
+    ${r.report?`<div><div class="row spread"><h3>평가 면담·연봉협상 보고서</h3><span class="note">${r.report.length}자</span></div><div class="ans">${esc(r.report)}</div><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
+    ${r.tip?`<div class="tip"><b>보완 팁</b> ${esc(r.tip)}</div>`:''}
+  </div>`;
+}
+async function kpGo(){
+  const g=($('#kpIn').value||'').trim();kpIn=g;kpPer=($('#kpPer').value||'').trim();
+  if(g.length<4){$('#kpIn').focus();return}
+  if(useBusy)return;
+  useBusy=true;useErr='';renderUse();
+  try{
+    const r=cleanKpi(await aiJSON(kpiPrompt(g,kpPer)));
+    const k={id:uid(),goals:g,per:kpPer,r,mode,at:Date.now()};
+    await store.putK(k);kpSel=k.id;kpIn='';kpPer='';
+  }catch(err){useErr=aiErr(err)}
+  useBusy=false;renderUse();toOut();
+}
 const toOut=()=>{if(matchMedia('(max-width:860px)').matches)$('#useBody .out')?.scrollIntoView({behavior:'smooth',block:'start'})};
 function renderUse(){
   $$('#useTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.u===useTab));
@@ -854,6 +935,23 @@ function renderUse(){
       ${cur&&!useBusy?`<h2 class="qt">${esc(cur.q)}</h2>${dup}${resHTML(cur.r,'essay',cur.lim)}`
         :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li>문항이 묻는 역량과 의도를 분석해요</li><li>어필할 역량 관점과 카드를 추천하고, 왜 그 카드인지 근거를 보여 줘요</li><li>추천 카드로 글자 수에 맞춘 자소서 초안을 써요</li><li>같은 카드를 여러 문항에 쓰면 중복 알림과 다른 카드를 제안해요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
     $('#esQ').oninput=e=>{esQ=e.target.value};$('#esLim').oninput=e=>{esLim=e.target.value};
+    return;
+  }
+  if(useTab==='kpi'){
+    const cur=kpis.find(x=>x.id===kpSel);
+    const lab=x=>x.per||x.goals.split('\n')[0].slice(0,30);
+    b.innerHTML=`<div class="use"><div class="panel">
+      <label for="kpPer">평가 기간 <span class="note">(선택)</span></label><input id="kpPer" value="${esc(kpPer)}" placeholder="예: 2025년 상반기">
+      <label for="kpIn" style="margin-top:12px">조직·팀의 KPI나 내 목표</label>
+      <textarea id="kpIn" style="min-height:180px" placeholder="한 줄에 하나씩 적어 주세요. 실적을 알면 함께 적어요.&#10;예:&#10;민원 1건당 처리 시간 10분 → 8분 (실적 7분)&#10;증빙 오류율 30% 감소&#10;부서 간 협업 강화">${esc(kpIn)}</textarea>
+      <button class="btn" data-kpgo style="margin-top:10px"${cards.length&&!useBusy?'':' disabled'}>KPI로 성과 분석하기</button>
+      <p class="note">KPI마다 맞는 카드를 찾고, 목표를 얼마나 달성했는지와 내 기여 정도를 분석해요. 점수는 매기지 않고, 적힌 숫자로만 판단해요.</p>
+      ${kpis.length?`<h3 style="font-size:15px;margin-top:18px">분석한 KPI ${kpis.length}개</h3><ul class="eslist">${kpis.map(x=>`<li class="${x.id===kpSel?'sel':''}"><button data-kpsel="${esc(x.id)}" aria-pressed="${x.id===kpSel}">${esc(lab(x))}</button><button class="icon" data-kpdel="${esc(x.id)}" aria-label="이 분석 삭제">✕</button></li>`).join('')}</ul>`:''}
+    </div>
+    <div class="out">${seg}${noCards}${state}
+      ${cur&&!useBusy?`<h2 class="qt">${esc(cur.per?cur.per+' 성과 분석':'KPI 성과 분석')}</h2><p class="note" style="white-space:pre-wrap;margin:4px 0 0">${esc(cur.goals)}</p>${kpiHTML(cur.r)}`
+        :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li>KPI·목표마다 연결되는 내 경험 카드를 찾아요</li><li>목표와 실적을 비교해 초과 달성 · 달성 · 부분 달성 · 미달 · 판단 어려움으로 알려 주고, 계산 근거를 보여 줘요</li><li>그 성과에 내가 직접 달성했는지, 주도적으로 · 일부 · 간접적으로 기여했는지 근거와 함께 보여 줘요</li><li>KPI 밖 추가 성과와 평가 면담 전에 챙길 자료를 알려 줘요</li><li>평가 면담·연봉협상에서 바로 쓸 한 장짜리 보고서를 만들어요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
+    $('#kpIn').oninput=e=>{kpIn=e.target.value};$('#kpPer').oninput=e=>{kpPer=e.target.value};
     return;
   }
   const u=USE[useTab];
@@ -899,6 +997,11 @@ document.addEventListener('click',async e=>{
   if(d.qsel){if(!useBusy){useSel=d.qsel;useErr='';renderUse();toOut()}return}
   if('qprep' in d){prepQ();return}
   if('esgo' in d){esGo();return}
+  if('kpgo' in d){kpGo();return}
+  if(d.kpsel){if(!useBusy){kpSel=d.kpsel;useErr='';renderUse();toOut()}return}
+  if(d.kpdel){
+    if(!d.armed){d.armed='1';t.textContent='삭제?';t.setAttribute('aria-label','한 번 더 누르면 이 분석을 지워요');setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='✕';t.setAttribute('aria-label','이 분석 삭제')}},3000);return}
+    if(kpSel===d.kpdel)kpSel=null;try{await store.delK(d.kpdel)}catch(err){setStatus('지우지 못했어요.')}return}
   if(d.essel){if(!useBusy){esSel=d.essel;useErr='';renderUse();toOut()}return}
   if(d.esdel){
     if(!d.armed){d.armed='1';t.textContent='삭제?';t.setAttribute('aria-label','한 번 더 누르면 이 문항 분석을 지워요');setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='✕';t.setAttribute('aria-label','이 문항 삭제')}},3000);return}
