@@ -117,6 +117,15 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .edsrc mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 2px}.edsrc sup{color:var(--warn);font-weight:700;margin-left:1px}
 .edre{display:block;margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--tint);font-size:14px}
 .fol .badge{margin-right:6px}
+.rc{margin-bottom:16px}.rc summary{cursor:pointer}.rcform{display:grid;gap:6px;margin-top:12px}.rcform .row{margin-top:6px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px}.tg{font:inherit;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer}
+.tg[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.rcres{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.rcres h4{margin:12px 0 6px;font-size:15px}
+.rcq{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rcq li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.rcq .btn{justify-self:start}
+.calc2{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;background:var(--bg)}
+.ckg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.ckg label{display:grid;gap:4px;font-size:14px;margin:0}.ckg .wide{grid-column:1/-1}
+.ckres{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.ckres ul{margin:4px 0 10px;padding-left:18px}
+.ckline{margin-top:10px}
 .qtoggle{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:10px 0 0;font-size:14px;cursor:pointer}.qtoggle input{width:auto;margin:0}
 .qline{margin:10px 0 0;font-size:14px;color:var(--mut)}.qline a{color:var(--navy);font-weight:600}
 .qbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.qbox summary{cursor:pointer}
@@ -211,6 +220,7 @@ legend{font-weight:800;padding:0 6px}
   <section id="v-interview" hidden>
     <div class="head"><div><h1>AI 인터뷰</h1><p>경험을 편하게 적으면, AI가 정리하고 더 강한 카드가 되도록 질문합니다.</p></div>
       <button class="btn ghost" id="ivReset">새 인터뷰</button></div>
+    <div id="rcBox"></div>
     <div class="chat">
       <div class="chatbox">
         <div class="msgs" id="msgs" aria-live="polite"></div>
@@ -427,7 +437,7 @@ function renderHome(){
   <div class="grid2">
     <div class="panel"><h2>역량 지도</h2><p class="sub">NCS 직업기초능력별로 꺼내 쓸 카드가 몇 장인지 보여 줘요.</p>
       <div class="bars">${cc.map(x=>`<div class="bar ${x.c?'':'zero'}"><span class="nm">${esc(x.n)}</span><div class="tr"><div class="fl" style="width:${x.c/max*100}%"></div></div><span class="ct">${x.c}</span></div>`).join('')}</div></div>
-    <div>${zero.length?`<div class="warnbox"><h3>빈 역량 ${zero.length}개</h3><p>${zero.map(x=>esc(x.n)).join(', ')}을(를) 물으면 꺼낼 카드가 없어요.</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 채우러 가기</a></div>`:''}
+    <div>${zero.length?`<div class="warnbox"><h3>빈 역량 ${zero.length}개</h3><p>${zero.map(x=>esc(x.n)).join(', ')}을(를) 물으면 꺼낼 카드가 없어요.</p><a class="btn" data-rcopen href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 채우러 가기</a></div>`:''}
       <div class="panel"><div class="row spread"><h2>최근 카드</h2><a href="#cards" style="color:var(--navy);font-weight:700">보관함 →</a></div>
       <div style="display:grid;gap:10px;margin-top:12px">${recent.map(c=>`<button class="card" data-open="${esc(c.id)}" style="min-height:0"><h3>${esc(c.title)}</h3><span class="meta">${esc([c.org,role(c)].filter(Boolean).join(' · '))}</span></button>`).join('')}</div></div></div>
   </div>`;
@@ -493,6 +503,107 @@ function openCard(id){
 
 /* ---------- 카드 입력 폼 ---------- */
 const sel=(list,v,ph)=>`<select>${ph?`<option value="">${ph}</option>`:''}${list.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+/* 성과 숫자 계산기: 사용자가 아는 값으로만 계산하고, 문장은 계산 결과의 숫자만 써서 다듬는다 */
+const CK=[
+  {k:'time',l:'시간 단축',f:'시간',a:'비용·효율',dir:-1,u:['분','시간','일'],w:['단축','증가'],m:'절약'},
+  {k:'cost',l:'비용 절감',f:'비용',a:'비용·효율',dir:-1,u:['원','만원'],w:['절감','증가'],m:'절감'},
+  {k:'err',l:'오류·민원·불량 감소',f:'비율',a:'품질·리스크',dir:-1,u:['건','회','%'],w:['감소','증가'],m:'감소'},
+  {k:'cnt',l:'건수·실적 증가',f:'건수',a:'매출·성장',dir:1,u:['건','명','회','개','원','만원'],w:['증가','감소'],m:'증가'},
+  {k:'sat',l:'만족도·점수 향상',f:'비율',a:'고객',dir:1,u:['점','%'],w:['향상','하락'],m:''},
+  {k:'size',l:'규모 (사람·예산·건수)',f:'규모',a:'조직·사람',dir:0,u:['명','건','원','만원','개','곳','회'],w:[],m:''}];
+const ckNum=v=>{const n=parseFloat(String(v||'').replace(/,/g,''));return isFinite(n)?n:null};
+const ckF=n=>(Math.round(n*10)/10).toLocaleString('ko-KR');
+function ckFields(t){
+  const us=t.u.map(u=>`<option>${u}</option>`).join('');
+  if(!t.dir)return `<div class="ckg"><label>값<input id="ckB" inputmode="decimal" placeholder="예: 120"></label><label>단위<select id="ckU">${us}</select></label><label class="wide">무엇의 규모인가요<input id="ckObj" placeholder="예: 행사 참가자, 관리한 예산"></label></div>`;
+  return `<div class="ckg"><label>전<input id="ckB" inputmode="decimal" placeholder="예: 15"></label><label>후<input id="ckA" inputmode="decimal" placeholder="예: 9"></label><label>단위<select id="ckU">${us}</select></label></div>
+    <p class="note" style="margin:8px 0 4px">얼마나 자주 있었나요? <span>(선택) 적으면 한 달·전체 기간으로 환산해요</span></p>
+    <div class="ckg"><label>횟수<input id="ckN" inputmode="decimal" placeholder="예: 20"></label><label>기준<select id="ckP"><option value="d">하루에</option><option value="w">일주일에</option><option value="m">한 달에</option></select></label><label>한 달 근무일<input id="ckD" inputmode="decimal" value="20"></label><label>기간(개월)<input id="ckM" inputmode="decimal" placeholder="예: 6"></label></div>`;
+}
+function ckCalc(){
+  const t=CK.find(x=>x.k===$('#ckType').value)||CK[0],what=$('#ckWhat').value.trim(),u=$('#ckU').value,est=$('#ckEst').checked;
+  const b=ckNum($('#ckB').value);
+  if(!t.dir){if(b==null)return null;const obj=$('#ckObj').value.trim();
+    return{t,est,metric:`${obj||what||'규모'} ${ckF(b)}${u}`,lines:[`규모: ${obj||what||'규모'} ${ckF(b)}${u}`]}}
+  const a=ckNum($('#ckA').value);if(b==null||a==null)return null;
+  const diff=a-b,ad=Math.abs(diff),good=t.dir*diff>0,word=diff===0?'변화 없음':t.w[good?0:1],pctU=u==='%';
+  const lines=[`변화: ${ckF(b)}${u} → ${ckF(a)}${u} (${ckF(ad)}${pctU?'%p':u} ${word})`];
+  let rate='';
+  if(b>0&&diff!==0){const pct=ad/b*100;lines.push(`변화율: ${ckF(ad)} ÷ ${ckF(b)} × 100 = ${ckF(pct)}%`);rate=pctU?`${ckF(ad)}%p ${word}`:`${ckF(pct)}% ${word}`}
+  else if(diff!==0)rate=`${ckF(ad)}${u} ${word}`;
+  let metric=`${what||t.l} ${ckF(b)}${u} → ${ckF(a)}${u}${rate?` (${rate})`:''}`;
+  const n=ckNum($('#ckN')&&$('#ckN').value),per=$('#ckP')&&$('#ckP').value,dd=ckNum($('#ckD')&&$('#ckD').value)||20,mo=ckNum($('#ckM')&&$('#ckM').value);
+  if(n&&diff!==0&&!['%','점'].includes(u)){
+    const mult=per==='d'?dd:per==='w'?4:1,month=ad*n*mult,hr=x=>u==='분'&&x>=60?` = ${ckF(x/60)}시간`:'';
+    lines.push(`한 달 기준: ${ckF(ad)}${u} × ${ckF(n)}번${per==='d'?` × ${ckF(dd)}일`:per==='w'?' × 4주':''} = ${ckF(month)}${u}${hr(month)}`);
+    const mw=t.m?(good?t.m:t.w[1]):word,show=x=>u==='분'&&x>=60?`${ckF(x/60)}시간`:`${ckF(x)}${u}`;
+    metric+=`, 한 달 ${show(month)} ${mw}`;
+    if(mo){const tot=month*mo;lines.push(`${ckF(mo)}개월 동안: ${ckF(month)}${u} × ${ckF(mo)}개월 = ${ckF(tot)}${u}${hr(tot)}`);metric+=` (${ckF(mo)}개월 ${show(tot)})`}
+    if(per==='w')lines.push('한 달은 4주로 계산했어요.');
+  }
+  return{t,est,metric,lines};
+}
+function ckRender(){
+  const o=$('#ckOut');if(!o)return;const r=ckCalc();
+  o.innerHTML=!r?'<p class="note">값을 넣으면 바로 계산해 드려요.</p>':`<div class="ckres"><b>계산 과정</b><ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+    <b>업적에 넣을 문장</b><p class="calc" style="margin:4px 0 8px">${esc(r.metric)}${r.est?' <span class="estb">추정</span>':''}</p>
+    <div class="row"><button type="button" class="btn" data-ckadd>업적에 넣기</button><button type="button" class="btn ghost" data-ckai>자소서·면접 문장 만들기</button><span class="note" id="ckMsg" role="status"></span></div><div id="ckAi"></div></div>`;
+}
+function ckOpen(){
+  const b=$('#calcBox');if(!b)return;
+  if(!b.hidden){b.hidden=true;return}
+  b.hidden=false;
+  b.innerHTML=`<div class="row spread"><b>성과 숫자 계산기</b><button type="button" class="icon" data-calcx aria-label="계산기 닫기">✕</button></div>
+    <p class="note" style="margin:2px 0 10px">기억나는 값만 넣으면 변화율과 한 달·전체 기간 환산을 계산해요. 넣은 값으로만 계산하고 숫자를 지어내지 않아요.</p>
+    <div class="ckg"><label class="wide">무엇이 달라졌나요<input id="ckWhat" placeholder="예: 민원 1건 처리 시간"></label><label class="wide">지표 종류<select id="ckType">${CK.map(x=>`<option value="${x.k}">${x.l}</option>`).join('')}</select></label></div>
+    <div id="ckFields">${ckFields(CK[0])}</div>
+    <label class="est" style="margin-top:8px"><input type="checkbox" id="ckEst"> 기억에 기대어 대략 적은 값이에요 (추정으로 표시하고 문장에는 '약'을 붙여요)</label>
+    <div id="ckOut"></div>`;
+  b.oninput=b.onchange=e=>{if(e.target.id==='ckType'){$('#ckFields').innerHTML=ckFields(CK.find(x=>x.k===e.target.value))}ckRender()};
+  b.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()};
+  ckRender();$('#ckWhat').focus();
+}
+function ckPrompt(r){
+  const v=id=>($('#'+id)?.value||'').trim();
+  return `너는 채용 서류와 성과 보고서 문장을 다듬는 커리어 코치다. 아래 [계산 결과]를 써서 쓰임이 다른 문장 세 가지를 만든다.
+
+규칙
+1. [계산 결과]에 있는 숫자만 쓴다. 새 숫자를 만들거나, 숫자를 바꾸거나, 다시 계산하지 않는다. 계산 과정(×, ÷)은 쓰지 않는다. 숫자는 결과에 적힌 모양 그대로 쓴다.
+2. ${r.est?'사용자가 대략 적은 값이므로 숫자 바로 앞에 "약"을 붙인다.':'숫자 앞에 "약"을 붙이지 않는다.'}
+3. es는 자소서용 한두 문장이다. '~습니다'체, 행동 → 결과 순서. iv는 면접에서 말하듯 한두 문장이다. '~습니다'체로 짧게. rep는 성과 보고서용 한 줄이다. 명사형으로 끝낸다(예: "…로 처리 시간 40% 단축").
+4. [한 일]에 없는 행동이나 사실을 지어내지 않는다. 행동이 비어 있으면 결과 중심으로 쓴다.
+5. 표현 방식: ${mode==='public'?'공공기관이다. 업무 효율, 국민·고객 만족 같은 공공 성과 용어로 쓴다.':'사기업이다. 비용, 효율, 고객, 매출 같은 비즈니스 용어로 쓴다.'}
+6. 다른 사람의 실명과 내부 기밀은 'OO'로 바꾼다. '최초', '획기적', '전사적' 같은 강조 표현은 쓰지 않는다.
+
+[한 일]
+제목: ${v('f-title')||'(없음)'}
+상황: ${v('f-sit')||'(없음)'}
+행동: ${v('f-act')||'(없음)'}
+
+[계산 결과]
+${r.metric}
+${r.lines.join('\n')}
+
+아래 JSON 하나만 답한다.
+{"es":"","iv":"","rep":""}`;
+}
+/* 문장 속 숫자가 계산 결과에 없는 숫자면 그 문장은 쓰지 않는다 */
+const ckNums=t=>(String(t).match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(x=>x.replace(/,/g,''));
+function cleanCk(o,r){
+  o=o&&typeof o==='object'?o:{};const ok=new Set(ckNums(r.metric+' '+r.lines.join(' ')));let drop=0;
+  const out={};for(const k of ['es','iv','rep']){const t=typeof o[k]==='string'?o[k].trim():'';if(t&&ckNums(t).every(n=>ok.has(n)))out[k]=t;else{out[k]='';if(t)drop++}}
+  return{...out,drop};
+}
+async function ckAi(btn){
+  const r=ckCalc(),box=$('#ckAi');if(!r||!box)return;
+  btn.disabled=true;box.innerHTML='<p class="note">문장을 만들고 있어요…</p>';
+  try{const o=cleanCk(await aiJSON(ckPrompt(r)),r);
+    const blk=(h,t)=>t?`<div class="ckline"><span class="note">${h}</span><div class="ans">${esc(t)}</div><button type="button" class="btn plain sm" data-copy>복사하기</button></div>`:'';
+    box.innerHTML=(blk('자소서',o.es)+blk('면접',o.iv)+blk('성과 보고서',o.rep))||'<p class="note">문장을 만들지 못했어요. 다시 시도해 주세요.</p>';
+    if(o.drop)box.insertAdjacentHTML('beforeend',`<p class="note">계산 결과에 없는 숫자가 들어간 문장 ${o.drop}개는 뺐어요.</p>`);
+  }catch(e){box.innerHTML=`<p class="note">${esc(aiErr(e))}</p>`}
+  btn.disabled=false;
+}
 const achRow=(a={})=>`<div class="r" data-row="ach">${sel(AREAS,a.a)}${sel(FORMS,a.f)}<input type="text" placeholder="예: 처리 시간 15분 → 9분" value="${esc(a.t)}" aria-label="지표 내용"><label class="est"><input type="checkbox"${est(a)?' checked':''}>추정</label><button type="button" class="icon" data-rm aria-label="줄 삭제">✕</button></div>`;
 const compRow=(v={})=>{const n=v.n||NCS[0].n,subs=NCS.find(x=>x.n===n).s;return `<div class="r c3" data-row="comp">${sel(NCS.map(x=>x.n),n)}${sel(subs,v.s)}<input type="text" placeholder="근거 한 줄" value="${esc(v.ev)}" aria-label="근거"><button type="button" class="icon" data-rm aria-label="줄 삭제">✕</button></div>`};
 const fitRow=(f={})=>`<div class="r c2" data-row="fit">${sel(FIT,f.k)}<input type="text" placeholder="예: 고객 중심 가치와 연결되는 행동" value="${esc(f.t)}" aria-label="연결 내용"><button type="button" class="icon" data-rm aria-label="줄 삭제">✕</button></div>`;
@@ -519,8 +630,9 @@ function openForm(c={}){
     <div class="fillbar"><span class="note" id="fillMsg" role="status">상황·행동·결과만 적으면 AI가 업적, 역량, 조직적합도, 대표 문장, 보완 팁을 채워 줘요. 저장하기 전에 확인하고 고칠 수 있어요.</span><span class="row"><button type="button" class="btn plain sm" id="fillUndo" hidden>채우기 전으로</button><button type="button" class="btn ghost" id="fillGo">AI로 나머지 채우기</button></span></div>
     <fieldset><legend>업적</legend><p class="note" style="margin:0">성과 영역 · 지표 형태 · 내용. 정확하지 않은 숫자는 '추정'에 표시하면 자소서·면접 답변에서 숫자 앞에 '약'을 붙여 줘요.</p>
       <div class="dyn" id="d-ach">${(c.ach&&c.ach.length?c.ach:[{}]).map(achRow).join('')}</div>
-      <div class="row spread"><button type="button" class="btn plain" data-add="ach">업적 추가</button>
+      <div class="row spread"><span class="row"><button type="button" class="btn plain" data-add="ach">업적 추가</button><button type="button" class="btn plain" data-calc>숫자 계산기</button></span>
         <div class="row" role="radiogroup" aria-label="기여도"><span class="note">기여도</span>${CON.map(x=>`<label class="est"><input type="radio" name="con" value="${x}"${(c.con||'주도')===x?' checked':''}>${x}</label>`).join('')}</div></div>
+      <div id="calcBox" class="calc2" hidden></div>
     </fieldset>
     <fieldset><legend>역량</legend><p class="note" style="margin:0">한 경험에 여러 역량 관점을 담을 수 있어요. 카드에는 위의 3개가 먼저 보여요.</p>
       <div class="dyn" id="d-comp">${(c.comp&&c.comp.length?c.comp:[{}]).map(compRow).join('')}</div>
@@ -758,7 +870,7 @@ async function ivAsk(){
 }
 function ivStart(){
   const t=$('#ivStory').value.trim();
-  if(t.length<10){$('#ivStory').focus();return}
+  if(t.replace(/^\[떠올린 질문\].*$/gm,'').trim().length<10){$('#ivStory').focus();return}
   iv.memo=($('#ivMemo')?.value||'').trim();
   iv.story=t;iv.log.push({me:true,t});ivAsk();
 }
@@ -767,6 +879,86 @@ function ivSend(){
   iv.rounds.push(ans);
   iv.log.push({me:true,t:ans.map(x=>`${x.q}\n→ ${x.a||'건너뛰었어요'}`).join('\n\n')});
   iv.qs=[];ivAsk();
+}
+/* 경험 떠올리기 도우미: 상황·해 본 활동·보여 주고 싶은 역량을 고르면 기억을 꺼내는 맞춤 질문을 만든다 */
+const RCS=['학생·첫 취업','재직 중','경력 있는 구직'];
+const RCWORK=['일상 업무','문제 해결·업무 개선','고객·민원 응대','부서 간 협업·조율','새 업무·제도 도입','보고서·기획','예산·비용 관리','실수·위기 대응','후배 교육·인수인계'];
+const RCA={'학생·첫 취업':['수업 팀 과제','아르바이트','동아리·학회','봉사활동','공모전·프로젝트','인턴·현장실습','자격증·시험 준비','학생회·행사 운영','혼자 세운 목표','생활 속 문제 해결'],
+  '재직 중':RCWORK,'경력 있는 구직':[...RCWORK,'쉬는 동안 한 일']};
+const rcSaved=LS.get('cc-rc',{});
+let rcSit=RCS.includes(rcSaved.sit)?rcSaved.sit:RCS[0],rcActs=Array.isArray(rcSaved.acts)?rcSaved.acts:[],rcComps=Array.isArray(rcSaved.comps)?rcSaved.comps:[],
+  rcRes=rcSaved.res||null,rcBusy=false,rcErr='',rcOpen=false,rcUsed=new Set();
+const rcKeep=()=>LS.set('cc-rc',{sit:rcSit,acts:rcActs,comps:rcComps,res:rcRes});
+function rcPrompt(){
+  const zero=compCount().filter(x=>!x.c).map(x=>x.n);
+  return `너는 공공기관(NCS)과 사기업 채용을 잘 아는 커리어 코치다. 사용자는 자소서·면접에 쓸 경험이 잘 떠오르지 않는다. 사용자가 고른 활동마다, 기억 속의 구체적인 한 장면을 꺼내게 하는 질문을 만든다.
+
+규칙
+1. 고른 활동마다 질문 3개, 전체 최대 15개. act에는 고른 활동 이름을 글자 그대로 쓴다.
+2. 질문은 과거의 구체적인 한 장면을 묻는다(무엇이 문제였고, 내가 무엇을 했고, 어떻게 됐는지). "~한 적이 있나요?"처럼 해요체로 쓰고, 괄호 안에 짧은 예를 하나 든다. 예: "팀원과 의견이 달라 일정이 늦어질 뻔한 적이 있나요? (발표 자료 역할 분담을 다시 정한 일 등)"
+3. 한 질문에는 한 가지만 묻는다. 사용자가 그런 경험을 했다고 단정하지 않는다.
+4. n은 그 질문이 끌어내려는 NCS 직업기초능력 이름을 아래 목록에서 글자 그대로 쓴다. [보여 주고 싶은 역량]이 있으면 그 역량을 먼저 겨냥하고, 없으면 [카드가 없는 역량]을 먼저 겨냥한다. 같은 활동 안의 질문 3개는 서로 다른 역량을 겨냥한다.
+5. hint는 답을 적을 때 떠올리면 좋은 단서 한 줄이다(예: "그때 몇 명이 함께했는지, 전과 후에 무엇이 달라졌는지 떠올려 보세요"). 숫자를 떠올리게 하되 숫자를 지어내 주지 않는다.
+6. 자격증·시험 준비처럼 '경험이 아니다'라고 느끼기 쉬운 활동도 계획을 세우고 지킨 과정, 방법을 바꾼 경험, 어려움을 넘긴 경험으로 쓸 수 있게 묻는다.
+7. [이미 있는 카드]와 같은 경험을 다시 묻지 않는다.
+8. 출신 학교, 전공, 가족, 나이, 성별, 출신 지역을 묻거나 드러내게 하지 않는다.
+9. tip은 경험을 떠올리는 요령 한 가지, 해요체 2문장 이내.
+
+NCS 직업기초능력
+${NCS.map(x=>`- ${x.n}`).join('\n')}
+
+[내 상황]
+${rcSit}
+
+[고른 활동]
+${rcActs.join(', ')}
+
+[보여 주고 싶은 역량]
+${rcComps.length?rcComps.join(', '):'(고르지 않음)'}
+
+[카드가 없는 역량]
+${zero.length?zero.join(', '):'(없음)'}
+
+[이미 있는 카드]
+${cards.length?cards.map(c=>'- '+c.title).join('\n'):'(없음)'}
+
+아래 JSON 하나만 답한다.
+{"qs":[{"act":"","q":"","n":"","hint":""}],"tip":""}`;
+}
+function cleanRc(r){
+  r=r&&typeof r==='object'?r:{};
+  const s=v=>typeof v==='string'?v.trim():'',per={},seen=new Set();
+  const qs=(Array.isArray(r.qs)?r.qs:[]).map(x=>({act:s(x&&x.act),q:s(x&&x.q),n:NCS.some(k=>k.n===s(x&&x.n))?s(x.n):'',hint:s(x&&x.hint)}))
+    .filter(x=>x.q&&rcActs.includes(x.act)&&!seen.has(x.q)&&seen.add(x.q)&&(per[x.act]=(per[x.act]||0)+1)<=3).slice(0,15);
+  return{qs,tip:s(r.tip),acts:[...rcActs],at:Date.now()};
+}
+async function rcGo(){
+  if(rcBusy||!rcActs.length)return;
+  rcBusy=true;rcErr='';rcOpen=true;renderRc();
+  try{const r=cleanRc(await aiJSON(rcPrompt()));if(!r.qs.length)throw new Error('empty');rcRes=r;rcUsed=new Set();rcKeep()}
+  catch(e){rcErr=e&&e.message==='empty'?'질문을 만들지 못했어요. 활동을 바꾸거나 다시 시도해 주세요.':aiErr(e)}
+  rcBusy=false;renderRc();
+}
+function recallHTML(){
+  const zero=new Set(compCount().filter(x=>!x.c).map(x=>x.n));
+  const tg=(attr,v,on,extra='')=>`<button type="button" class="tg" data-${attr}="${esc(v)}" aria-pressed="${on}">${esc(extra||v)}</button>`;
+  const res=rcRes&&rcRes.qs.length?rcRes:null;
+  return `<div class="panel rc"><details id="rcDet"${rcOpen||!cards.length?' open':''}><summary><b>무엇을 써야 할지 모르겠다면? 경험 떠올리기 도우미</b> <span class="note">해 본 활동을 고르면 기억을 꺼내는 맞춤 질문을 드려요</span></summary>
+    <div class="rcform">
+      <span class="note">내 상황</span><div class="tgs" role="group" aria-label="내 상황">${RCS.map(x=>tg('rcsit',x,x===rcSit)).join('')}</div>
+      <span class="note">해 본 활동 <span>(여러 개 골라도 돼요)</span></span><div class="tgs" role="group" aria-label="해 본 활동">${RCA[rcSit].map(x=>tg('rcact',x,rcActs.includes(x))).join('')}</div>
+      <span class="note">보여 주고 싶은 역량 <span>(선택) 고르지 않으면 카드가 없는 역량부터 물어요</span></span><div class="tgs" role="group" aria-label="보여 주고 싶은 역량">${NCS.map(x=>tg('rcn',x.n,rcComps.includes(x.n),pName(x.n)+(cards.length&&zero.has(x.n)?' · 빈 역량':''))).join('')}</div>
+      <div class="row"><button type="button" class="btn" data-rcgo${rcActs.length&&!rcBusy?'':' disabled'}>${rcBusy?'질문을 만들고 있어요…':'맞춤 질문 받기'}</button><span class="note" role="status">${rcErr?esc(rcErr):rcActs.length?'':'활동을 하나 이상 골라 주세요.'}</span></div>
+    </div>
+    ${res?`<div class="rcres"><h3>떠올려 볼 질문 ${res.qs.length}개</h3><p class="note" style="margin:0 0 8px">떠오르는 장면이 있으면 「이 질문으로 쓰기」를 누르고 아래 칸에 이어서 적어 주세요. 기억나지 않는 질문은 넘어가도 돼요.</p>
+      ${res.acts.filter(a=>res.qs.some(q=>q.act===a)).map(a=>`<h4>${esc(a)}</h4><ul class="rcq">${res.qs.map((q,i)=>q.act!==a?'':`<li><div class="row spread"><b>${esc(q.q)}</b>${q.n?`<span class="badge mid sm2">${esc(pName(q.n))}</span>`:''}</div>${q.hint?`<span class="ev">${esc(q.hint)}</span>`:''}<button type="button" class="btn plain sm" data-rcuse="${i}">${rcUsed.has(i)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`).join('')}</ul>`).join('')}
+      ${res.tip?`<div class="tip"><b>떠올리는 요령</b> ${esc(res.tip)}</div>`:''}</div>`:''}
+  </details></div>`;
+}
+function renderRc(){
+  const b=$('#rcBox');if(!b)return;
+  b.innerHTML=!iv.story&&!iv.busy?recallHTML():'';
+  const d=$('#rcDet');if(d)d.ontoggle=()=>{rcOpen=d.open};
 }
 function renderIv(){
   const m=$('#msgs');
@@ -787,7 +979,7 @@ function renderIv(){
     iv.qs.forEach((q,i)=>{const w=$(`label[for="iva${i}"]`).parentElement;w.querySelector('label').textContent=q.q;w.querySelector('.note').textContent=q.why?'이 질문으로 채우려는 것: '+q.why:''});}
   else if(iv.card){box.innerHTML=`<div class="row spread"><button class="btn plain" id="ivAgain" data-ivreset>새 인터뷰</button><button class="btn" data-ivsave>검토하고 저장하기</button></div>`;}
   else box.innerHTML='';
-  renderPv();
+  renderPv();renderRc();
 }
 function renderPv(){
   const c=iv.card;
@@ -1454,6 +1646,14 @@ function setMode(m){mode=m;$$('[data-mode]').forEach(b=>b.setAttribute('aria-pre
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,a');if(!t)return;
   const d=t.dataset;
+  if('rcopen' in d){rcOpen=true}
+  if(d.rcsit){rcSit=d.rcsit;rcActs=rcActs.filter(a=>RCA[rcSit].includes(a));rcOpen=true;rcKeep();renderRc();return}
+  if(d.rcact){rcActs=rcActs.includes(d.rcact)?rcActs.filter(a=>a!==d.rcact):[...rcActs,d.rcact];rcErr='';rcKeep();renderRc();return}
+  if(d.rcn){rcComps=rcComps.includes(d.rcn)?rcComps.filter(a=>a!==d.rcn):[...rcComps,d.rcn];rcKeep();renderRc();return}
+  if('rcgo' in d){rcGo();return}
+  if(d.rcuse!=null&&'rcuse' in d){const q=rcRes&&rcRes.qs[+d.rcuse],ta=$('#ivStory');if(!q||!ta)return;
+    const head=`[떠올린 질문] ${q.q}\n`;ta.value=ta.value.trim()?ta.value.trim()+'\n\n'+head:head;
+    rcUsed.add(+d.rcuse);t.textContent='아래 칸에 넣었어요';ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.scrollIntoView({block:'center',behavior:'smooth'});return}
   if('new' in d){location.hash='interview';return}
   if(d.open){openCard(d.open);return}
   if('close' in d){dlg.close();return}
@@ -1467,6 +1667,13 @@ document.addEventListener('click',async e=>{
   if(d.dm){setMode(d.dm);openCard(dlg.querySelector('[data-edit]').dataset.edit);return}
   if(d.mode){setMode(d.mode);return}
   if('more' in d){$$('.more',dlg).forEach(x=>x.hidden=false);t.remove();return}
+  if('calc' in d){ckOpen();return}
+  if('calcx' in d){$('#calcBox').hidden=true;return}
+  if('ckadd' in d){const r=ckCalc();if(!r)return;const box=$('#d-ach'),rows=$$('.r',box),last=rows[rows.length-1];
+    if(rows.length===1&&!last.querySelector('input[type=text]').value.trim())last.remove();
+    box.insertAdjacentHTML('beforeend',achRow({a:r.t.a,f:r.t.f,t:r.metric,e:r.est}));
+    const m=$('#ckMsg');if(m)m.textContent='업적에 넣었어요. 아래 「저장」을 눌러야 카드에 반영돼요.';return}
+  if('ckai' in d){ckAi(t);return}
   if(d.add){$('#d-'+d.add).insertAdjacentHTML('beforeend',{ach:achRow,comp:compRow,fit:fitRow}[d.add]());return}
   if('rm' in d){t.closest('.r').remove();return}
   if(t.closest('#f-att')){t.classList.toggle('on');t.setAttribute('aria-pressed',t.classList.contains('on'));return}
