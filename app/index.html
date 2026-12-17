@@ -114,6 +114,9 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .qlist .n{flex:none;width:28px;text-align:center;font-weight:800;color:var(--navy)}
 .icon{border:0;background:var(--soft);border-radius:8px;min-width:44px;min-height:44px;font-weight:700}
 .f5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.pop-bg{position:fixed;inset:0;background:rgba(10,15,30,.35);display:grid;place-items:center;z-index:50;padding:20px}
+.pop{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:420px;width:100%;display:grid;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.pop h3{margin:0;font-size:18px}.pop p{margin:0;line-height:1.6}
 .rf{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}
 .estb{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:700;color:var(--mut);vertical-align:2px}
 .etc{margin-top:6px;display:block;width:100%}
@@ -466,7 +469,7 @@ function openForm(c={}){
     </div>
     <div><label for="f-tip">보완 팁</label><input id="f-tip" value="${esc(c.tip)}" placeholder="더 강해질 부분 메모"></div>
   </div>
-  <div class="df"><button type="button" class="btn plain" data-close>취소</button><button class="btn">${isNew?'카드 저장':'수정 저장'}</button></div></form>`;
+  <div class="df" id="ffoot">${c.rfPrev?`<button type="button" class="btn plain" data-rfundo="${esc(c.id)}" style="margin-right:auto">AI 정리 전으로 되돌리기</button>`:''}<button type="button" class="btn plain" data-close>취소</button><button class="btn">${isNew?'카드 저장':'수정 저장'}</button></div></form>`;
   if(!dlg.open)dlg.showModal();
   const f=$('#cf');
   [['f-type','f-type-etc'],['f-emp','f-emp-etc']].forEach(([a,b])=>{const x=$('#'+a),y=$('#'+b);x.onchange=()=>{y.hidden=x.value!=='기타';if(!y.hidden)y.focus()}});
@@ -497,7 +500,7 @@ let rf={id:null,state:'',prev:null,err:''};
 function rfBox(id){
   if(rf.id!==id||!rf.state)return '';
   if(rf.state==='busy')return `<div class="rf">바뀐 상황·행동·결과에 맞게 AI가 업적, 역량, 조직적합도, 대표 문장, 보완 팁을 다시 정리하고 있어요…</div>`;
-  if(rf.state==='done')return `<div class="rf">바뀐 상황·행동·결과에 맞게 카드를 다시 정리했어요. 제목과 경력 정보, 메모는 그대로예요.<div class="row" style="margin-top:8px"><button class="btn plain" data-rfundo>정리 전으로 되돌리기</button><button class="btn plain" data-rfok>확인</button></div></div>`;
+  if(rf.state==='done')return `<div class="pop-bg"><div class="pop" role="alertdialog" aria-labelledby="popT"><h3 id="popT">카드를 다시 정리했어요</h3><p>바뀐 상황·행동·결과에 맞게 업적, 역량, 조직적합도, 대표 문장, 보완 팁을 새로 정리했어요. 제목과 경력 정보, 메모는 그대로예요.</p><p class="note">마음에 들지 않으면 '수정'에서 정리 전으로 되돌릴 수 있어요.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-rfok autofocus>확인</button></div></div></div>`;
   return `<div class="rf">${esc(rf.err)} 수정한 내용은 저장됐어요.<div class="row" style="margin-top:8px"><button class="btn plain" data-rfretry>다시 정리하기</button><button class="btn plain" data-rfok>닫기</button></div></div>`;
 }
 const rfShow=id=>{if(dlg.open&&dlg.querySelector(`[data-edit="${id}"]`))openCard(id)};
@@ -547,10 +550,10 @@ async function refreshCard(id){
     catch(e){if(e&&e.code)throw e;const t=(await S(p,{cache:false})).text;r=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
     const n=clean(r),cur=cards.find(x=>x.id===id)||c,prev={};
     DER.forEach(k=>prev[k]=cur[k]);
-    const out={...cur};DER.forEach(k=>out[k]=n[k]);
+    const out={...cur,rfPrev:prev};DER.forEach(k=>out[k]=n[k]);
     if(!out.con)out.con=cur.con||'';
     await save(out);
-    rf={id,state:'done',prev,err:''};
+    rf={id,state:'done',prev:null,err:''};
   }catch(e){
     rf.state='err';rf.err=e&&e.code==='not_granted'?'AI 사용이 허용되지 않아 카드를 다시 정리하지 못했어요.'
       :e&&e.code==='rate_limited'?'AI 사용량이 잠시 많아요. 1~2분 뒤에 다시 정리해 주세요.':'카드를 다시 정리하지 못했어요.';
@@ -870,7 +873,8 @@ document.addEventListener('click',async e=>{
   if(d.open){openCard(d.open);return}
   if('close' in d){dlg.close();return}
   if(d.edit){openForm(cards.find(x=>x.id===d.edit));return}
-  if('rfundo' in d){const c=cards.find(x=>x.id===rf.id);if(c&&rf.prev){const o={...c,...rf.prev};rf={id:null,state:'',prev:null,err:''};await save(o);openCard(o.id)}return}
+  if(d.rfundo){$('#ffoot').innerHTML=`<span style="margin-right:auto">업적, 역량, 조직적합도, 대표 문장, 보완 팁을 AI가 정리하기 전 내용으로 되돌릴까요? 상황·행동·결과는 그대로예요.</span><button type="button" class="btn plain" data-edit="${esc(d.rfundo)}">취소</button><button type="button" class="btn" data-rfundook="${esc(d.rfundo)}">되돌리기</button>`;return}
+  if(d.rfundook){const c=cards.find(x=>x.id===d.rfundook);if(c&&c.rfPrev){const o={...c,...c.rfPrev};delete o.rfPrev;rf={id:null,state:'',prev:null,err:''};await save(o);openForm(o)}return}
   if('rfok' in d){const id=rf.id;rf={id:null,state:'',prev:null,err:''};openCard(id);return}
   if('rfretry' in d){refreshCard(rf.id);return}
   if(d.del){const c=cards.find(x=>x.id===d.del);$('#dfoot').innerHTML=`<span style="margin-right:auto">'${esc(c.title)}' 카드를 지울까요? 되돌릴 수 없어요.</span><button class="btn plain" data-open="${esc(c.id)}">취소</button><button class="btn danger" data-delok="${esc(c.id)}">삭제</button>`;return}
