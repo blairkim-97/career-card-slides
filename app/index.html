@@ -114,6 +114,9 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .qlist .n{flex:none;width:28px;text-align:center;font-weight:800;color:var(--navy)}
 .icon{border:0;background:var(--soft);border-radius:8px;min-width:44px;min-height:44px;font-weight:700}
 .f5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.prac{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.stl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.stl li{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}.stl li.ok{border-color:var(--navy);color:var(--navy);font-weight:600}
+.qp{display:block;font-size:13px;color:var(--mut);border-left:3px solid var(--line);padding-left:8px;margin-bottom:4px;quotes:none}
 .fillbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);border-radius:10px;padding:10px 12px}.fillbar .note{flex:1;min-width:220px;margin:0}
 .pop-bg{position:fixed;inset:0;background:rgba(10,15,30,.35);display:grid;place-items:center;z-index:50;padding:20px}
 .pop{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:420px;width:100%;display:grid;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
@@ -756,7 +759,7 @@ $('#ivReset').onclick=()=>{if(iv.busy)return;iv=ivNew();renderIv()};
 const USE={
   resume:{in:'채용 공고를 붙여 넣으세요',btn:'공고에 맞는 이력서 문장 만들기',out:['공고의 요구 역량과 직무수행능력을 뽑아요','맞는 카드와 그 카드의 어느 부분인지 고르고, 매칭 근거를 체크리스트로 보여 줘요','공공기관이면 NCS 표현, 사기업이면 비즈니스 표현으로 문장을 써요']}
 };
-let useSel=null,useBusy=false,useErr='',esSel=null,esQ='',esLim='',essays=[],kpis=[],kpSel=null,kpIn='',kpPer='',vals=[],vaSel=null,vaIn='',vaOrg='',rss=[],rsSel=null,rsIn='',rsOrg='',rsJob='';
+let useSel=null,useBusy=false,useErr='',esSel=null,esQ='',esLim='',essays=[],kpis=[],kpSel=null,kpIn='',kpPer='',vals=[],vaSel=null,vaIn='',vaOrg='',rss=[],rsSel=null,rsIn='',rsOrg='',rsJob='',pracQ={},pracA={},pracView={};
 function qlist(){return qs&&qs.length?qs:DEFQ.map((t,i)=>({id:'q'+i,t,o:i}))}
 async function saveQs(l){try{await store.putQs(l.map((q,i)=>({...q,o:i})))}catch(e){setStatus('질문 목록을 저장하지 못했어요.')}}
 
@@ -868,6 +871,92 @@ async function esGo(){
   }catch(err){useErr=aiErr(err)}
   useBusy=false;renderUse();toOut();
 }
+/* 면접 답변 연습: 내 말로 답변 → 카드와 비교한 피드백 → 꼬리질문으로 이어서 연습 */
+const ST=[['con','결론 먼저'],['sit','상황'],['act','본인의 행동'],['res','결과 (숫자)'],['lrn','배운 점 · 입사 후 기여']];
+const secs=t=>Math.round(t.replace(/\s/g,'').length/5);
+function pracPrompt(q,main,a,prep){
+  const picks=prep&&prep.picks?prep.picks.map(x=>(cards.find(c=>c.id===x.id)||{}).title).filter(Boolean):[];
+  return `너는 공공기관(NCS)과 사기업 면접관 경험이 많은 면접 코치다. 지원자가 면접 질문에 자기 말로 답한 내용을 보고, 지원자의 경험 카드와 비교해 피드백한다.
+
+규칙
+1. 점수나 등급을 매기지 않는다. 잘한 점부터 말한다.
+2. good은 잘한 점 1~2개다. 답변의 구체적인 부분을 짚어 해요체로 쓴다.
+3. st는 답변 구조 점검이다. con(결론을 먼저 말함), sit(상황을 말함), act(본인이 한 행동을 말함), res(결과를 말함, 숫자가 있으면 더 좋음), lrn(배운 점이나 입사 후 기여를 말함)을 각각 true 또는 false로 쓴다.
+4. fix는 고칠 점 최대 4개다. p에는 답변에서 해당 부분을 짧게 그대로 옮기고(빠진 내용이 문제면 ""), why에는 고치면 좋은 이유, how에는 어떻게 바꾸면 좋은지를 각각 해요체 한 문장으로 쓴다. 우선순위: 카드와 다른 사실 → 질문 의도에서 벗어남 → 빠진 결과·숫자 → 본인 역할이 흐림(예: '저희가'만 쓰고 본인이 한 일이 안 보임) → 과장 표현 → 너무 긴 설명 → 출신 학교·가족·나이·성별·출신 지역 같은 블라인드 정보.
+5. miss는 답변과 관련된 카드에는 있는데 답변에서 빠진 사실(특히 숫자) 최대 3개다. id는 카드 목록의 id, t는 빠진 사실 한 줄.
+6. better는 지원자의 말투와 표현을 최대한 살려 다듬은 답변이다. 350~450자, '~습니다'체, 결론 먼저, 소리 내어 말하기 쉬운 짧은 문장. 답변과 카드에 있는 사실만 쓴다. 지원자가 말하지 않았지만 관련 카드에 있는 숫자는 넣어도 된다. 카드에 (추정치)로 표시된 숫자는 그 숫자 바로 앞에 '약'을 붙인다.
+7. fol은 이 답변을 들은 면접관이 바로 이어서 물을 꼬리질문 하나(q)와, 답할 때 쓰면 좋은 카드의 사실(hint, 해요체 한 문장)이다.
+8. tip은 면접관 시각에서 이 답변의 인상을 바꿀 한 가지다. 문장 앞에 "[면접관]"을 붙이고 2문장 이내, 해요체.
+9. 답변과 카드에 없는 숫자, 기간, 결과를 지어내지 않는다. 사용자가 말하지 않은 '최초', '획기적', '전사적' 같은 강조 표현은 쓰지 않는다. 다른 사람의 실명과 내부 기밀은 'OO'로 바꾼다.
+10. 답변이 질문과 관계없거나 너무 짧으면 good은 빈 배열로 두고, fix에 무엇을 말하면 좋을지 쓴다.
+11. 답변의 내용이 카드의 사실과 다르면 한쪽을 골라 맞추지 않는다. fix 맨 앞에 "[확인 필요]"로 시작하는 why를 써서 어느 쪽이 맞는지 확인하게 한다.
+12. 표현 방식: ${mode==='public'?'공공기관 면접이다. NCS 역량 용어로 쓴다.':'사기업 면접이다. 매출, 효율, 고객 같은 비즈니스 성과 용어로 쓴다.'}
+
+[면접 질문]
+${q}${main&&main!==q?`\n(앞 질문 "${main}"에 이어서 나온 꼬리질문이다)`:''}
+
+[이 질문에 추천된 카드]
+${picks.join(', ')||'(없음)'}
+
+[지원자의 답변]
+${a}
+
+[경험 카드 ${cards.length}장]
+${cards.map(cardBrief).join('\n\n')}
+
+아래 JSON 하나만 답한다.
+{"good":[""],"st":{"con":false,"sit":false,"act":false,"res":false,"lrn":false},"fix":[{"p":"","why":"","how":""}],"miss":[{"id":"","t":""}],"better":"","fol":{"q":"","hint":""},"tip":""}`;
+}
+function cleanPrac(r){
+  r=r&&typeof r==='object'?r:{};
+  const s=v=>typeof v==='string'?v.trim():'',arr=v=>Array.isArray(v)?v:[];
+  const st={};ST.forEach(([k])=>st[k]=!!(r.st&&r.st[k]===true));
+  return{good:arr(r.good).map(s).filter(Boolean).slice(0,2),st,
+    fix:arr(r.fix).map(f=>({p:s(f&&f.p),why:s(f&&f.why),how:s(f&&f.how)})).filter(f=>f.why||f.how).slice(0,4),
+    miss:arr(r.miss).map(m=>({id:s(m&&m.id).replace(/^\[?id:/,'').replace(/\]$/,''),t:s(m&&m.t)})).filter(m=>m.t&&cards.some(c=>c.id===m.id)).slice(0,3),
+    better:s(r.better),fol:{q:s(r.fol&&r.fol.q),hint:s(r.fol&&r.fol.hint)},tip:s(r.tip)};
+}
+function fbHTML(x){
+  const f=x.fb,n=x.a.length;
+  return `<div class="res">
+    <div class="row spread"><h3>${esc(x.q)}</h3><span class="note">${new Date(x.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div>
+    <details><summary class="note">내가 한 답변 보기 (${n}자 · 약 ${secs(x.a)}초)</summary><div class="ans" style="margin-top:6px">${esc(x.a)}</div></details>
+    <div><h3>답변 구조</h3><ul class="stl">${ST.map(([k,l])=>`<li class="${f.st[k]?'ok':''}">${f.st[k]?'✓':'—'} ${esc(l)}</li>`).join('')}</ul></div>
+    ${f.good.length?`<div><h3>잘한 점</h3><ul class="plain">${f.good.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>`:''}
+    ${f.fix.length?`<div><h3>고치면 좋은 점</h3><ol class="fol">${f.fix.map(v=>`<li>${v.p?`<q class="qp">${esc(v.p)}</q>`:''}<b>${esc(v.why)}</b>${v.how?`<span class="ev">→ ${esc(v.how)}</span>`:''}</li>`).join('')}</ol></div>`:''}
+    ${f.miss.length?`<div><h3>카드에 있는데 빠진 사실</h3><ul class="plain">${f.miss.map(m=>{const c=cards.find(k=>k.id===m.id);return `<li><b>${esc(m.t)}</b><span class="ev">${c?esc(c.title):''}</span></li>`}).join('')}</ul></div>`:''}
+    ${f.better?`<div><div class="row spread"><h3>내 말투로 다듬은 답변</h3><span class="note">${f.better.length}자 · 약 ${secs(f.better)}초</span></div><div class="ans">${esc(f.better)}</div><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
+    ${f.fol.q?`<div class="pick"><b>이어서 나올 꼬리질문</b><span>${esc(f.fol.q)}</span>${f.fol.hint?`<span class="ev">${esc(f.fol.hint)}</span>`:''}<button class="btn ghost sm" data-pracfol="${esc(f.fol.q)}" style="justify-self:start">이 꼬리질문에 답해 보기</button></div>`:''}
+    ${f.tip?`<div class="tip"><b>보완 팁</b> ${esc(f.tip)}</div>`:''}
+  </div>`;
+}
+function pracHTML(cur){
+  const pq=pracQ[cur.id]||cur.t,l=cur.prac||[],vi=pracView[cur.id]||0,sel=l[vi],a=pracA[cur.id]||'';
+  return `<div class="prac"><h3 style="font-size:17px">내 말로 답변 연습</h3>
+    <p class="note" style="margin:2px 0 8px">AI 답변을 외우기보다 내 말로 답해 보세요. 카드와 비교해 빠진 숫자, 순서, 길이를 짚어 드려요. 점수는 매기지 않아요.</p>
+    ${pq!==cur.t?`<div class="row spread" style="margin-bottom:6px"><b>꼬리질문: ${esc(pq)}</b><button class="btn plain sm" data-pracmain>원래 질문으로</button></div>`:''}
+    <textarea id="pracA" style="min-height:130px" placeholder="소리 내어 말하듯 적어 보세요. 말한 내용을 받아 적어 붙여 넣어도 돼요.">${esc(a)}</textarea>
+    <div class="row spread" style="margin-top:8px"><span class="note" id="pracLen">${a.length}자 · 약 ${secs(a)}초 (1분 답변은 300~450자쯤)</span><button class="btn" data-pracgo${useBusy?' disabled':''}>피드백 받기</button></div>
+    ${sel?fbHTML(sel):''}
+    ${l.length>1?`<h3 style="font-size:15px;margin-top:16px">연습 기록 ${l.length}회</h3><ul class="eslist">${l.map((x,i)=>`<li class="${i===vi?'sel':''}"><button data-pracview="${i}" aria-pressed="${i===vi}">${esc(x.q===cur.t?'본 질문':'꼬리질문: '+x.q)} · ${esc(x.a.slice(0,24))}${x.a.length>24?'…':''}</button></li>`).join('')}</ul>`:''}
+  </div>`;
+}
+async function pracGo(){
+  const cur=qlist().find(q=>q.id===useSel);if(!cur||useBusy)return;
+  const a=(pracA[cur.id]||'').trim();
+  if(a.length<20){const t=$('#pracA');if(t){t.focus();$('#pracLen').textContent='조금 더 길게 답해 주세요. 20자 이상이면 피드백할 수 있어요.'}return}
+  const q=pracQ[cur.id]||cur.t;
+  useBusy=true;useErr='';renderUse();
+  try{
+    const fb=cleanPrac(await aiJSON(pracPrompt(q,cur.t,a,cur.prep)));
+    const e={q,a,fb,at:Date.now()};
+    pracA[cur.id]='';pracView[cur.id]=0;
+    await saveQs(qlist().map(x=>x.id===cur.id?{...x,prac:[e,...(x.prac||[])].slice(0,10)}:x));
+  }catch(err){useErr=aiErr(err)}
+  useBusy=false;renderUse();
+  const fb=$('.prac .res');if(fb)fb.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
 /* 이력서: 채용 공고 → 요구사항 → 카드 매칭(근거) → 이력서 문장 */
 const RKIND=['직업기초능력','직무수행능력','자격·우대'],RST=['충족','일부 충족','근거 없음'];
 function rsPrompt(txt,org,job){
@@ -1115,10 +1204,12 @@ function renderUse(){
       <p class="note" style="margin-top:10px">${qs?'내 목록으로 저장돼 있어요.':'기본 질문이에요. 고치거나 준비하면 내 목록으로 저장돼요.'} 질문을 고치면 그 질문의 준비 결과는 지워져요.</p></div>
       <div class="out">${seg}${cur?`<h2 class="qt">${esc(cur.t)}</h2>`:''}${noCards}${state}
       ${cur&&!useBusy?(cur.prep?resHTML(cur.prep,'iv')+`<button class="btn ghost" data-qprep style="margin-top:16px"${cards.length?'':' disabled'}>다시 준비하기</button>`
-        :`<p class="sub" style="margin-top:8px">질문의 의도를 분석하고, 꺼낼 카드와 매칭 근거, 1분 답변, 예상 꼬리질문을 준비해요.</p><button class="btn" data-qprep${cards.length?'':' disabled'}>이 질문 준비하기</button>`):''}</div></div>`;
+        :`<p class="sub" style="margin-top:8px">질문의 의도를 분석하고, 꺼낼 카드와 매칭 근거, 1분 답변, 예상 꼬리질문을 준비해요.</p><button class="btn" data-qprep${cards.length?'':' disabled'}>이 질문 준비하기</button>`):''}
+      ${cur&&cards.length?pracHTML(cur):''}</div></div>`;
+    const pa=$('#pracA');if(pa&&cur)pa.oninput=e=>{pracA[cur.id]=e.target.value;$('#pracLen').textContent=`${e.target.value.length}자 · 약 ${secs(e.target.value)}초 (1분 답변은 300~450자쯤)`};
     $('#qadd').onsubmit=e=>{e.preventDefault();const t=$('#qnew').value.trim();if(!t)return;const id=uid();useSel=id;saveQs([...qlist(),{id,t}])};
     $$('[data-q]',b).forEach(i=>{
-      i.onchange=()=>{const t=i.value.trim();if(!t)return;saveQs(qlist().map(q=>{if(q.id!==i.dataset.q||q.t===t)return q;const{prep,...rest}=q;return{...rest,t}}))};
+      i.onchange=()=>{const t=i.value.trim();if(!t)return;saveQs(qlist().map(q=>{if(q.id!==i.dataset.q||q.t===t)return q;const{prep,prac,...rest}=q;delete pracQ[q.id];return{...rest,t}}))};
       i.onfocus=()=>{if(useSel===i.dataset.q||useBusy)return;useSel=i.dataset.q;const id=i.dataset.q;renderUse();const n=$(`[data-q="${CSS.escape(id)}"]`);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}};
     });
     return;
@@ -1238,6 +1329,10 @@ document.addEventListener('click',async e=>{
   if('kpgo' in d){kpGo();return}
   if('vago' in d){vaGo();return}
   if('rsgo' in d){rsGo();return}
+  if('pracgo' in d){pracGo();return}
+  if(d.pracfol){if(useSel){pracQ[useSel]=d.pracfol;pracA[useSel]='';renderUse();const ta=$('#pracA');if(ta){ta.focus();ta.scrollIntoView({behavior:'smooth',block:'center'})}}return}
+  if('pracmain' in d){if(useSel){delete pracQ[useSel];renderUse()}return}
+  if(d.pracview){if(useSel){pracView[useSel]=+d.pracview;renderUse()}return}
   if(d.rssel){if(!useBusy){rsSel=d.rssel;useErr='';renderUse();toOut()}return}
   if(d.rsdel){
     if(!d.armed){d.armed='1';t.textContent='삭제?';t.setAttribute('aria-label','한 번 더 누르면 이 공고 분석을 지워요');setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='✕';t.setAttribute('aria-label','이 공고 분석 삭제')}},3000);return}
