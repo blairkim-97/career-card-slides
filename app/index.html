@@ -301,7 +301,7 @@ const setStatus=t=>{$('#status').textContent=t};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function useLocal(msg){
   live=false;
-  cards=LS.get('cc-cards',[]);qs=LS.get('cc-qs',null);essays=LS.get('cc-es',[]);kpis=LS.get('cc-kpi',[]);vals=LS.get('cc-val',[]);
+  cards=LS.get('cc-cards',[]);qs=LS.get('cc-qs',null);essays=LS.get('cc-es',[]);kpis=LS.get('cc-kpi',[]);vals=LS.get('cc-val',[]);rss=LS.get('cc-rs',[]);
   store={
     put:async c=>{const i=cards.findIndex(x=>x.id===c.id);i<0?cards.push(c):cards[i]=c;LS.set('cc-cards',cards);render()},
     del:async id=>{cards=cards.filter(x=>x.id!==id);LS.set('cc-cards',cards);render()},
@@ -311,7 +311,9 @@ function useLocal(msg){
     putK:async k=>{kpis=[k,...kpis.filter(x=>x.id!==k.id)];LS.set('cc-kpi',kpis);renderUse()},
     delK:async id=>{kpis=kpis.filter(x=>x.id!==id);LS.set('cc-kpi',kpis);renderUse()},
     putV:async v=>{vals=[v,...vals.filter(x=>x.id!==v.id)];LS.set('cc-val',vals);renderUse()},
-    delV:async id=>{vals=vals.filter(x=>x.id!==id);LS.set('cc-val',vals);renderUse()}
+    delV:async id=>{vals=vals.filter(x=>x.id!==id);LS.set('cc-val',vals);renderUse()},
+    putR:async v=>{rss=[v,...rss.filter(x=>x.id!==v.id)];LS.set('cc-rs',rss);renderUse()},
+    delR:async id=>{rss=rss.filter(x=>x.id!==id);LS.set('cc-rs',rss);renderUse()}
   };
   setStatus(msg||'');render();
 }
@@ -336,8 +338,11 @@ async function connect(){
       putK:k=>db.doc(base+'kpis/'+k.id).set(k),
       delK:i=>db.doc(base+'kpis/'+i).delete(),
       putV:v=>db.doc(base+'vals/'+v.id).set(v),
-      delV:i=>db.doc(base+'vals/'+i).delete()
+      delV:i=>db.doc(base+'vals/'+i).delete(),
+      putR:v=>db.doc(base+'resumes/'+v.id).set(v),
+      delR:i=>db.doc(base+'resumes/'+i).delete()
     };
+    db.collection(base+'resumes').onSnapshot(s=>{rss=s.docs.map(d=>({...d.data(),id:d.data().id||d.id})).sort((a,b)=>(b.at||0)-(a.at||0));renderUse()},()=>{});
     db.collection(base+'vals').onSnapshot(s=>{vals=s.docs.map(d=>({...d.data(),id:d.data().id||d.id})).sort((a,b)=>(b.at||0)-(a.at||0));renderUse()},()=>{});
     db.collection(base+'kpis').onSnapshot(s=>{kpis=s.docs.map(d=>({...d.data(),id:d.data().id||d.id})).sort((a,b)=>(b.at||0)-(a.at||0));renderUse()},()=>{});
     db.collection(base+'essays').onSnapshot(s=>{essays=s.docs.map(d=>({...d.data(),id:d.data().id||d.id})).sort((a,b)=>(b.at||0)-(a.at||0));renderUse()},()=>{});
@@ -714,7 +719,7 @@ $('#ivReset').onclick=()=>{if(iv.busy)return;iv=ivNew();renderIv()};
 const USE={
   resume:{in:'채용 공고를 붙여 넣으세요',btn:'공고에 맞는 이력서 문장 만들기',out:['공고의 요구 역량과 직무수행능력을 뽑아요','맞는 카드와 그 카드의 어느 부분인지 고르고, 매칭 근거를 체크리스트로 보여 줘요','공공기관이면 NCS 표현, 사기업이면 비즈니스 표현으로 문장을 써요']}
 };
-let useSel=null,useBusy=false,useErr='',esSel=null,esQ='',esLim='',essays=[],kpis=[],kpSel=null,kpIn='',kpPer='',vals=[],vaSel=null,vaIn='',vaOrg='';
+let useSel=null,useBusy=false,useErr='',esSel=null,esQ='',esLim='',essays=[],kpis=[],kpSel=null,kpIn='',kpPer='',vals=[],vaSel=null,vaIn='',vaOrg='',rss=[],rsSel=null,rsIn='',rsOrg='',rsJob='';
 function qlist(){return qs&&qs.length?qs:DEFQ.map((t,i)=>({id:'q'+i,t,o:i}))}
 async function saveQs(l){try{await store.putQs(l.map((q,i)=>({...q,o:i})))}catch(e){setStatus('질문 목록을 저장하지 못했어요.')}}
 
@@ -826,6 +831,82 @@ async function esGo(){
   }catch(err){useErr=aiErr(err)}
   useBusy=false;renderUse();toOut();
 }
+/* 이력서: 채용 공고 → 요구사항 → 카드 매칭(근거) → 이력서 문장 */
+const RKIND=['직업기초능력','직무수행능력','자격·우대'],RST=['충족','일부 충족','근거 없음'];
+function rsPrompt(txt,org,job){
+  return `너는 공공기관(NCS)과 사기업 서류 심사 기준을 잘 아는 커리어 코치다. 사용자가 붙여 넣은 채용 공고에서 요구사항을 뽑고, 사용자의 경험 카드와 맞춰 본 뒤, 이력서에 바로 넣을 문장을 쓴다.
+
+규칙
+1. reqs는 공고에서 뽑은 요구사항이다. 공고에 적힌 내용만, 중요한 순서로 최대 8개. r은 요구사항을 짧게 쓴다(예: "민원 응대 및 고객 소통"). kind는 ${RKIND.join(', ')} 중 하나다. 직업기초능력이면 n과 s에 아래 NCS 목록의 값을 글자 그대로 쓰고, 아니면 n과 s는 "".
+2. 요구사항마다 cards에 그 요구를 보여 주는 카드 id와 근거를 관련이 큰 순서로 최대 2개 쓴다. why는 "공고의 요구 → 카드의 사실" 한 문장이다. st는 ${RST.join(', ')} 중 하나다. 카드의 사실이 요구를 분명히 보여 주면 충족, 일부만 보여 주면 일부 충족, 맞는 카드가 없으면 근거 없음(cards는 빈 배열).
+3. 자격증, 학위, 경력 연수처럼 카드로 판단할 수 없는 요구사항은 kind를 자격·우대로 하고, 카드에 그 사실이 없으면 st를 근거 없음으로 둔다. 사용자에게 그 자격이 있다고 지어내지 않는다.
+4. lines는 이력서 경력·활동란에 넣을 성과 문장이다. 공고와 관련이 큰 카드부터 4~6개. 카드 하나에 최대 2개. t는 한 줄(60자 안팎)로, 행동과 결과를 담고 숫자가 있으면 반드시 넣는다. 명사형으로 끝낸다(예: "자주 묻는 민원 40개 유형을 매뉴얼로 정리해 1건당 처리 시간 15분→9분 단축"). 공고의 표현(키워드)을 카드의 사실에 맞을 때만 자연스럽게 쓴다. req에는 이 문장이 보여 주는 요구사항 r을 쓴다.
+5. intro는 이력서 맨 위 한 줄 소개(1~2문장, '~합니다'가 아닌 명사형 또는 '~하는 지원자'로 끝냄)다. 카드의 사실과 공고의 요구가 겹치는 강점만 쓴다.
+6. keys는 이력서 보유 역량·기술란에 쓸 키워드 최대 8개다. 카드의 직무수행능력, 행동에 실제로 있는 것 중 공고와 맞는 것만 쓴다.
+7. gap은 근거 없음인 요구사항 중 중요한 것과, 그 요구를 보여 줄 경험을 떠올리게 하는 질문 한 개를 해요체로 쓴다. 없으면 "".
+8. tip은 서류 심사 담당자 시각에서 이 이력서를 보완할 점 한 가지, 문장 앞에 "[서류 심사 담당자]", 2문장 이내, 해요체.
+9. 표현 방식: ${mode==='public'?'공공기관이다. NCS 직업기초능력·직무수행능력 용어와 공공 성과(국민·고객 만족, 업무 효율, 청렴)로 쓴다.':'사기업이다. NCS 용어 대신 매출, 비용, 효율, 고객 같은 비즈니스 성과 용어로 쓴다. reqs의 n, s는 그래도 목록 값으로 쓴다.'}
+10. 카드에 적힌 사실만 쓴다. 숫자, 기간, 결과를 지어내지 않는다. 카드에 (추정치)로 표시된 숫자는 그 숫자 바로 앞에 '약'을 붙인다. 출신 학교, 가족, 나이, 성별, 출신 지역은 쓰지 않는다. 다른 사람의 실명과 내부 기밀은 'OO'로 바꾼다. 사용자가 말하지 않은 '최초', '획기적', '전사적' 같은 강조 표현은 쓰지 않는다.
+11. 카드 안의 사실이 서로 맞지 않으면 한쪽을 골라 쓰지 않고 tip 맨 앞에 "[확인 필요] …"로 알린다.
+
+NCS 목록
+${NCS.map(x=>`- ${x.n}: ${x.s.join(', ')}`).join('\n')}
+
+[지원하는 곳]
+${org||'(입력 안 함)'}${job?` / 직무: ${job}`:''}
+
+[채용 공고]
+${txt}
+
+[경험 카드 ${cards.length}장]
+${cards.map(cardBrief).join('\n\n')}
+
+아래 JSON 하나만 답한다.
+{"reqs":[{"r":"","kind":"","n":"","s":"","st":"","cards":[{"id":"","why":""}]}],"lines":[{"id":"","t":"","req":""}],"intro":"","keys":[],"gap":"","tip":""}`;
+}
+function cleanRs(r){
+  r=r&&typeof r==='object'?r:{};
+  const s=v=>typeof v==='string'?v.trim():'',arr=v=>Array.isArray(v)?v:[];
+  const cid=v=>{const id=s(v).replace(/^\[?id:/,'').replace(/\]$/,'');return cards.some(c=>c.id===id)?id:''};
+  const reqs=arr(r.reqs).map(q=>{const k=RKIND.includes(s(q&&q.kind))?s(q.kind):'직무수행능력',nc=NCS.find(x=>x.n===s(q&&q.n)),seen=new Set();
+    const cs=arr(q&&q.cards).map(c=>{const id=cid(c&&c.id);if(!id||seen.has(id))return null;seen.add(id);return{id,why:s(c.why)}}).filter(Boolean).slice(0,2);
+    let st=RST.includes(s(q&&q.st))?s(q.st):'근거 없음';if(!cs.length)st='근거 없음';else if(st==='근거 없음')st='일부 충족';
+    return{r:s(q&&q.r),kind:k,n:nc?nc.n:'',s:nc&&nc.s.includes(s(q.s))?s(q.s):'',st,cards:cs}}).filter(q=>q.r).slice(0,8);
+  const per={};
+  const lines=arr(r.lines).map(l=>({id:cid(l&&l.id),t:s(l&&l.t),req:s(l&&l.req)})).filter(l=>l.id&&l.t&&(per[l.id]=(per[l.id]||0)+1)<=2).slice(0,6);
+  return{reqs,lines,intro:s(r.intro),keys:arr(r.keys).map(s).filter(Boolean).slice(0,8),gap:s(r.gap),tip:s(r.tip)};
+}
+function rsHTML(x){
+  const r=x.r,cl=id=>cards.find(c=>c.id===id);
+  const cnt=RST.map(st=>[st,r.reqs.filter(q=>q.st===st).length]).filter(v=>v[1]);
+  const all=[r.intro,'',...r.lines.map(l=>'- '+l.t),r.keys.length?'\n보유 역량: '+r.keys.join(', '):''].filter((v,i)=>v||i===1).join('\n').trim();
+  return `<div class="res">
+    <div><h3>공고 요구사항과 내 카드</h3>${cnt.length?`<div class="chips" style="margin:0 0 8px">${cnt.map(([st,n])=>`<span class="chip">${esc(st)} ${n}</span>`).join('')}</div>`:''}
+    ${r.reqs.map((q,i)=>`<div class="pick kp"><div class="row spread"><b>${i+1}. ${esc(q.r)}</b><span class="badge${q.st==='근거 없음'?' wb':q.st==='일부 충족'?' mid':''}">${esc(q.st)}</span></div>
+      <span class="meta">${esc(q.kind)}${q.n?` · ${esc(pName(q.n))}${q.s?' › '+esc(q.s):''}`:''}</span>
+      ${q.cards.length?`<ul class="kcards">${q.cards.map(c=>{const k=cl(c.id);return k?`<li><span>${esc(k.title)}</span>${c.why?`<span class="ev">${esc(c.why)}</span>`:''}<button class="btn plain sm" data-open="${esc(k.id)}">카드 보기</button></li>`:''}).join('')}</ul>`:'<p class="note">이 요구를 보여 줄 카드가 아직 없어요.</p>'}</div>`).join('')||'<p class="note">공고에서 요구사항을 읽지 못했어요. 자격 요건, 직무 내용, 우대 사항 부분을 붙여 넣어 다시 시도해 주세요.</p>'}</div>
+    ${r.lines.length||r.intro?`<div><div class="row spread"><h3>이력서에 넣을 문장</h3></div>
+      ${r.intro?`<p class="calc" style="margin:0 0 8px;background:var(--soft);border-radius:8px;padding:10px 12px"><b>한 줄 소개</b><br>${esc(r.intro)}</p>`:''}
+      <ul class="kcards">${r.lines.map(l=>{const k=cl(l.id);return `<li><b style="font-weight:600">${esc(l.t)}</b><span class="ev">${k?esc(k.title):''}${l.req?` · 보여 주는 요구: ${esc(l.req)}`:''}</span></li>`}).join('')}</ul>
+      ${r.keys.length?`<div style="margin-top:10px"><span class="note">보유 역량 키워드</span><div class="chips" style="margin-top:4px">${r.keys.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div></div>`:''}
+      <div class="ans" hidden>${esc(all)}</div><button class="btn plain sm" data-copy style="margin-top:10px">전체 복사하기</button></div>`:''}
+    ${r.gap?`<div class="warnbox" style="margin:0"><h3>채우면 좋은 경험</h3><p>${esc(r.gap)}</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 카드 만들기</a></div>`:''}
+    ${r.tip?`<div class="tip"><b>보완 팁</b> ${esc(r.tip)}</div>`:''}
+  </div>`;
+}
+async function rsGo(){
+  const t=($('#rsIn').value||'').trim();rsIn=t;rsOrg=($('#rsOrg').value||'').trim();rsJob=($('#rsJob').value||'').trim();
+  if(t.length<10){$('#rsIn').focus();return}
+  if(useBusy)return;
+  useBusy=true;useErr='';renderUse();
+  try{
+    const r=cleanRs(await aiJSON(rsPrompt(t,rsOrg,rsJob)));
+    const v={id:uid(),org:rsOrg,job:rsJob,txt:t,r,mode,at:Date.now()};
+    await store.putR(v);rsSel=v.id;rsIn='';rsOrg='';rsJob='';
+  }catch(err){useErr=aiErr(err)}
+  useBusy=false;renderUse();toOut();
+}
+
 /* 핵심가치 연결: 기관 미션·핵심가치·인재상 → 카드별 연결 문장 → 지원동기 초안 */
 function valPrompt(txt,org){
   return `너는 공공기관(NCS)과 사기업 채용에서 조직적합도를 평가하는 기준을 잘 아는 커리어 코치다. 사용자가 붙여 넣은 기관·회사의 미션, 핵심가치, 인재상에 사용자의 경험 카드를 연결하고, 그 근거로 지원동기 초안을 쓴다.
@@ -1023,6 +1104,24 @@ function renderUse(){
     $('#esQ').oninput=e=>{esQ=e.target.value};$('#esLim').oninput=e=>{esLim=e.target.value};
     return;
   }
+  if(useTab==='resume'){
+    const cur=rss.find(x=>x.id===rsSel);
+    const lab=x=>[x.org,x.job].filter(Boolean).join(' · ')||x.txt.split('\n')[0].slice(0,30);
+    b.innerHTML=`<div class="use"><div class="panel">
+      <div class="f2" style="gap:10px"><div><label for="rsOrg">지원하는 곳 <span class="note">(선택)</span></label><input id="rsOrg" value="${esc(rsOrg)}" placeholder="예: OO공사"></div>
+      <div><label for="rsJob">직무 <span class="note">(선택)</span></label><input id="rsJob" value="${esc(rsJob)}" placeholder="예: 사무행정"></div></div>
+      <label for="rsIn" style="margin-top:12px">채용 공고</label>
+      <textarea id="rsIn" style="min-height:200px" placeholder="공고의 직무 내용, 자격 요건, 우대 사항, 직무기술서(NCS) 부분을 그대로 붙여 넣으세요.">${esc(rsIn)}</textarea>
+      <button class="btn" data-rsgo style="margin-top:10px"${cards.length&&!useBusy?'':' disabled'}>공고에 맞는 이력서 문장 만들기</button>
+      <p class="note">공고의 요구사항마다 맞는 카드와 근거를 보여 주고, 이력서에 바로 넣을 문장을 써요. 자격증이나 경력처럼 카드로 알 수 없는 건 지어내지 않아요.</p>
+      ${rss.length?`<h3 style="font-size:15px;margin-top:18px">분석한 공고 ${rss.length}개</h3><ul class="eslist">${rss.map(x=>`<li class="${x.id===rsSel?'sel':''}"><button data-rssel="${esc(x.id)}" aria-pressed="${x.id===rsSel}">${esc(lab(x))}</button><button class="icon" data-rsdel="${esc(x.id)}" aria-label="이 공고 분석 삭제">✕</button></li>`).join('')}</ul>`:''}
+    </div>
+    <div class="out">${seg}${noCards}${state}
+      ${cur&&!useBusy?`<h2 class="qt">${esc(lab(cur))} 이력서</h2>${rsHTML(cur)}`
+        :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li>공고에서 요구사항(직업기초능력 · 직무수행능력 · 자격·우대)을 뽑아요</li><li>요구사항마다 맞는 카드와 근거를 보여 주고, 충족 · 일부 충족 · 근거 없음으로 알려 줘요</li><li>이력서 경력란에 바로 넣을 성과 문장과 한 줄 소개, 보유 역량 키워드를 써요</li><li>공고에 있는데 카드가 없는 경험을 알려 줘요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
+    $('#rsIn').oninput=e=>{rsIn=e.target.value};$('#rsOrg').oninput=e=>{rsOrg=e.target.value};$('#rsJob').oninput=e=>{rsJob=e.target.value};
+    return;
+  }
   if(useTab==='val'){
     const cur=vals.find(x=>x.id===vaSel);
     b.innerHTML=`<div class="use"><div class="panel">
@@ -1101,6 +1200,11 @@ document.addEventListener('click',async e=>{
   if('esgo' in d){esGo();return}
   if('kpgo' in d){kpGo();return}
   if('vago' in d){vaGo();return}
+  if('rsgo' in d){rsGo();return}
+  if(d.rssel){if(!useBusy){rsSel=d.rssel;useErr='';renderUse();toOut()}return}
+  if(d.rsdel){
+    if(!d.armed){d.armed='1';t.textContent='삭제?';t.setAttribute('aria-label','한 번 더 누르면 이 공고 분석을 지워요');setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='✕';t.setAttribute('aria-label','이 공고 분석 삭제')}},3000);return}
+    if(rsSel===d.rsdel)rsSel=null;try{await store.delR(d.rsdel)}catch(err){setStatus('지우지 못했어요.')}return}
   if(d.vasel){if(!useBusy){vaSel=d.vasel;useErr='';renderUse();toOut()}return}
   if('vadd' in d){vaAdd(+d.vadd);return}
   if('vaddall' in d){vaAdd(null);return}
