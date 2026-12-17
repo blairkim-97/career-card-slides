@@ -117,7 +117,8 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .edsrc mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 2px}.edsrc sup{color:var(--warn);font-weight:700;margin-left:1px}
 .edre{display:block;margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--tint);font-size:14px}
 .fol .badge{margin-right:6px}
-.qbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.qbox summary{cursor:pointer}
+.qline{margin:10px 0 0;font-size:14px;color:var(--mut)}.qline a{color:var(--navy);font-weight:600}
+.qbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.qbox summary{cursor:pointer}
 .qlist2{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.qlist2 li{display:flex;align-items:center;gap:6px}.qlist2 .icon{margin-left:auto}
 .qform{display:grid;grid-template-columns:110px 1fr;gap:6px;margin-top:8px}.qform .btn{justify-self:start}
 .storybox{border:1px dashed var(--line);border-radius:10px;padding:10px 12px}.storybox summary{cursor:pointer;font-weight:600}
@@ -236,6 +237,7 @@ legend{font-weight:800;padding:0 6px}
       <select id="fcon" aria-label="기여도"></select>
       <select id="forg" aria-label="경력"></select>
     </div>
+    <div id="qualsBox" style="margin:0 0 16px"></div>
     <div id="cardsBody"></div>
   </section>
 
@@ -352,7 +354,7 @@ function useLocal(msg){
     delV:async id=>{vals=vals.filter(x=>x.id!==id);LS.set('cc-val',vals);renderUse()},
     putR:async v=>{rss=[v,...rss.filter(x=>x.id!==v.id)];LS.set('cc-rs',rss);renderUse()},
     delR:async id=>{rss=rss.filter(x=>x.id!==id);LS.set('cc-rs',rss);renderUse()},
-    putP:async l=>{quals=l;LS.set('cc-pf',l);renderUse()}
+    putP:async l=>{quals=l;LS.set('cc-pf',l);renderQuals();renderUse()}
   };
   setStatus(msg||'');render();
 }
@@ -382,7 +384,7 @@ async function connect(){
       delR:i=>db.doc(base+'resumes/'+i).delete(),
       putP:l=>db.doc(base+'profile/quals').set({id:'quals',items:l})
     };
-    db.collection(base+'profile').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='quals'||(x.data()||{}).id==='quals');quals=d&&Array.isArray(d.data().items)?d.data().items:[];renderUse()},()=>{});
+    db.collection(base+'profile').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='quals'||(x.data()||{}).id==='quals');quals=d&&Array.isArray(d.data().items)?d.data().items:[];renderQuals();renderUse()},()=>{});
     db.collection(base+'resumes').onSnapshot(s=>{rss=s.docs.map(d=>({...d.data(),id:d.data().id||d.id})).sort((a,b)=>(b.at||0)-(a.at||0));renderUse()},()=>{});
     db.collection(base+'vals').onSnapshot(s=>{vals=s.docs.map(d=>({...d.data(),id:d.data().id||d.id})).sort((a,b)=>(b.at||0)-(a.at||0));renderUse()},()=>{});
     db.collection(base+'kpis').onSnapshot(s=>{kpis=s.docs.map(d=>({...d.data(),id:d.data().id||d.id})).sort((a,b)=>(b.at||0)-(a.at||0));renderUse()},()=>{});
@@ -861,6 +863,10 @@ ${NCS.map(x=>`- ${x.n}: ${x.s.join(', ')}`).join('\n')}
 [질문]
 ${q}
 
+[보유 자격·어학·교육]
+${qualsText()}
+보유 자격·어학·교육은 사용자가 원할 때만 적는 선택 정보다. 질문이나 문항, 직무와 관련 있을 때만 쓰고(예: 자기소개에서 직무 관련 자격 한 줄), 목록에 없는 자격은 언급하지 않는다. 목록이 비어 있어도 자격이 없다는 뜻이 아니다.
+
 [경험 카드 ${cards.length}장]
 ${ORIG}
 
@@ -951,6 +957,10 @@ ${lim?`(글자 수 제한: 공백 포함 ${lim}자)`:''}
 [지원자가 쓴 자기소개서]
 ${my}
 
+[보유 자격·어학·교육]
+${qualsText()}
+보유 자격·어학·교육은 사용자가 원할 때만 적는 선택 정보다. 질문이나 문항, 직무와 관련 있을 때만 쓰고(예: 자기소개에서 직무 관련 자격 한 줄), 목록에 없는 자격은 언급하지 않는다. 목록이 비어 있어도 자격이 없다는 뜻이 아니다. 글에 적힌 자격이 목록에 있는 것과 다르면 fix에 사실 확인으로 알린다.
+
 [경험 카드 ${cards.length}장]
 ${ORIG}
 
@@ -1035,6 +1045,10 @@ ${picks.join(', ')||'(없음)'}
 [지원자의 답변]
 ${a}
 
+[보유 자격·어학·교육]
+${qualsText()}
+보유 자격·어학·교육은 사용자가 원할 때만 적는 선택 정보다. 질문이나 문항, 직무와 관련 있을 때만 쓰고(예: 자기소개에서 직무 관련 자격 한 줄), 목록에 없는 자격은 언급하지 않는다. 목록이 비어 있어도 자격이 없다는 뜻이 아니다.
+
 [경험 카드 ${cards.length}장]
 ${ORIG}
 
@@ -1098,10 +1112,18 @@ const QK=['자격증','어학','교육·수료','기타'];
 const qualLine=q=>[q.name,q.grade].filter(Boolean).join(' ')+(q.date?` (${q.date})`:'');
 const qualsText=()=>quals.length?quals.map(q=>`- ${q.k}: ${qualLine(q)}`).join('\n'):'(적어 둔 자격·어학·교육이 없음)';
 function qualsHTML(){
-  return `<details class="qbox"${qOpen?' open':''}><summary><b>내 자격·어학·교육</b> <span class="note">(선택) ${quals.length?quals.length+'개 적어 둠 · 공고의 자격 요구와 맞춰 봐요':'적고 싶을 때만 적어요. 비워 둬도 이력서 분석은 그대로 돼요'}</span></summary>
+  return `<details class="qbox"${qOpen?' open':''}><summary><b>내 공통 정보 · 자격·어학·교육</b> <span class="note">(선택) ${quals.length?quals.length+'개 적어 둠 · 한 번 적으면 모든 공고와 자소서·면접에 함께 쓰여요':'한 번만 적어 두면 모든 공고와 자소서·면접에 함께 쓰여요. 비워 둬도 괜찮아요'}</span></summary>
     ${quals.length?`<ul class="qlist2">${quals.map((q,i)=>`<li><span class="badge mid sm2">${esc(q.k)}</span> ${esc(qualLine(q))}<button class="icon" data-qrm="${i}" aria-label="${esc(q.name)} 지우기">✕</button></li>`).join('')}</ul>`:''}
     <form id="qform" class="qform"><select id="qk" aria-label="종류">${QK.map(k=>`<option>${k}</option>`).join('')}</select><input id="qn" placeholder="이름 (예: 컴퓨터활용능력 1급, TOEIC)" aria-label="이름"><input id="qg" placeholder="점수·등급 (선택)" aria-label="점수나 등급"><input id="qd" placeholder="취득 시기 (선택, 예: 2024.06)" aria-label="취득 시기"><button class="btn plain sm">추가</button></form>
-    <p class="note" style="margin:6px 0 0">적어 두면 공고의 자격·우대 요구와 맞춰 보고 이력서 자격란 순서를 정해 드려요. 적지 않으면 자격 요구는 '직접 확인'으로만 표시해요. 블라인드 채용을 위해 학교 이름과 학위는 받지 않아요.</p></details>`;
+    <p class="note" style="margin:6px 0 0">적어 두면 이력서에서 공고의 자격·우대 요구와 맞춰 보고 자격란 순서를 정해 드려요. 자기소개·자소서에서 직무와 관련된 자격을 쓸 수 있는지도 함께 봐요. 적지 않으면 자격 요구는 '직접 확인'으로만 표시해요. 블라인드 채용을 위해 학교 이름과 학위는 받지 않아요.</p></details>`;
+}
+
+function renderQuals(){
+  const box=$('#qualsBox');if(!box)return;
+  box.innerHTML=qualsHTML();
+  box.querySelector('.qbox').ontoggle=e=>{qOpen=e.target.open};
+  $('#qform').onsubmit=e=>{e.preventDefault();const name=$('#qn').value.trim();if(!name){$('#qn').focus();return}qOpen=true;
+    store.putP([...quals,{k:$('#qk').value,name,grade:$('#qg').value.trim(),date:$('#qd').value.trim()}]).then(()=>{const n=$('#qn');if(n)n.focus()}).catch(()=>setStatus('저장하지 못했어요.'))};
 }
 
 /* 이력서: 채용 공고 → 요구사항 → 카드 매칭(근거) → 이력서 문장 */
@@ -1166,7 +1188,7 @@ function rsHTML(x){
     ${r.reqs.map((q,i)=>`<div class="pick kp"><div class="row spread"><b>${i+1}. ${esc(q.r)}</b><span class="badge${q.st==='근거 없음'?' wb':q.st==='일부 충족'||q.st==='직접 확인'?' mid':''}">${esc(q.st)}</span></div>
       <span class="meta">${esc(q.kind)}${q.n?` · ${esc(pName(q.n))}${q.s?' › '+esc(q.s):''}`:''}</span>
       ${q.qual?`<p class="calc" style="margin:0">보유 자격: <b>${esc(q.qual)}</b>${q.why?` · ${esc(q.why)}`:''}</p>`:q.kind==='자격·우대'&&q.why?`<p class="note" style="margin:0">${esc(q.why)}</p>`:''}
-      ${q.cards.length?`<ul class="kcards">${q.cards.map(c=>{const k=cl(c.id);return k?`<li><span>${esc(k.title)}</span>${c.why?`<span class="ev">${esc(c.why)}</span>`:''}<button class="btn plain sm" data-open="${esc(k.id)}">카드 보기</button></li>`:''}).join('')}</ul>`:q.qual?'':`<p class="note">${q.kind==='자격·우대'?'갖고 있는지 앱에서는 알 수 없어요. 해당하면 이력서 자격란에 직접 적어 주세요. 원하면 위의 \'내 자격·어학·교육\'에 적어 두고 맞춰 볼 수도 있어요.':'이 요구를 보여 줄 카드가 아직 없어요.'}</p>`}</div>`).join('')||'<p class="note">공고에서 요구사항을 읽지 못했어요. 자격 요건, 직무 내용, 우대 사항 부분을 붙여 넣어 다시 시도해 주세요.</p>'}</div>
+      ${q.cards.length?`<ul class="kcards">${q.cards.map(c=>{const k=cl(c.id);return k?`<li><span>${esc(k.title)}</span>${c.why?`<span class="ev">${esc(c.why)}</span>`:''}<button class="btn plain sm" data-open="${esc(k.id)}">카드 보기</button></li>`:''}).join('')}</ul>`:q.qual?'':`<p class="note">${q.kind==='자격·우대'?'갖고 있는지 앱에서는 알 수 없어요. 해당하면 이력서 자격란에 직접 적어 주세요. 원하면 카드 보관함의 \'내 공통 정보\'에 적어 두고 맞춰 볼 수도 있어요.':'이 요구를 보여 줄 카드가 아직 없어요.'}</p>`}</div>`).join('')||'<p class="note">공고에서 요구사항을 읽지 못했어요. 자격 요건, 직무 내용, 우대 사항 부분을 붙여 넣어 다시 시도해 주세요.</p>'}</div>
     ${r.lines.length||r.intro?`<div><div class="row spread"><h3>이력서에 넣을 문장</h3></div>
       ${r.intro?`<p class="calc" style="margin:0 0 8px;background:var(--soft);border-radius:8px;padding:10px 12px"><b>한 줄 소개</b><br>${esc(r.intro)}</p>`:''}
       <ul class="kcards">${r.lines.map(l=>{const k=cl(l.id);return `<li><b style="font-weight:600">${esc(l.t)}</b><span class="ev">${k?esc(k.title):''}${l.req?` · 보여 주는 요구: ${esc(l.req)}`:''}</span></li>`}).join('')}</ul>
@@ -1402,7 +1424,7 @@ function renderUse(){
     b.innerHTML=`<div class="use"><div class="panel">
       <div class="f2" style="gap:10px"><div><label for="rsOrg">지원하는 곳 <span class="note">(선택)</span></label><input id="rsOrg" value="${esc(rsOrg)}" placeholder="예: OO공사"></div>
       <div><label for="rsJob">직무 <span class="note">(선택)</span></label><input id="rsJob" value="${esc(rsJob)}" placeholder="예: 사무행정"></div></div>
-      <div style="margin-top:12px">${qualsHTML()}</div>
+      <p class="qline">${quals.length?`카드 보관함에 적어 둔 자격·어학·교육 ${quals.length}개(${esc(quals.slice(0,3).map(q=>q.name).join(', '))}${quals.length>3?' 외':''})도 공고와 함께 맞춰 봐요.`:'자격·어학·교육은 선택이에요. 카드 보관함에 한 번 적어 두면 모든 공고와 맞춰 봐요.'} <a href="#cards" data-goq>${quals.length?'보관함에서 고치기':'보관함에서 적기'}</a></p>
       <label for="rsIn" style="margin-top:12px">채용 공고</label>
       <textarea id="rsIn" style="min-height:200px" placeholder="공고의 직무 내용, 자격 요건, 우대 사항, 직무기술서(NCS) 부분을 그대로 붙여 넣으세요.">${esc(rsIn)}</textarea>
       <button class="btn" data-rsgo style="margin-top:10px"${cards.length&&!useBusy?'':' disabled'}>공고에 맞는 이력서 문장 만들기</button>
@@ -1412,9 +1434,6 @@ function renderUse(){
     <div class="out">${seg}${noCards}${state}
       ${cur&&!useBusy?`<h2 class="qt">${esc(lab(cur))} 이력서</h2>${rsHTML(cur)}`
         :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li>공고에서 요구사항(직업기초능력 · 직무수행능력 · 자격·우대)을 뽑아요</li><li>요구사항마다 맞는 카드와 근거를 보여 주고, 충족 · 일부 충족 · 근거 없음으로 알려 줘요</li><li>이력서 경력란에 바로 넣을 성과 문장과 한 줄 소개, 보유 역량 키워드를 써요</li><li>공고에 있는데 카드가 없는 경험을 알려 줘요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
-    $('.qbox').ontoggle=e=>{qOpen=e.target.open};
-    $('#qform').onsubmit=e=>{e.preventDefault();qOpen=true;const name=$('#qn').value.trim();if(!name){$('#qn').focus();return}
-      store.putP([...quals,{k:$('#qk').value,name,grade:$('#qg').value.trim(),date:$('#qd').value.trim()}]).catch(()=>setStatus('저장하지 못했어요.'))};
     $('#rsIn').oninput=e=>{rsIn=e.target.value};$('#rsOrg').oninput=e=>{rsOrg=e.target.value};$('#rsJob').oninput=e=>{rsJob=e.target.value};
     return;
   }
@@ -1466,7 +1485,7 @@ function route(){
   VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
   $$('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
-function render(){renderHome();renderCards();renderUse();renderIv()}
+function render(){renderHome();renderCards();renderQuals();renderUse();renderIv()}
 function setMode(m){mode=m;$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));renderCards();renderUse()}
 
 /* ---------- 이벤트 ---------- */
@@ -1499,6 +1518,7 @@ document.addEventListener('click',async e=>{
   if('kpgo' in d){kpGo();return}
   if('vago' in d){vaGo();return}
   if('rsgo' in d){rsGo();return}
+  if('goq' in d){e.preventDefault();qOpen=true;location.hash='cards';renderQuals();setTimeout(()=>{const b=$('#qualsBox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'});const n=$('#qn');if(n)n.focus()},50);return}
   if(d.qrm!=null&&'qrm' in d){const i=+d.qrm;store.putP(quals.filter((_,k)=>k!==i)).catch(()=>setStatus('지우지 못했어요.'));return}
   if('pracgo' in d){pracGo();return}
   if(d.pracfol){if(useSel){pracQ[useSel]=d.pracfol;pracA[useSel]='';renderUse();const ta=$('#pracA');if(ta){ta.focus();ta.scrollIntoView({behavior:'smooth',block:'center'})}}return}
