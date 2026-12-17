@@ -117,6 +117,7 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .edsrc mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 2px}.edsrc sup{color:var(--warn);font-weight:700;margin-left:1px}
 .edre{display:block;margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--tint);font-size:14px}
 .fol .badge{margin-right:6px}
+.qtoggle{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:10px 0 0;font-size:14px;cursor:pointer}.qtoggle input{width:auto;margin:0}
 .qline{margin:10px 0 0;font-size:14px;color:var(--mut)}.qline a{color:var(--navy);font-weight:600}
 .qbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.qbox summary{cursor:pointer}
 .qlist2{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.qlist2 li{display:flex;align-items:center;gap:6px}.qlist2 .icon{margin-left:auto}
@@ -863,11 +864,7 @@ ${NCS.map(x=>`- ${x.n}: ${x.s.join(', ')}`).join('\n')}
 [질문]
 ${q}
 
-[보유 자격·어학·교육]
-${qualsText()}
-보유 자격·어학·교육은 사용자가 원할 때만 적는 선택 정보다. 질문이나 문항, 직무와 관련 있을 때만 쓰고(예: 자기소개에서 직무 관련 자격 한 줄), 목록에 없는 자격은 언급하지 않는다. 목록이 비어 있어도 자격이 없다는 뜻이 아니다.
-
-[경험 카드 ${cards.length}장]
+${qualBlock()}[경험 카드 ${cards.length}장]
 ${ORIG}
 
 ${cards.map(cardBrief).join('\n\n')}
@@ -957,10 +954,7 @@ ${lim?`(글자 수 제한: 공백 포함 ${lim}자)`:''}
 [지원자가 쓴 자기소개서]
 ${my}
 
-[보유 자격·어학·교육]
-${qualsText()}
-보유 자격·어학·교육은 사용자가 원할 때만 적는 선택 정보다. 질문이나 문항, 직무와 관련 있을 때만 쓰고(예: 자기소개에서 직무 관련 자격 한 줄), 목록에 없는 자격은 언급하지 않는다. 목록이 비어 있어도 자격이 없다는 뜻이 아니다. 글에 적힌 자격이 목록에 있는 것과 다르면 fix에 사실 확인으로 알린다.
-
+${qualBlock(' 글에 적힌 자격이 목록에 있는 것과 다르면 fix에 사실 확인으로 알린다.')}
 [경험 카드 ${cards.length}장]
 ${ORIG}
 
@@ -1045,11 +1039,7 @@ ${picks.join(', ')||'(없음)'}
 [지원자의 답변]
 ${a}
 
-[보유 자격·어학·교육]
-${qualsText()}
-보유 자격·어학·교육은 사용자가 원할 때만 적는 선택 정보다. 질문이나 문항, 직무와 관련 있을 때만 쓰고(예: 자기소개에서 직무 관련 자격 한 줄), 목록에 없는 자격은 언급하지 않는다. 목록이 비어 있어도 자격이 없다는 뜻이 아니다.
-
-[경험 카드 ${cards.length}장]
+${qualBlock()}[경험 카드 ${cards.length}장]
 ${ORIG}
 
 ${cards.map(cardBrief).join('\n\n')}
@@ -1112,12 +1102,21 @@ const QK=['자격증','어학','교육·수료','기타'];
 const qualLine=q=>[q.name,q.grade].filter(Boolean).join(' ')+(q.date?` (${q.date})`:'');
 const qualsText=()=>quals.length?quals.map(q=>`- ${q.k}: ${qualLine(q)}`).join('\n'):'(적어 둔 자격·어학·교육이 없음)';
 function qualsHTML(){
-  return `<details class="qbox"${qOpen?' open':''}><summary><b>내 공통 정보 · 자격·어학·교육</b> <span class="note">(선택) ${quals.length?quals.length+'개 적어 둠 · 한 번 적으면 모든 공고와 자소서·면접에 함께 쓰여요':'한 번만 적어 두면 모든 공고와 자소서·면접에 함께 쓰여요. 비워 둬도 괜찮아요'}</span></summary>
+  return `<details class="qbox"${qOpen?' open':''}><summary><b>내 공통 정보 · 자격·어학·교육</b> <span class="note">(선택) ${quals.length?quals.length+'개 적어 둠 · 한 번 적으면 모든 이력서에 쓰여요':'한 번만 적어 두면 모든 이력서에 쓰여요. 비워 둬도 괜찮아요'}</span></summary>
     ${quals.length?`<ul class="qlist2">${quals.map((q,i)=>`<li><span class="badge mid sm2">${esc(q.k)}</span> ${esc(qualLine(q))}<button class="icon" data-qrm="${i}" aria-label="${esc(q.name)} 지우기">✕</button></li>`).join('')}</ul>`:''}
     <form id="qform" class="qform"><select id="qk" aria-label="종류">${QK.map(k=>`<option>${k}</option>`).join('')}</select><input id="qn" placeholder="이름 (예: 컴퓨터활용능력 1급, TOEIC)" aria-label="이름"><input id="qg" placeholder="점수·등급 (선택)" aria-label="점수나 등급"><input id="qd" placeholder="취득 시기 (선택, 예: 2024.06)" aria-label="취득 시기"><button class="btn plain sm">추가</button></form>
-    <p class="note" style="margin:6px 0 0">적어 두면 이력서에서 공고의 자격·우대 요구와 맞춰 보고 자격란 순서를 정해 드려요. 자기소개·자소서에서 직무와 관련된 자격을 쓸 수 있는지도 함께 봐요. 적지 않으면 자격 요구는 '직접 확인'으로만 표시해요. 블라인드 채용을 위해 학교 이름과 학위는 받지 않아요.</p></details>`;
+    <p class="note" style="margin:6px 0 0">적어 두면 이력서에서 공고의 자격·우대 요구와 맞춰 보고 자격란 순서를 정해 드려요. 자소서·면접에는 그 화면에서 '자격도 반영하기'를 켰을 때만 넘겨요. 적지 않으면 자격 요구는 '직접 확인'으로만 표시해요. 블라인드 채용을 위해 학교 이름과 학위는 받지 않아요.</p></details>`;
 }
 
+/* 자소서·면접에는 사용자가 켰을 때만 자격을 넘긴다 (서류 적부 평가에서 주로 보는 정보라서) */
+let useQ=LS.get('cc-useq',false);
+const qualBlock=(extra='')=>useQ&&quals.length?`[보유 자격·어학·교육]
+${qualsText()}
+보유 자격·어학·교육은 사용자가 원할 때만 적는 선택 정보다. 질문이나 문항, 직무와 관련 있을 때만 쓰고(예: 자기소개에서 직무 관련 자격 한 줄), 목록에 없는 자격은 언급하지 않는다. 목록이 비어 있어도 자격이 없다는 뜻이 아니다.${extra}
+
+`:'';
+const useQHTML=()=>quals.length?`<label class="qtoggle"><input type="checkbox" data-useqc${useQ?' checked':''}> 내 자격·어학·교육도 반영하기 <span class="note">(선택) 자격은 주로 서류 평가에서 보니, 쓰고 싶을 때만 켜세요</span></label>`:'';
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-useqc]')){useQ=e.target.checked;LS.set('cc-useq',useQ);document.querySelectorAll('[data-useqc]').forEach(x=>{x.checked=useQ})}});
 function renderQuals(){
   const box=$('#qualsBox');if(!box)return;
   box.innerHTML=qualsHTML();
@@ -1384,7 +1383,7 @@ function renderUse(){
     b.innerHTML=`<div class="use"><div class="panel"><h2>나의 대표 면접 질문</h2><p class="sub">질문을 고르면 답변 준비 화면이 열려요. 준비한 질문 ${done} / ${l.length}</p>
       <ol class="qlist">${l.map((q,i)=>`<li class="${q.id===useSel?'sel':''}"><button class="n" data-qsel="${esc(q.id)}" aria-label="${i+1}번 질문 고르기" aria-pressed="${q.id===useSel}">${q.prep?'✓':i+1}</button><input value="${esc(q.t)}" data-q="${esc(q.id)}" aria-label="질문 ${i+1}"><button class="icon" data-qdel="${esc(q.id)}" aria-label="질문 삭제">✕</button></li>`).join('')}</ol>
       <form class="row" id="qadd" style="flex-wrap:nowrap"><input id="qnew" placeholder="질문 추가" aria-label="새 질문"><button class="btn">추가</button></form>
-      <p class="note" style="margin-top:10px">${qs?'내 목록으로 저장돼 있어요.':'기본 질문이에요. 고치거나 준비하면 내 목록으로 저장돼요.'} 질문을 고치면 그 질문의 준비 결과는 지워져요.</p></div>
+      <p class="note" style="margin-top:10px">${qs?'내 목록으로 저장돼 있어요.':'기본 질문이에요. 고치거나 준비하면 내 목록으로 저장돼요.'} 질문을 고치면 그 질문의 준비 결과는 지워져요.</p>${useQHTML()}</div>
       <div class="out">${seg}${cur?`<h2 class="qt">${esc(cur.t)}</h2>`:''}${noCards}${state}
       ${cur&&!useBusy?(cur.prep?resHTML(cur.prep,'iv')+`<button class="btn ghost" data-qprep style="margin-top:16px"${cards.length?'':' disabled'}>다시 준비하기</button>`
         :`<p class="sub" style="margin-top:8px">질문의 의도를 분석하고, 꺼낼 카드와 매칭 근거, 1분 답변, 예상 꼬리질문을 준비해요.</p><button class="btn" data-qprep${cards.length?'':' disabled'}>이 질문 준비하기</button>`):''}
@@ -1408,6 +1407,7 @@ function renderUse(){
       <label for="esQ">자소서 문항</label><textarea id="esQ" style="min-height:140px" placeholder="예: 공동의 목표를 위해 다른 사람과 협력했던 경험과 그 과정에서 본인의 역할을 기술해 주십시오.">${esc(esQ)}</textarea>
       ${esMode==='edit'?`<label for="esMy" style="margin-top:10px">내가 쓴 자소서</label><textarea id="esMy" style="min-height:200px" placeholder="이 문항에 쓴 자기소개서를 그대로 붙여 넣으세요.">${esc(esMy)}</textarea><span class="note" id="esMyLen">${esMy.length}자</span>`:''}
       <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="esLim" type="number" min="100" step="50" inputmode="numeric" placeholder="글자 수 제한 (선택, 예: 700)" aria-label="글자 수 제한" value="${esc(esLim)}">${esMode==='edit'?`<button class="btn" data-edgo${!useBusy?'':' disabled'}>첨삭받기</button>`:`<button class="btn" data-esgo${cards.length&&!useBusy?'':' disabled'}>문항 분석하기</button>`}</div>
+      ${useQHTML()}
       <p class="note">${esMode==='edit'?'문항 의도와 내 카드의 사실에 비추어 문장별로 첨삭하고, 내 문체를 살려 고친 글을 드려요. 카드와 다른 사실, 빠진 숫자, 블라인드 정보도 짚어요.':'문항이 묻는 역량을 분석하고, 맞는 카드와 근거, 자소서 초안을 만들어요.'}</p>
       ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}">${x.ed?'[첨삭] ':''}${esc(x.q)}</button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
     </div>
