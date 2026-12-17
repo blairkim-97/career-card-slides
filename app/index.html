@@ -114,6 +114,7 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .qlist .n{flex:none;width:28px;text-align:center;font-weight:800;color:var(--navy)}
 .icon{border:0;background:var(--soft);border-radius:8px;min-width:44px;min-height:44px;font-weight:700}
 .f5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.rf{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}
 .estb{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:700;color:var(--mut);vertical-align:2px}
 .etc{margin-top:6px;display:block;width:100%}
 .etc[hidden]{display:none}
@@ -414,6 +415,7 @@ function openCard(id){
         ${c.skills?`<p class="ev" style="margin-top:10px">직무수행능력: ${esc(c.skills)}</p>`:''}</div>
       <div class="tier"><h3>조직적합도</h3><ul>${(c.fit||[]).map(f=>`<li><b>${esc(f.k)}</b><span class="ev">${esc(f.t)}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
     </div>
+    ${rfBox(c.id)}
     ${c.tip?`<div class="tip"><b>보완 팁</b> ${esc(c.tip)}</div>`:''}
   </div>
   <div class="df" id="dfoot"><button class="btn plain" data-del="${esc(c.id)}">삭제</button><button class="btn" data-edit="${esc(c.id)}">수정</button></div>`;
@@ -482,10 +484,78 @@ function openForm(c={}){
       fit:rows('fit').map(r=>({k:r.querySelector('select').value,t:r.querySelector('input').value.trim()})).filter(x=>x.t),
       pub:v('f-pub'),pri:v('f-pri'),tip:v('f-tip'),memo:v('f-memo')};
     const fromIv=!!out._iv;delete out._iv;
+    const sarChanged=!isNew&&!fromIv&&['situation','action','result'].some(k=>(c[k]||'').trim()!==out[k]);
     await save(out);
     if(fromIv){iv=ivNew();renderIv()}
-    openCard(out.id);
+    if(sarChanged)refreshCard(out.id);else openCard(out.id);
   };
+}
+
+/* ---------- 수정 후 다시 정리 ---------- */
+const DER=['ach','con','comp','att','skills','fit','pub','pri','tip'];
+let rf={id:null,state:'',prev:null,err:''};
+function rfBox(id){
+  if(rf.id!==id||!rf.state)return '';
+  if(rf.state==='busy')return `<div class="rf">바뀐 상황·행동·결과에 맞게 AI가 업적, 역량, 조직적합도, 대표 문장, 보완 팁을 다시 정리하고 있어요…</div>`;
+  if(rf.state==='done')return `<div class="rf">바뀐 상황·행동·결과에 맞게 카드를 다시 정리했어요. 제목과 경력 정보, 메모는 그대로예요.<div class="row" style="margin-top:8px"><button class="btn plain" data-rfundo>정리 전으로 되돌리기</button><button class="btn plain" data-rfok>확인</button></div></div>`;
+  return `<div class="rf">${esc(rf.err)} 수정한 내용은 저장됐어요.<div class="row" style="margin-top:8px"><button class="btn plain" data-rfretry>다시 정리하기</button><button class="btn plain" data-rfok>닫기</button></div></div>`;
+}
+const rfShow=id=>{if(dlg.open&&dlg.querySelector(`[data-edit="${id}"]`))openCard(id)};
+function rfPrompt(c){
+  const qa=(c.qa||[]).filter(x=>x&&x.a).map(x=>`Q: ${x.q}\nA: ${x.a}`).join('\n\n');
+  return `너는 HR 평가 기준을 잘 아는 커리어 코치다. 사용자가 경험 카드의 상황·행동·결과를 직접 고쳤다. 고친 상황·행동·결과에 맞게 카드의 나머지 부분을 다시 정리한다.
+
+규칙
+1. 가장 최신의 사실은 [고친 상황·행동·결과]다. 이전 카드 내용이나 인터뷰 답변과 다르면 고친 내용을 따른다. 인터뷰 답변은 고친 내용과 어긋나지 않는 사실만 참고한다.
+2. 사용자가 말한 사실만 쓴다. 숫자, 기관명, 기간, 결과를 지어내지 않는다. 이전 카드의 항목이 고친 내용과 여전히 맞으면 그대로 살리고, 맞지 않게 된 항목은 고치거나 뺀다.
+3. 업적(ach)의 숫자는 사용자가 말한 값만 쓴다. 대략 말한 값이면 e를 true로 하고, t에는 "약"을 쓰지 않는다. "절반 이상", "두 배", "대부분"처럼 사용자가 말한 표현은 그대로 쓰고 e는 false. 기간·횟수를 나타내는 숫자(예: "1분기 만에")만 있고 성과 숫자가 추정치가 아니면 e는 false. t에 숫자가 없으면 e는 false. 업적은 최대 3개.
+4. a, f, con, n, s, att, k는 아래 목록에 있는 값만 글자 그대로 쓴다.
+5. 역량 관점은 근거가 강한 순서로 최대 5개, ev에는 근거가 된 사용자의 행동을 한 줄로 쓴다.
+6. 혼자 한 일과 함께 한 일이 섞여 있으면 사용자의 기여가 더 큰 쪽을 골라 con에 반영하고, 둘을 뭉뚱그리지 않는다. 말하지 않은 기여는 지어내지 않는다.
+7. 규정·법·절차를 지킨 행동(준법)은 직업윤리 › 공동체윤리로 분류한다. 근로윤리는 근면·정직·성실에 쓴다.
+8. pub은 공공기관 지원용 NCS 표현, pri는 사기업 지원용 비즈니스 성과 표현으로 각각 한 문장. e가 true인 숫자는 문장에서 그 숫자 바로 앞에 '약'을 붙인다.
+9. tip은 점수나 등급 없이 3단 지표 기준으로 쓴다. 업적(숫자로 보이는 성과), 역량(그 성과를 낸 근거 행동), 조직적합도(핵심가치·미션·청렴과의 연결) 중 가장 비어 있거나 약한 층 하나를 골라, 그 층을 채울 구체적인 제안을 한다. 문장 앞에 층 이름을 붙인다(예: "[조직적합도] …"). 기여 범위가 애매하거나 아쉬운 점이 있으면 그것을 먼저 쓴다. 최대 2문장, 해요체.
+
+목록
+${LISTS}
+
+[고친 상황·행동·결과]
+상황: ${c.situation||'(비어 있음)'}
+행동: ${c.action||'(비어 있음)'}
+결과: ${c.result||'(비어 있음)'}
+
+[이전 카드]
+${cardBrief(c)}
+- 공공 표현: ${c.pub||''}
+- 사기업 표현: ${c.pri||''}
+- 보완 팁: ${c.tip||''}
+
+[인터뷰 때의 질문과 답변]
+${qa||'(없음)'}
+
+아래 JSON 하나만 답한다.
+{"ach":[{"a":"","f":"","t":"","e":false}],"con":"","comp":[{"n":"","s":"","ev":""}],"att":[],"skills":"","fit":[{"k":"","t":""}],"pub":"","pri":"","tip":""}`;
+}
+async function refreshCard(id){
+  const c=cards.find(x=>x.id===id);if(!c)return;
+  rf={id,state:'busy',prev:null,err:''};openCard(id);
+  const S=await getAI();
+  if(!S){rf.state='err';rf.err='이 화면에서는 AI를 쓸 수 없어 카드를 다시 정리하지 못했어요.';rfShow(id);return}
+  try{
+    const p=rfPrompt(c);let r;
+    try{r=await S.json(p,{cache:false})}
+    catch(e){if(e&&e.code)throw e;const t=(await S(p,{cache:false})).text;r=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+    const n=clean(r),cur=cards.find(x=>x.id===id)||c,prev={};
+    DER.forEach(k=>prev[k]=cur[k]);
+    const out={...cur};DER.forEach(k=>out[k]=n[k]);
+    if(!out.con)out.con=cur.con||'';
+    await save(out);
+    rf={id,state:'done',prev,err:''};
+  }catch(e){
+    rf.state='err';rf.err=e&&e.code==='not_granted'?'AI 사용이 허용되지 않아 카드를 다시 정리하지 못했어요.'
+      :e&&e.code==='rate_limited'?'AI 사용량이 잠시 많아요. 1~2분 뒤에 다시 정리해 주세요.':'카드를 다시 정리하지 못했어요.';
+  }
+  rfShow(id);
 }
 
 /* ---------- AI 인터뷰 ---------- */
@@ -800,6 +870,9 @@ document.addEventListener('click',async e=>{
   if(d.open){openCard(d.open);return}
   if('close' in d){dlg.close();return}
   if(d.edit){openForm(cards.find(x=>x.id===d.edit));return}
+  if('rfundo' in d){const c=cards.find(x=>x.id===rf.id);if(c&&rf.prev){const o={...c,...rf.prev};rf={id:null,state:'',prev:null,err:''};await save(o);openCard(o.id)}return}
+  if('rfok' in d){const id=rf.id;rf={id:null,state:'',prev:null,err:''};openCard(id);return}
+  if('rfretry' in d){refreshCard(rf.id);return}
   if(d.del){const c=cards.find(x=>x.id===d.del);$('#dfoot').innerHTML=`<span style="margin-right:auto">'${esc(c.title)}' 카드를 지울까요? 되돌릴 수 없어요.</span><button class="btn plain" data-open="${esc(c.id)}">취소</button><button class="btn danger" data-delok="${esc(c.id)}">삭제</button>`;return}
   if(d.delok){try{await store.del(d.delok)}catch(err){setStatus('삭제하지 못했어요.')}dlg.close();return}
   if(d.dm){setMode(d.dm);openCard(dlg.querySelector('[data-edit]').dataset.edit);return}
