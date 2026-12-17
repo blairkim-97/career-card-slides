@@ -114,6 +114,7 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .qlist .n{flex:none;width:28px;text-align:center;font-weight:800;color:var(--navy)}
 .icon{border:0;background:var(--soft);border-radius:8px;min-width:44px;min-height:44px;font-weight:700}
 .f5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.fillbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);border-radius:10px;padding:10px 12px}.fillbar .note{flex:1;min-width:220px;margin:0}
 .pop-bg{position:fixed;inset:0;background:rgba(10,15,30,.35);display:grid;place-items:center;z-index:50;padding:20px}
 .pop{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:420px;width:100%;display:grid;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .pop h3{margin:0;font-size:18px}.pop p{margin:0;line-height:1.6}
@@ -468,6 +469,7 @@ function openForm(c={}){
       <div><label for="f-act">행동</label><textarea id="f-act">${esc(c.action)}</textarea></div>
       <div><label for="f-res">결과</label><textarea id="f-res">${esc(c.result)}</textarea></div>
     </div>
+    <div class="fillbar"><span class="note" id="fillMsg" role="status">상황·행동·결과만 적으면 AI가 업적, 역량, 조직적합도, 대표 문장, 보완 팁을 채워 줘요. 저장하기 전에 확인하고 고칠 수 있어요.</span><span class="row"><button type="button" class="btn plain sm" id="fillUndo" hidden>채우기 전으로</button><button type="button" class="btn ghost" id="fillGo">AI로 나머지 채우기</button></span></div>
     <fieldset><legend>업적</legend><p class="note" style="margin:0">성과 영역 · 지표 형태 · 내용. 정확하지 않은 숫자는 '추정'에 표시하면 자소서·면접 답변에서 숫자 앞에 '약'을 붙여 줘요.</p>
       <div class="dyn" id="d-ach">${(c.ach&&c.ach.length?c.ach:[{}]).map(achRow).join('')}</div>
       <div class="row spread"><button type="button" class="btn plain" data-add="ach">업적 추가</button>
@@ -493,11 +495,9 @@ function openForm(c={}){
   if(!dlg.open)dlg.showModal();
   const f=$('#cf');
   [['f-type','f-type-etc'],['f-emp','f-emp-etc']].forEach(([a,b])=>{const x=$('#'+a),y=$('#'+b);x.onchange=()=>{y.hidden=x.value!=='기타';if(!y.hidden)y.focus()}});
-  f.onsubmit=async e=>{
-    e.preventDefault();
-    const v=id=>$('#'+id).value.trim();
-    const rows=k=>$$(`[data-row="${k}"]`,f);
-    const out={...c,id:c.id||uid(),createdAt:c.createdAt||Date.now(),
+  const v=id=>$('#'+id).value.trim();
+  const rows=k=>$$(`[data-row="${k}"]`,f);
+  const collect=()=>({...c,id:c.id||uid(),createdAt:c.createdAt||Date.now(),
       title:v('f-title'),org:v('f-org'),orgType:$('#f-type').value,orgEtc:$('#f-type').value==='기타'?v('f-type-etc'):'',job:v('f-job'),emp:$('#f-emp').value,empEtc:$('#f-emp').value==='기타'?v('f-emp-etc'):'',period:v('f-period'),
       situation:v('f-sit'),action:v('f-act'),result:v('f-res'),
       ach:rows('ach').map(r=>{const s=$$('select',r),i=$$('input',r);return{a:s[0].value,f:s[1].value,t:i[0].value.trim(),e:i[1].checked&&/\d/.test(i[0].value)}}).filter(a=>a.t),
@@ -505,9 +505,46 @@ function openForm(c={}){
       comp:rows('comp').map(r=>{const s=$$('select',r);return{n:s[0].value,s:s[1].value,ev:r.querySelector('input').value.trim()}}),
       att:$$('#f-att .on',f).map(b=>b.textContent),skills:v('f-skills'),
       fit:rows('fit').map(r=>({k:r.querySelector('select').value,t:r.querySelector('input').value.trim()})).filter(x=>x.t),
-      pub:v('f-pub'),pri:v('f-pri'),tip:v('f-tip'),memo:v('f-memo')};
+      pub:v('f-pub'),pri:v('f-pri'),tip:v('f-tip'),memo:v('f-memo')});
+  const sarKey=o=>[o.situation,o.action,o.result].join('|~|');
+  let filledAt=null,undo=null;
+  const apply=d=>{
+    $('#d-ach').innerHTML=(d.ach&&d.ach.length?d.ach:[{}]).map(achRow).join('');
+    const rc=f.querySelector(`[name=con][value="${d.con||'주도'}"]`);if(rc)rc.checked=true;
+    $('#d-comp').innerHTML=(d.comp&&d.comp.length?d.comp:[{}]).map(compRow).join('');
+    $$('#f-att .chip',f).forEach(b=>{const on=(d.att||[]).includes(b.textContent);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    $('#d-fit').innerHTML=(d.fit||[]).map(fitRow).join('');
+    $('#f-skills').value=d.skills||'';$('#f-pub').value=d.pub||'';$('#f-pri').value=d.pri||'';$('#f-tip').value=d.tip||'';
+  };
+  const fillGo=$('#fillGo'),fillMsg=$('#fillMsg'),fillUndo=$('#fillUndo');
+  fillGo.onclick=async()=>{
+    const cur=collect();
+    if((cur.situation+cur.action+cur.result).replace(/\s/g,'').length<10){fillMsg.textContent='상황·행동·결과를 조금 더 적어 주세요. 적힌 내용으로만 채워요.';$('#f-sit').focus();return}
+    fillGo.disabled=true;fillUndo.hidden=true;fillMsg.textContent='AI가 적힌 상황·행동·결과로 나머지 칸을 채우고 있어요…';
+    const S=await getAI();
+    if(!S){fillGo.disabled=false;fillMsg.textContent='이 화면에서는 AI를 쓸 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.';return}
+    try{
+      const p=rfPrompt({...cur,comp:cur.comp.filter(x=>x.ev),title:cur.title||'(제목 없음)'},true);let r;
+      try{r=await S.json(p,{cache:false})}
+      catch(e){if(e&&e.code)throw e;const t=(await S(p,{cache:false})).text;r=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+      const n=clean(r);
+      undo={};DER.forEach(k=>undo[k]=cur[k]);
+      if(!n.con)n.con=cur.con;
+      apply(n);filledAt=sarKey(cur);
+      fillMsg.textContent='채웠어요. 아래 칸을 확인하고 필요하면 고친 뒤 저장해 주세요.';fillUndo.hidden=false;
+      $('#d-ach').scrollIntoView({behavior:'smooth',block:'center'});
+    }catch(e){
+      fillMsg.textContent=e&&e.code==='not_granted'?'AI 사용이 허용되지 않았어요. 직접 입력해 주세요.'
+        :e&&e.code==='rate_limited'?'AI 사용량이 잠시 많아요. 1~2분 뒤에 다시 눌러 주세요.':'채우지 못했어요. 다시 눌러 주세요.';
+    }
+    fillGo.disabled=false;
+  };
+  fillUndo.onclick=()=>{if(!undo)return;apply(undo);undo=null;filledAt=null;fillUndo.hidden=true;fillMsg.textContent='채우기 전 내용으로 되돌렸어요.'};
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const out=collect();
     const fromIv=!!out._iv;delete out._iv;
-    const sarChanged=!isNew&&!fromIv&&['situation','action','result'].some(k=>(c[k]||'').trim()!==out[k]);
+    const sarChanged=!isNew&&!fromIv&&sarKey(out)!==filledAt&&['situation','action','result'].some(k=>(c[k]||'').trim()!==out[k]);
     await save(out);
     if(fromIv){iv=ivNew();renderIv()}
     if(sarChanged)refreshCard(out.id);else openCard(out.id);
@@ -524,9 +561,9 @@ function rfBox(id){
   return `<div class="rf">${esc(rf.err)} 수정한 내용은 저장됐어요.<div class="row" style="margin-top:8px"><button class="btn plain" data-rfretry>다시 정리하기</button><button class="btn plain" data-rfok>닫기</button></div></div>`;
 }
 const rfShow=id=>{if(dlg.open&&dlg.querySelector(`[data-edit="${id}"]`))openCard(id)};
-function rfPrompt(c){
+function rfPrompt(c,fill){
   const qa=(c.qa||[]).filter(x=>x&&x.a).map(x=>`Q: ${x.q}\nA: ${x.a}`).join('\n\n');
-  return `너는 HR 평가 기준을 잘 아는 커리어 코치다. 사용자가 경험 카드의 상황·행동·결과를 직접 고쳤다. 고친 상황·행동·결과에 맞게 카드의 나머지 부분을 다시 정리한다.
+  return `너는 HR 평가 기준을 잘 아는 커리어 코치다. ${fill?'사용자가 직접 입력 화면에 경험의 제목과 상황·행동·결과를 적었다. 적힌 내용을 바탕으로 카드의 나머지 부분(업적, 기여도, 역량, 태도, 직무수행능력, 조직적합도, 대표 문장, 보완 팁)을 채운다. [이전 카드]는 사용자가 지금 화면에 이미 적어 둔 내용이다. 비어 있는 칸은 새로 채우고, 이미 적은 칸은 상황·행동·결과와 맞으면 살린다.':'사용자가 경험 카드의 상황·행동·결과를 직접 고쳤다. 고친 상황·행동·결과에 맞게 카드의 나머지 부분을 다시 정리한다.'}
 
 규칙
 1. 가장 최신의 사실은 [고친 상황·행동·결과]다. 이전 카드 내용이나 인터뷰 답변과 다르면 고친 내용을 따른다. 인터뷰 답변은 고친 내용과 어긋나지 않는 사실만 참고한다.
