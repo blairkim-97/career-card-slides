@@ -511,6 +511,11 @@ const CK=[
   {k:'cnt',l:'건수·실적 증가',f:'건수',a:'매출·성장',dir:1,u:['건','명','회','개','원','만원'],w:['증가','감소'],m:'증가'},
   {k:'sat',l:'만족도·점수 향상',f:'비율',a:'고객',dir:1,u:['점','%'],w:['향상','하락'],m:''},
   {k:'size',l:'규모 (사람·예산·건수)',f:'규모',a:'조직·사람',dir:0,u:['명','건','원','만원','개','곳','회'],w:[],m:''}];
+/* 계산 기준값 (chk: 확인 필요) */
+const CKB=[
+{k:"workdays",v:20,l:"한 달 근무일 기본값 (하루 기준 환산에 사용, 화면에서 고칠 수 있음)",chk:"확인 필요: 실제 근무일은 달마다 달라요. 평일만 세면 한 달 평균 약 21.7일(365일 × 5/7 ÷ 12)이고, 공휴일을 빼면 연도마다 20일 안팎이에요. 20일을 기본값으로 둘지 확인이 필요해요"},
+{k:"weeks",v:4,l:"한 달 주 수 (일주일 기준 환산에 사용)",chk:"확인 필요: 실제 한 달은 평균 약 4.35주(365일 ÷ 7 ÷ 12)예요. 4주로 계산하면 조금 적게 나와요. 보수적으로 4주를 쓸지, 4.3주로 바꿀지 확인이 필요해요"}];
+const ckb=k=>CKB.find(x=>x.k===k).v;
 const ckNum=v=>{const n=parseFloat(String(v||'').replace(/,/g,''));return isFinite(n)?n:null};
 const ckF=n=>(Math.round(n*10)/10).toLocaleString('ko-KR');
 function ckFields(t){
@@ -518,7 +523,7 @@ function ckFields(t){
   if(!t.dir)return `<div class="ckg"><label>값<input id="ckB" inputmode="decimal" placeholder="예: 120"></label><label>단위<select id="ckU">${us}</select></label><label class="wide">무엇의 규모인가요<input id="ckObj" placeholder="예: 행사 참가자, 관리한 예산"></label></div>`;
   return `<div class="ckg"><label>전<input id="ckB" inputmode="decimal" placeholder="예: 15"></label><label>후<input id="ckA" inputmode="decimal" placeholder="예: 9"></label><label>단위<select id="ckU">${us}</select></label></div>
     <p class="note" style="margin:8px 0 4px">얼마나 자주 있었나요? <span>(선택) 적으면 한 달·전체 기간으로 환산해요</span></p>
-    <div class="ckg"><label>횟수<input id="ckN" inputmode="decimal" placeholder="예: 20"></label><label>기준<select id="ckP"><option value="d">하루에</option><option value="w">일주일에</option><option value="m">한 달에</option></select></label><label>한 달 근무일<input id="ckD" inputmode="decimal" value="20"></label><label>기간(개월)<input id="ckM" inputmode="decimal" placeholder="예: 6"></label></div>`;
+    <div class="ckg"><label>횟수<input id="ckN" inputmode="decimal" placeholder="예: 20"></label><label>기준<select id="ckP"><option value="d">하루에</option><option value="w">일주일에</option><option value="m">한 달에</option></select></label><label>한 달 근무일<input id="ckD" inputmode="decimal" value="${ckb('workdays')}"></label><label>기간(개월)<input id="ckM" inputmode="decimal" placeholder="예: 6"></label></div>`;
 }
 function ckCalc(){
   const t=CK.find(x=>x.k===$('#ckType').value)||CK[0],what=$('#ckWhat').value.trim(),u=$('#ckU').value,est=$('#ckEst').checked;
@@ -532,14 +537,14 @@ function ckCalc(){
   if(b>0&&diff!==0){const pct=ad/b*100;lines.push(`변화율: ${ckF(ad)} ÷ ${ckF(b)} × 100 = ${ckF(pct)}%`);rate=pctU?`${ckF(ad)}%p ${word}`:`${ckF(pct)}% ${word}`}
   else if(diff!==0)rate=`${ckF(ad)}${u} ${word}`;
   let metric=`${what||t.l} ${ckF(b)}${u} → ${ckF(a)}${u}${rate?` (${rate})`:''}`;
-  const n=ckNum($('#ckN')&&$('#ckN').value),per=$('#ckP')&&$('#ckP').value,dd=ckNum($('#ckD')&&$('#ckD').value)||20,mo=ckNum($('#ckM')&&$('#ckM').value);
+  const n=ckNum($('#ckN')&&$('#ckN').value),per=$('#ckP')&&$('#ckP').value,dd=ckNum($('#ckD')&&$('#ckD').value)||ckb('workdays'),mo=ckNum($('#ckM')&&$('#ckM').value);
   if(n&&diff!==0&&!['%','점'].includes(u)){
-    const mult=per==='d'?dd:per==='w'?4:1,month=ad*n*mult,hr=x=>u==='분'&&x>=60?` = ${ckF(x/60)}시간`:'';
-    lines.push(`한 달 기준: ${ckF(ad)}${u} × ${ckF(n)}번${per==='d'?` × ${ckF(dd)}일`:per==='w'?' × 4주':''} = ${ckF(month)}${u}${hr(month)}`);
+    const wk=ckb('weeks'),mult=per==='d'?dd:per==='w'?wk:1,month=ad*n*mult,hr=x=>u==='분'&&x>=60?` = ${ckF(x/60)}시간`:'';
+    lines.push(`한 달 기준: ${ckF(ad)}${u} × ${ckF(n)}번${per==='d'?` × ${ckF(dd)}일`:per==='w'?` × ${wk}주`:''} = ${ckF(month)}${u}${hr(month)}`);
     const mw=t.m?(good?t.m:t.w[1]):word,show=x=>u==='분'&&x>=60?`${ckF(x/60)}시간`:`${ckF(x)}${u}`;
     metric+=`, 한 달 ${show(month)} ${mw}`;
     if(mo){const tot=month*mo;lines.push(`${ckF(mo)}개월 동안: ${ckF(month)}${u} × ${ckF(mo)}개월 = ${ckF(tot)}${u}${hr(tot)}`);metric+=` (${ckF(mo)}개월 ${show(tot)})`}
-    if(per==='w')lines.push('한 달은 4주로 계산했어요.');
+    if(per==='w')lines.push(`한 달은 ${wk}주로 계산했어요.`);
   }
   return{t,est,metric,lines};
 }
@@ -885,6 +890,57 @@ const RCS=['학생·첫 취업','재직 중','경력 있는 구직'];
 const RCWORK=['일상 업무','문제 해결·업무 개선','고객·민원 응대','부서 간 협업·조율','새 업무·제도 도입','보고서·기획','예산·비용 관리','실수·위기 대응','후배 교육·인수인계'];
 const RCA={'학생·첫 취업':['수업 팀 과제','아르바이트','동아리·학회','봉사활동','공모전·프로젝트','인턴·현장실습','자격증·시험 준비','학생회·행사 운영','혼자 세운 목표','생활 속 문제 해결'],
   '재직 중':RCWORK,'경력 있는 구직':[...RCWORK,'쉬는 동안 한 일']};
+/* 기본 질문 데이터: 상황(sit)·활동(act)·역량(n, s)·태그로 골라 바로 보여 준다. chk가 있는 항목은 사실·기준 확인이 필요하다
+   (문서: docs/경험 떠올리기 질문 데이터.md) */
+const RCQ=[
+{id:"rq01",sit:["학생·첫 취업"],act:"수업 팀 과제",n:"대인관계능력",s:"갈등관리능력",q:"팀원과 의견이 달라 과제 방향이 흔들린 적이 있나요?",ex:"주제를 두고 의견이 갈렸을 때 기준을 정해 합의한 일 등",hint:"누구와 어떤 점이 달랐는지, 내가 꺼낸 말이나 제안이 무엇이었는지 떠올려 보세요.",tags:["갈등", "협업", "합의", "면접 단골"],num:false,start:true,chk:"확인 필요: 면접에서 자주 묻는 유형이라는 근거(기관 기출, 채용 자료)를 아직 확인하지 않았어요"},
+{id:"rq02",sit:["학생·첫 취업"],act:"수업 팀 과제",n:"자원관리능력",s:"시간관리능력",q:"마감이 빠듯해 일정을 다시 짠 적이 있나요?",ex:"역할을 나누고 중간 점검 날짜를 정한 일 등",hint:"마감까지 며칠 남았는지, 몇 명이 무엇을 맡았는지 숫자로 떠올려 보세요.",tags:["일정", "마감", "역할 분담"],num:true,start:true},
+{id:"rq03",sit:["학생·첫 취업"],act:"수업 팀 과제",n:"의사소통능력",s:"의사표현능력",q:"발표를 맡아 내용을 쉽게 전달하려고 바꾼 점이 있나요?",ex:"어려운 용어를 예시로 바꾼 일 등",hint:"바꾸기 전과 후에 청중의 반응이나 평가가 어떻게 달랐는지 떠올려 보세요.",tags:["발표", "전달"],num:false,start:true},
+{id:"rq04",sit:["학생·첫 취업"],act:"아르바이트",n:"대인관계능력",s:"고객서비스능력",q:"손님의 불만을 직접 해결한 적이 있나요?",ex:"환불 대신 대안을 제안해 손님이 만족한 일 등",hint:"손님이 무엇 때문에 불편했는지, 내가 한 말과 행동, 손님의 마지막 반응을 떠올려 보세요.",tags:["고객", "불만", "응대", "면접 단골"],num:false,start:true,chk:"확인 필요: 면접에서 자주 묻는 유형이라는 근거(기관 기출, 채용 자료)를 아직 확인하지 않았어요"},
+{id:"rq05",sit:["학생·첫 취업"],act:"아르바이트",n:"문제해결능력",s:"문제처리능력",q:"일하면서 비효율적이라고 느껴 방식을 바꿔 본 적이 있나요?",ex:"재고 정리 순서를 바꿔 마감 시간을 줄인 일 등",hint:"바꾸기 전과 후에 걸린 시간이나 실수 횟수를 떠올려 보세요.",tags:["개선", "효율"],num:true,start:true},
+{id:"rq06",sit:["학생·첫 취업"],act:"아르바이트",n:"직업윤리",s:"근로윤리",q:"아무도 보지 않아도 원칙을 지킨 일이 있나요?",ex:"정산 금액이 맞지 않을 때 끝까지 확인한 일 등",hint:"그때 쉽게 넘어갈 수 있었던 방법과, 그래도 원칙을 지킨 이유를 떠올려 보세요.",tags:["원칙", "성실", "정직"],num:false,start:true},
+{id:"rq07",sit:["학생·첫 취업"],act:"동아리·학회",n:"대인관계능력",s:"리더십능력",q:"모임을 이끌거나 참여를 늘리려고 시도한 일이 있나요?",ex:"출석이 줄어 활동 방식을 바꾼 일 등",hint:"시도하기 전과 후의 참여 인원이 몇 명이었는지 떠올려 보세요.",tags:["리더십", "참여", "운영"],num:true,start:false},
+{id:"rq08",sit:["학생·첫 취업"],act:"동아리·학회",n:"자원관리능력",s:"예산관리능력",q:"적은 예산으로 행사나 활동을 꾸려 본 적이 있나요?",ex:"회비 안에서 항목별로 비용을 나눠 쓴 일 등",hint:"전체 예산이 얼마였고, 어디서 얼마를 아꼈는지 떠올려 보세요.",tags:["예산", "행사"],num:true,start:false},
+{id:"rq09",sit:["학생·첫 취업"],act:"봉사활동",n:"직업윤리",s:"공동체윤리",q:"다른 사람을 위해 처음 맡은 일보다 더 해 본 적이 있나요?",ex:"정해진 시간이 끝난 뒤에도 남아 마무리를 도운 일 등",hint:"왜 더 하기로 했는지, 그 덕분에 무엇이 달라졌는지 떠올려 보세요.",tags:["봉사", "책임감", "공동체"],num:false,start:true},
+{id:"rq10",sit:["학생·첫 취업"],act:"봉사활동",n:"의사소통능력",s:"경청능력",q:"도움받는 분의 이야기를 듣고 방식을 바꾼 적이 있나요?",ex:"어르신께 설명하는 방식을 바꾼 일 등",hint:"그분이 어떤 말을 했고, 그 말을 듣고 내가 무엇을 바꿨는지 떠올려 보세요.",tags:["경청", "배려"],num:false,start:true},
+{id:"rq11",sit:["학생·첫 취업"],act:"공모전·프로젝트",n:"문제해결능력",s:"사고력",q:"여러 아이디어 중 하나를 고른 기준이 있었나요?",ex:"대안 두세 개를 장단점으로 비교해 고른 일 등",hint:"비교한 대안이 몇 개였고, 어떤 기준으로 골랐는지 떠올려 보세요.",tags:["아이디어", "대안 비교", "판단"],num:false,start:false},
+{id:"rq12",sit:["학생·첫 취업"],act:"공모전·프로젝트",n:"정보능력",s:"정보처리능력",q:"자료를 찾고 정리해 근거로 쓴 적이 있나요?",ex:"설문이나 통계를 모아 표로 정리한 일 등",hint:"자료를 몇 개 모았는지, 그 자료로 무엇을 증명했는지 떠올려 보세요.",tags:["자료 조사", "근거"],num:true,start:false},
+{id:"rq13",sit:["학생·첫 취업"],act:"공모전·프로젝트",n:"정보능력",s:"컴퓨터활용능력",q:"새 프로그램을 배워 결과물에 써 본 적이 있나요?",ex:"디자인 도구나 엑셀 함수를 익혀 쓴 일 등",hint:"배우는 데 걸린 기간과, 그 덕분에 줄어든 작업 시간을 떠올려 보세요.",tags:["도구", "학습"],num:true,start:false},
+{id:"rq14",sit:["학생·첫 취업"],act:"인턴·현장실습",n:"조직이해능력",s:"업무이해능력",q:"맡은 일이 조직 안에서 어떤 의미인지 파악하려고 한 적이 있나요?",ex:"업무 흐름을 그려 보고 담당자에게 질문한 일 등",hint:"내 일 앞뒤로 어떤 사람이 무슨 일을 했는지 떠올려 보세요.",tags:["조직 이해", "업무 흐름"],num:false,start:false},
+{id:"rq15",sit:["학생·첫 취업"],act:"인턴·현장실습",n:"의사소통능력",s:"문서작성능력",q:"보고서나 문서를 만들고 피드백을 받아 고친 적이 있나요?",ex:"담당자 의견을 듣고 핵심만 한 장으로 줄인 일 등",hint:"어떤 피드백을 받았고, 고친 뒤 무엇이 나아졌는지 떠올려 보세요.",tags:["문서", "피드백"],num:false,start:false},
+{id:"rq16",sit:["학생·첫 취업"],act:"자격증·시험 준비",n:"자기개발능력",s:"자기관리능력",q:"공부 계획을 세우고 지키려고 쓴 방법이 있나요?",ex:"하루 공부량을 정하고 기록한 일 등",hint:"몇 주 동안, 하루 몇 시간씩 했는지, 계획을 얼마나 지켰는지 떠올려 보세요.",tags:["계획", "꾸준함", "시험"],num:true,start:true},
+{id:"rq17",sit:["학생·첫 취업"],act:"자격증·시험 준비",n:"자기개발능력",s:"자아인식능력",q:"성적이 오르지 않아 공부 방법을 바꾼 적이 있나요?",ex:"오답 노트로 약한 단원을 찾은 일 등",hint:"바꾸기 전과 후의 점수나 정답률을 떠올려 보세요.",tags:["실패", "개선", "시험", "면접 단골"],num:true,start:true,chk:"확인 필요: 면접에서 자주 묻는 유형이라는 근거(기관 기출, 채용 자료)를 아직 확인하지 않았어요"},
+{id:"rq18",sit:["학생·첫 취업"],act:"학생회·행사 운영",n:"자원관리능력",s:"인적자원관리능력",q:"사람들에게 역할을 나눠 맡긴 적이 있나요?",ex:"각자 잘하는 일을 보고 담당을 정한 일 등",hint:"몇 명에게 어떤 기준으로 역할을 나눴는지 떠올려 보세요.",tags:["역할 분담", "운영"],num:true,start:false},
+{id:"rq19",sit:["학생·첫 취업"],act:"학생회·행사 운영",n:"대인관계능력",s:"협상능력",q:"다른 단체나 담당 부서와 조율해 본 적이 있나요?",ex:"장소나 예산을 두고 협의한 일 등",hint:"서로 원하는 것이 무엇이었고, 어떻게 합의했는지 떠올려 보세요.",tags:["협상", "조율"],num:false,start:false},
+{id:"rq20",sit:["학생·첫 취업"],act:"혼자 세운 목표",n:"자기개발능력",s:"경력개발능력",q:"진로를 위해 스스로 찾아서 해 본 일이 있나요?",ex:"직무 강의를 듣고 작은 결과물을 만들어 본 일 등",hint:"무엇을 계기로 시작했고, 얼마 동안 무엇을 했는지 떠올려 보세요.",tags:["진로", "자기주도"],num:false,start:true},
+{id:"rq21",sit:["학생·첫 취업"],act:"혼자 세운 목표",n:"자기개발능력",s:"자기관리능력",q:"꾸준히 지켜 온 습관이나 목표가 있나요?",ex:"매일 운동하기, 독서 기록 등",hint:"얼마나 오래, 몇 번이나 지켰는지 숫자로 떠올려 보세요.",tags:["습관", "꾸준함"],num:true,start:true},
+{id:"rq22",sit:["학생·첫 취업"],act:"생활 속 문제 해결",n:"문제해결능력",s:"문제처리능력",q:"주변의 불편을 직접 나서서 해결한 적이 있나요?",ex:"모임 공지 방식을 바꿔 연락 누락을 줄인 일 등",hint:"누가 어떤 불편을 겪었고, 해결한 뒤 무엇이 달라졌는지 떠올려 보세요.",tags:["문제 해결", "주도"],num:false,start:true},
+{id:"rq23",sit:["학생·첫 취업"],act:"생활 속 문제 해결",n:"자원관리능력",s:"예산관리능력",q:"정해진 돈으로 계획을 세워 꾸린 적이 있나요?",ex:"여행이나 모임 비용을 나눠 관리한 일 등",hint:"전체 금액과 몇 명이 함께했는지, 남거나 모자란 돈을 어떻게 처리했는지 떠올려 보세요.",tags:["예산", "계획"],num:true,start:true},
+{id:"rq24",sit:["재직 중", "경력 있는 구직"],act:"일상 업무",n:"직업윤리",s:"근로윤리",q:"반복 업무에서 실수를 줄이려고 나만의 방법을 쓴 적이 있나요?",ex:"체크리스트를 만들어 확인한 일 등",hint:"쓰기 전과 후의 실수나 재작업 횟수를 떠올려 보세요.",tags:["성실", "실수 방지"],num:true,start:true,chk:"확인 필요: 성실하게 일한 경험을 직업윤리(근로윤리)로 볼지, 자기개발능력(자기관리능력)으로 볼지 기준 확인이 필요해요"},
+{id:"rq25",sit:["재직 중", "경력 있는 구직"],act:"일상 업무",n:"수리능력",s:"기초통계능력",q:"업무 결과를 숫자로 모아 정리해 본 적이 있나요?",ex:"처리 건수나 걸린 시간을 월별로 모은 일 등",hint:"어떤 숫자를 몇 달 동안 모았고, 그 숫자로 무엇을 알게 됐는지 떠올려 보세요.",tags:["숫자", "기록"],num:true,start:true},
+{id:"rq26",sit:["재직 중", "경력 있는 구직"],act:"문제 해결·업무 개선",n:"문제해결능력",s:"문제처리능력",q:"같은 문제가 반복돼 원인을 찾아 고친 적이 있나요?",ex:"재문의가 많아 안내문을 바꾼 일 등",hint:"문제가 얼마나 자주 생겼고, 고친 뒤 얼마나 줄었는지 떠올려 보세요.",tags:["개선", "원인 분석"],num:true,start:false},
+{id:"rq27",sit:["재직 중", "경력 있는 구직"],act:"문제 해결·업무 개선",n:"정보능력",s:"컴퓨터활용능력",q:"엑셀이나 프로그램으로 손으로 하던 일을 줄인 적이 있나요?",ex:"수작업 집계를 함수나 서식으로 바꾼 일 등",hint:"바꾸기 전과 후에 한 번 하는 데 걸린 시간을 떠올려 보세요.",tags:["자동화", "도구"],num:true,start:false},
+{id:"rq28",sit:["재직 중", "경력 있는 구직"],act:"고객·민원 응대",n:"대인관계능력",s:"고객서비스능력",q:"까다로운 민원을 끝까지 해결한 적이 있나요?",ex:"규정 안에서 대안을 찾아 안내한 일 등",hint:"고객이 처음에 요구한 것, 내가 제시한 대안, 마지막 반응을 떠올려 보세요.",tags:["고객", "민원", "면접 단골"],num:false,start:false,chk:"확인 필요: 면접에서 자주 묻는 유형이라는 근거(기관 기출, 채용 자료)를 아직 확인하지 않았어요"},
+{id:"rq29",sit:["재직 중", "경력 있는 구직"],act:"고객·민원 응대",n:"의사소통능력",s:"경청능력",q:"고객의 말에서 진짜 원하는 것을 찾아낸 적이 있나요?",ex:"겉으로 한 요청과 다른 진짜 불편을 찾아 해결한 일 등",hint:"고객이 한 말과, 내가 다시 물어서 알게 된 내용을 떠올려 보세요.",tags:["경청", "고객"],num:false,start:false},
+{id:"rq30",sit:["재직 중", "경력 있는 구직"],act:"부서 간 협업·조율",n:"대인관계능력",s:"갈등관리능력",q:"다른 부서와 입장이 달라 조율한 적이 있나요?",ex:"일정이나 기준을 두고 양쪽이 받아들일 안을 만든 일 등",hint:"두 쪽이 각각 원한 것과, 내가 제안한 절충안을 떠올려 보세요.",tags:["갈등", "협업", "조율", "면접 단골"],num:false,start:false,chk:"확인 필요: 면접에서 자주 묻는 유형이라는 근거(기관 기출, 채용 자료)를 아직 확인하지 않았어요"},
+{id:"rq31",sit:["재직 중", "경력 있는 구직"],act:"부서 간 협업·조율",n:"조직이해능력",s:"조직체제이해능력",q:"결재나 협조를 누구에게 받아야 하는지 파악해 일을 빨리 끝낸 적이 있나요?",ex:"담당 부서와 결재 순서를 미리 확인한 일 등",hint:"원래 걸리던 기간과 줄어든 기간을 떠올려 보세요.",tags:["조직 이해", "절차"],num:true,start:false},
+{id:"rq32",sit:["재직 중", "경력 있는 구직"],act:"새 업무·제도 도입",n:"기술능력",s:"기술선택능력",q:"새 시스템이나 도구를 고르거나 도입하는 데 참여한 적이 있나요?",ex:"여러 업무 도구를 비교해 추천한 일 등",hint:"비교한 도구가 몇 개였고, 어떤 기준으로 골랐는지 떠올려 보세요.",tags:["도입", "비교"],num:false,start:false,chk:"확인 필요: 업무용 소프트웨어를 고른 경험을 기술능력(기술선택능력)으로 볼지, 정보능력으로 볼지 기준 확인이 필요해요"},
+{id:"rq33",sit:["재직 중", "경력 있는 구직"],act:"새 업무·제도 도입",n:"자기개발능력",s:"경력개발능력",q:"처음 맡은 업무를 빠르게 익히려고 쓴 방법이 있나요?",ex:"업무 매뉴얼을 직접 정리하며 익힌 일 등",hint:"익히는 데 걸린 기간과, 혼자 처리하게 된 시점을 떠올려 보세요.",tags:["학습", "적응"],num:true,start:true},
+{id:"rq34",sit:["재직 중", "경력 있는 구직"],act:"보고서·기획",n:"의사소통능력",s:"문서작성능력",q:"보고서를 짧게 줄이거나 읽기 쉽게 바꾼 적이 있나요?",ex:"핵심만 한 장으로 정리한 일 등",hint:"몇 장을 몇 장으로 줄였는지, 받은 사람의 반응을 떠올려 보세요.",tags:["문서", "보고"],num:true,start:false},
+{id:"rq35",sit:["재직 중", "경력 있는 구직"],act:"보고서·기획",n:"수리능력",s:"도표작성능력",q:"숫자 자료를 표나 그래프로 만들어 설명한 적이 있나요?",ex:"월별 실적을 그래프로 만들어 보고한 일 등",hint:"어떤 숫자를 어떤 모양으로 보여 줬고, 그 자료로 무엇이 결정됐는지 떠올려 보세요.",tags:["도표", "보고"],num:true,start:false},
+{id:"rq36",sit:["재직 중", "경력 있는 구직"],act:"예산·비용 관리",n:"자원관리능력",s:"예산관리능력",q:"비용을 아끼거나 예산 안에서 일을 끝낸 적이 있나요?",ex:"견적을 비교해 구매 비용을 줄인 일 등",hint:"원래 예상 비용과 실제로 쓴 비용을 떠올려 보세요.",tags:["예산", "절감"],num:true,start:false},
+{id:"rq37",sit:["재직 중", "경력 있는 구직"],act:"예산·비용 관리",n:"조직이해능력",s:"경영이해능력",q:"내 업무가 조직의 비용이나 수익에 주는 영향을 따져 본 적이 있나요?",ex:"처리 시간을 인건비로 바꿔 계산해 본 일 등",hint:"한 건, 한 달 기준으로 얼마의 차이가 나는지 떠올려 보세요.",tags:["비용", "성과 환산"],num:true,start:false},
+{id:"rq38",sit:["재직 중", "경력 있는 구직"],act:"실수·위기 대응",n:"문제해결능력",s:"사고력",q:"실수를 발견하고 피해를 줄이려고 빠르게 움직인 적이 있나요?",ex:"발송 오류를 바로 알리고 정정한 일 등",hint:"발견하고 대응하기까지 걸린 시간과, 막은 피해의 크기를 떠올려 보세요.",tags:["위기", "실패", "대응", "면접 단골"],num:true,start:false,chk:"확인 필요: 면접에서 자주 묻는 유형이라는 근거(기관 기출, 채용 자료)를 아직 확인하지 않았어요"},
+{id:"rq39",sit:["재직 중", "경력 있는 구직"],act:"실수·위기 대응",n:"직업윤리",s:"근로윤리",q:"내 실수를 숨기지 않고 먼저 알린 적이 있나요?",ex:"잘못 처리한 건을 상사에게 먼저 보고하고 바로잡은 일 등",hint:"알리기까지 고민한 점과, 알린 뒤 어떻게 수습했는지 떠올려 보세요.",tags:["정직", "책임감"],num:false,start:false},
+{id:"rq40",sit:["재직 중", "경력 있는 구직"],act:"후배 교육·인수인계",n:"대인관계능력",s:"팀워크능력",q:"후배나 새 동료가 일을 빨리 익히도록 도운 적이 있나요?",ex:"인수인계 문서를 만들어 전달한 일 등",hint:"도운 사람이 몇 명이었고, 혼자 일하게 되기까지 걸린 기간을 떠올려 보세요.",tags:["교육", "인수인계", "협업"],num:true,start:false,chk:"확인 필요: 후배를 가르친 경험은 리더십능력(코칭)으로도 볼 수 있어, 어느 세부 요소로 연결할지 기준 확인이 필요해요"},
+{id:"rq41",sit:["경력 있는 구직"],act:"쉬는 동안 한 일",n:"자기개발능력",s:"경력개발능력",q:"쉬는 동안 다음 일을 위해 준비한 것이 있나요?",ex:"교육을 수료하거나 직무 공부를 한 일 등",hint:"무엇을 몇 달 동안 했고, 그 결과로 무엇을 할 수 있게 됐는지 떠올려 보세요.",tags:["공백기", "준비"],num:true,start:true},
+{id:"rq42",sit:["경력 있는 구직"],act:"쉬는 동안 한 일",n:"자기개발능력",s:"자아인식능력",q:"지난 일을 돌아보며 나의 강점과 약점을 정리해 본 적이 있나요?",ex:"이전 업무 성과를 다시 정리하며 강점을 찾은 일 등",hint:"정리하면서 새로 알게 된 점과, 앞으로 바꾸려는 점을 떠올려 보세요.",tags:["공백기", "자기 이해"],num:false,start:true}];
+/* 고르는 규칙: 고른 상황·활동에 맞는 질문 중, 보여 주고 싶은 역량 > 카드가 없는 역량 > (카드가 없을 때) 처음 쓰는 사람용 > 숫자를 끌어내는 질문 순으로 활동마다 2개 */
+function rcPick(){
+  const zero=new Set(cards.length?compCount().filter(x=>!x.c).map(x=>x.n):[]);
+  const sc=q=>(rcComps.includes(q.n)?4:0)+(zero.has(q.n)?2:0)+(!cards.length&&q.start?1:0)+(q.num?0.5:0);
+  return rcActs.flatMap(a=>RCQ.filter(q=>q.act===a&&q.sit.includes(rcSit)).sort((x,y)=>sc(y)-sc(x)).slice(0,2));
+}
 const rcSaved=LS.get('cc-rc',{});
 let rcSit=RCS.includes(rcSaved.sit)?rcSaved.sit:RCS[0],rcActs=Array.isArray(rcSaved.acts)?rcSaved.acts:[],rcComps=Array.isArray(rcSaved.comps)?rcSaved.comps:[],
   rcRes=rcSaved.res||null,rcBusy=false,rcErr='',rcOpen=false,rcUsed=new Set();
@@ -900,7 +956,7 @@ function rcPrompt(){
 4. n은 그 질문이 끌어내려는 NCS 직업기초능력 이름을 아래 목록에서 글자 그대로 쓴다. [보여 주고 싶은 역량]이 있으면 그 역량을 먼저 겨냥하고, 없으면 [카드가 없는 역량]을 먼저 겨냥한다. 같은 활동 안의 질문 3개는 서로 다른 역량을 겨냥한다.
 5. hint는 답을 적을 때 떠올리면 좋은 단서 한 줄이다(예: "그때 몇 명이 함께했는지, 전과 후에 무엇이 달라졌는지 떠올려 보세요"). 숫자를 떠올리게 하되 숫자를 지어내 주지 않는다.
 6. 자격증·시험 준비처럼 '경험이 아니다'라고 느끼기 쉬운 활동도 계획을 세우고 지킨 과정, 방법을 바꾼 경험, 어려움을 넘긴 경험으로 쓸 수 있게 묻는다.
-7. [이미 있는 카드]와 같은 경험을 다시 묻지 않는다.
+7. [이미 있는 카드]와 같은 경험을 다시 묻지 않는다. [이미 보여 준 기본 질문]과 같은 내용도 다시 묻지 않고, 다른 장면을 묻는다.
 8. 출신 학교, 전공, 가족, 나이, 성별, 출신 지역을 묻거나 드러내게 하지 않는다.
 9. tip은 경험을 떠올리는 요령 한 가지, 해요체 2문장 이내.
 
@@ -922,6 +978,9 @@ ${zero.length?zero.join(', '):'(없음)'}
 [이미 있는 카드]
 ${cards.length?cards.map(c=>'- '+c.title).join('\n'):'(없음)'}
 
+[이미 보여 준 기본 질문]
+${rcPick().map(q=>'- '+q.q).join('\n')||'(없음)'}
+
 아래 JSON 하나만 답한다.
 {"qs":[{"act":"","q":"","n":"","hint":""}],"tip":""}`;
 }
@@ -942,16 +1001,20 @@ async function rcGo(){
 function recallHTML(){
   const zero=new Set(compCount().filter(x=>!x.c).map(x=>x.n));
   const tg=(attr,v,on,extra='')=>`<button type="button" class="tg" data-${attr}="${esc(v)}" aria-pressed="${on}">${esc(extra||v)}</button>`;
-  const res=rcRes&&rcRes.qs.length?rcRes:null;
+  const res=rcRes&&rcRes.qs.length&&rcRes.acts.some(a=>rcActs.includes(a))?rcRes:null,base=rcPick();
+  const item=(key,q,ex)=>`<li><div class="row spread"><b>${esc(q.q)}${ex?` <span class="note">(${esc(ex)})</span>`:''}</b>${q.n?`<span class="badge mid sm2">${esc(pName(q.n))}</span>`:''}</div>${q.hint?`<span class="ev">${esc(q.hint)}</span>`:''}<button type="button" class="btn plain sm" data-rcuse="${key}">${rcUsed.has(key)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`;
   return `<div class="panel rc"><details id="rcDet"${rcOpen||!cards.length?' open':''}><summary><b>무엇을 써야 할지 모르겠다면? 경험 떠올리기 도우미</b> <span class="note">해 본 활동을 고르면 기억을 꺼내는 맞춤 질문을 드려요</span></summary>
     <div class="rcform">
       <span class="note">내 상황</span><div class="tgs" role="group" aria-label="내 상황">${RCS.map(x=>tg('rcsit',x,x===rcSit)).join('')}</div>
       <span class="note">해 본 활동 <span>(여러 개 골라도 돼요)</span></span><div class="tgs" role="group" aria-label="해 본 활동">${RCA[rcSit].map(x=>tg('rcact',x,rcActs.includes(x))).join('')}</div>
       <span class="note">보여 주고 싶은 역량 <span>(선택) 고르지 않으면 카드가 없는 역량부터 물어요</span></span><div class="tgs" role="group" aria-label="보여 주고 싶은 역량">${NCS.map(x=>tg('rcn',x.n,rcComps.includes(x.n),pName(x.n)+(cards.length&&zero.has(x.n)?' · 빈 역량':''))).join('')}</div>
-      <div class="row"><button type="button" class="btn" data-rcgo${rcActs.length&&!rcBusy?'':' disabled'}>${rcBusy?'질문을 만들고 있어요…':'맞춤 질문 받기'}</button><span class="note" role="status">${rcErr?esc(rcErr):rcActs.length?'':'활동을 하나 이상 골라 주세요.'}</span></div>
+      ${rcActs.length?'':'<p class="note" style="margin:6px 0 0">활동을 하나 이상 고르면 바로 질문을 보여 드려요.</p>'}
     </div>
-    ${res?`<div class="rcres"><h3>떠올려 볼 질문 ${res.qs.length}개</h3><p class="note" style="margin:0 0 8px">떠오르는 장면이 있으면 「이 질문으로 쓰기」를 누르고 아래 칸에 이어서 적어 주세요. 기억나지 않는 질문은 넘어가도 돼요.</p>
-      ${res.acts.filter(a=>res.qs.some(q=>q.act===a)).map(a=>`<h4>${esc(a)}</h4><ul class="rcq">${res.qs.map((q,i)=>q.act!==a?'':`<li><div class="row spread"><b>${esc(q.q)}</b>${q.n?`<span class="badge mid sm2">${esc(pName(q.n))}</span>`:''}</div>${q.hint?`<span class="ev">${esc(q.hint)}</span>`:''}<button type="button" class="btn plain sm" data-rcuse="${i}">${rcUsed.has(i)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`).join('')}</ul>`).join('')}
+    ${base.length?`<div class="rcres"><h3>먼저 떠올려 볼 질문 ${base.length}개</h3><p class="note" style="margin:0 0 8px">떠오르는 장면이 있으면 「이 질문으로 쓰기」를 누르고 아래 칸에 이어서 적어 주세요. 기억나지 않는 질문은 넘어가도 돼요.</p>
+      ${rcActs.filter(a=>base.some(q=>q.act===a)).map(a=>`<h4>${esc(a)}</h4><ul class="rcq">${base.filter(q=>q.act===a).map(q=>item('b'+q.id,q,q.ex)).join('')}</ul>`).join('')}
+      <div class="row" style="margin-top:12px"><button type="button" class="btn ghost" data-rcgo${!rcBusy?'':' disabled'}>${rcBusy?'질문을 만들고 있어요…':'AI에게 맞춤 질문 더 받기'}</button><span class="note" role="status">${rcErr?esc(rcErr):'내 카드와 빈 역량을 보고, 위 질문과 다른 장면을 물어봐요.'}</span></div></div>`:''}
+    ${res?`<div class="rcres"><h3>AI 맞춤 질문 ${res.qs.length}개</h3>
+      ${res.acts.filter(a=>res.qs.some(q=>q.act===a)).map(a=>`<h4>${esc(a)}</h4><ul class="rcq">${res.qs.map((q,i)=>q.act!==a?'':item('a'+i,q,'')).join('')}</ul>`).join('')}
       ${res.tip?`<div class="tip"><b>떠올리는 요령</b> ${esc(res.tip)}</div>`:''}</div>`:''}
   </details></div>`;
 }
@@ -1651,9 +1714,9 @@ document.addEventListener('click',async e=>{
   if(d.rcact){rcActs=rcActs.includes(d.rcact)?rcActs.filter(a=>a!==d.rcact):[...rcActs,d.rcact];rcErr='';rcKeep();renderRc();return}
   if(d.rcn){rcComps=rcComps.includes(d.rcn)?rcComps.filter(a=>a!==d.rcn):[...rcComps,d.rcn];rcKeep();renderRc();return}
   if('rcgo' in d){rcGo();return}
-  if(d.rcuse!=null&&'rcuse' in d){const q=rcRes&&rcRes.qs[+d.rcuse],ta=$('#ivStory');if(!q||!ta)return;
+  if(d.rcuse){const k=d.rcuse,q=k[0]==='b'?RCQ.find(x=>x.id===k.slice(1)):rcRes&&rcRes.qs[+k.slice(1)],ta=$('#ivStory');if(!q||!ta)return;
     const head=`[떠올린 질문] ${q.q}\n`;ta.value=ta.value.trim()?ta.value.trim()+'\n\n'+head:head;
-    rcUsed.add(+d.rcuse);t.textContent='아래 칸에 넣었어요';ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.scrollIntoView({block:'center',behavior:'smooth'});return}
+    rcUsed.add(k);t.textContent='아래 칸에 넣었어요';ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.scrollIntoView({block:'center',behavior:'smooth'});return}
   if('new' in d){location.hash='interview';return}
   if(d.open){openCard(d.open);return}
   if('close' in d){dlg.close();return}
