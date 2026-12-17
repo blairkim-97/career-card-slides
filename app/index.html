@@ -114,6 +114,9 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .qlist .n{flex:none;width:28px;text-align:center;font-weight:800;color:var(--navy)}
 .icon{border:0;background:var(--soft);border-radius:8px;min-width:44px;min-height:44px;font-weight:700}
 .f5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.edsrc mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 2px}.edsrc sup{color:var(--warn);font-weight:700;margin-left:1px}
+.edre{display:block;margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--tint);font-size:14px}
+.fol .badge{margin-right:6px}
 .prac{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .stl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.stl li{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}.stl li.ok{border-color:var(--navy);color:var(--navy);font-weight:600}
 .qp{display:block;font-size:13px;color:var(--mut);border-left:3px solid var(--line);padding-left:8px;margin-bottom:4px;quotes:none}
@@ -759,7 +762,7 @@ $('#ivReset').onclick=()=>{if(iv.busy)return;iv=ivNew();renderIv()};
 const USE={
   resume:{in:'채용 공고를 붙여 넣으세요',btn:'공고에 맞는 이력서 문장 만들기',out:['공고의 요구 역량과 직무수행능력을 뽑아요','맞는 카드와 그 카드의 어느 부분인지 고르고, 매칭 근거를 체크리스트로 보여 줘요','공공기관이면 NCS 표현, 사기업이면 비즈니스 표현으로 문장을 써요']}
 };
-let useSel=null,useBusy=false,useErr='',esSel=null,esQ='',esLim='',essays=[],kpis=[],kpSel=null,kpIn='',kpPer='',vals=[],vaSel=null,vaIn='',vaOrg='',rss=[],rsSel=null,rsIn='',rsOrg='',rsJob='',pracQ={},pracA={},pracView={};
+let useSel=null,useBusy=false,useErr='',esSel=null,esQ='',esLim='',essays=[],kpis=[],kpSel=null,kpIn='',kpPer='',vals=[],vaSel=null,vaIn='',vaOrg='',rss=[],rsSel=null,rsIn='',rsOrg='',rsJob='',pracQ={},pracA={},pracView={},esMode='new',esMy='';
 function qlist(){return qs&&qs.length?qs:DEFQ.map((t,i)=>({id:'q'+i,t,o:i}))}
 async function saveQs(l){try{await store.putQs(l.map((q,i)=>({...q,o:i})))}catch(e){setStatus('질문 목록을 저장하지 못했어요.')}}
 
@@ -871,6 +874,85 @@ async function esGo(){
   }catch(err){useErr=aiErr(err)}
   useBusy=false;renderUse();toOut();
 }
+/* 자소서 첨삭: 내가 쓴 자소서 → 문항 의도·카드 사실과 비교 → 문장별 첨삭과 고친 글 */
+const EST=[['sub','소제목'],['con','어필할 역량 먼저'],['sit','상황'],['act','본인의 행동'],['res','결과 (숫자)'],['fut','입사 후 기여']];
+const EDK=['사실 확인','문항 의도','숫자','본인 역할','과장','블라인드','문장'];
+function edPrompt(q,lim,my){
+  return `너는 공공기관(NCS)과 사기업 서류 심사 경험이 많은 자기소개서 첨삭 전문가다. 지원자가 직접 쓴 자기소개서를 문항 의도와 지원자의 경험 카드에 비추어 첨삭한다.
+
+규칙
+1. 점수나 등급을 매기지 않는다. 잘한 점부터 말한다.
+2. intent는 문항이 확인하려는 것 한 문장이다. fit은 글이 문항 의도에 맞는 정도로 "잘 맞음", "일부 벗어남", "벗어남" 중 하나이고, fitWhy에 이유를 해요체 한 문장으로 쓴다.
+3. ids는 이 글이 쓰고 있는 경험과 같은 카드 id다(최대 2개). 맞는 카드가 없으면 빈 배열.
+4. good은 잘한 점 1~2개, 해요체.
+5. st는 구조 점검이다. sub(첫 줄에 [소제목]이 있음), con(어필할 역량이나 결론을 먼저 말함), sit(상황), act(본인이 한 행동), res(결과, 숫자가 있으면 더 좋음), fut(입사 후 기여)를 각각 true 또는 false로 쓴다.
+6. fix는 문장별 첨삭 최대 6개다. p에는 고칠 문장이나 구절을 원문에서 글자 그대로 옮긴다(띄어쓰기와 문장부호까지 같게). k는 ${EDK.join(', ')} 중 하나다. why는 고치면 좋은 이유, how는 고치는 방법을 각각 해요체 한 문장으로 쓰고, re에는 고친 문장을 쓴다. 우선순위: 카드와 다른 사실(사실 확인) → 문항 의도에서 벗어남 → 빠지거나 흐린 숫자 → '저희가'처럼 본인 역할이 흐림 → 과장 표현 → 출신 학교·전공명·가족·나이·성별·출신 지역 같은 블라인드 정보 → 길고 어색한 문장.
+7. miss는 관련 카드에는 있는데 글에서 빠진 사실(특히 숫자) 최대 3개다. id는 카드 id, t는 빠진 사실 한 줄.
+8. revised는 첨삭을 모두 반영해 고친 전체 글이다. 지원자의 문체와 표현을 최대한 살리고, 첫 줄은 [소제목]. '~습니다'체. ${lim?`공백 포함 ${lim}자 이내.`:'원문과 비슷한 길이.'} 원문과 카드에 있는 사실만 쓴다. 원문에 없지만 관련 카드에 있는 숫자는 넣어도 된다. 카드에 (추정치)로 표시된 숫자는 그 숫자 바로 앞에 '약'을 붙인다. 블라인드 정보는 '대학 시절', '학교 프로젝트'처럼 드러나지 않게 바꾼다.
+9. tip은 서류 심사 담당자 시각에서 이 글의 인상을 바꿀 한 가지다. 문장 앞에 "[서류 심사 담당자]"를 붙이고 2문장 이내, 해요체.
+10. 원문과 카드에 없는 숫자, 기간, 결과를 지어내지 않는다. 사용자가 말하지 않은 '최초', '획기적', '전사적' 같은 강조 표현을 새로 넣지 않는다. 다른 사람의 실명과 내부 기밀은 'OO'로 바꾼다.
+11. 원문의 내용이 카드의 사실과 다르면 한쪽을 골라 고치지 않는다. 그 문장을 k "사실 확인"으로 fix에 넣고 why를 "[확인 필요]"로 시작해 어느 쪽이 맞는지 확인하게 한다. revised에서는 그 부분을 원문대로 둔다.
+12. 표현 방식: ${mode==='public'?'공공기관 지원이다. NCS 역량 용어로 쓴다.':'사기업 지원이다. 매출, 효율, 고객 같은 비즈니스 성과 용어로 쓴다.'}
+
+[자소서 문항]
+${q}
+${lim?`(글자 수 제한: 공백 포함 ${lim}자)`:''}
+
+[지원자가 쓴 자기소개서]
+${my}
+
+[경험 카드 ${cards.length}장]
+${cards.map(cardBrief).join('\n\n')}
+
+아래 JSON 하나만 답한다.
+{"intent":"","fit":"","fitWhy":"","ids":[],"good":[""],"st":{"sub":false,"con":false,"sit":false,"act":false,"res":false,"fut":false},"fix":[{"p":"","k":"","why":"","how":"","re":""}],"miss":[{"id":"","t":""}],"revised":"","tip":""}`;
+}
+function cleanEd(r){
+  r=r&&typeof r==='object'?r:{};
+  const s=v=>typeof v==='string'?v.trim():'',arr=v=>Array.isArray(v)?v:[];
+  const cid=v=>{const id=s(v).replace(/^\[?id:/,'').replace(/\]$/,'');return cards.some(c=>c.id===id)?id:''};
+  const st={};EST.forEach(([k])=>st[k]=!!(r.st&&r.st[k]===true));
+  return{intent:s(r.intent),fit:['잘 맞음','일부 벗어남','벗어남'].includes(s(r.fit))?s(r.fit):'',fitWhy:s(r.fitWhy),
+    ids:[...new Set(arr(r.ids).map(cid).filter(Boolean))].slice(0,2),good:arr(r.good).map(s).filter(Boolean).slice(0,2),st,
+    fix:arr(r.fix).map(f=>({p:s(f&&f.p),k:EDK.includes(s(f&&f.k))?s(f.k):'문장',why:s(f&&f.why),how:s(f&&f.how),re:s(f&&f.re)})).filter(f=>f.why||f.re).slice(0,6),
+    miss:arr(r.miss).map(m=>({id:cid(m&&m.id),t:s(m&&m.t)})).filter(m=>m.id&&m.t).slice(0,3),revised:s(r.revised),tip:s(r.tip)};
+}
+function markText(t,fix){
+  const hits=[];fix.forEach((f,i)=>{if(!f.p)return;const at=t.indexOf(f.p);if(at>=0)hits.push({at,end:at+f.p.length,i})});
+  hits.sort((a,b)=>a.at-b.at);let out='',pos=0;
+  hits.forEach(h=>{if(h.at<pos)return;out+=esc(t.slice(pos,h.at))+`<mark title="첨삭 ${h.i+1}">${esc(t.slice(h.at,h.end))}<sup>${h.i+1}</sup></mark>`;pos=h.end});
+  return out+esc(t.slice(pos));
+}
+function edHTML(e){
+  const r=e.ed,n=e.my.length,lim=e.lim,rn=r.revised.length;
+  return `<div class="res">
+    ${r.intent?`<div><h3>문항 의도</h3><p>${esc(r.intent)}</p>${r.fit?`<p style="margin-top:6px"><span class="badge${r.fit==='잘 맞음'?'':r.fit==='벗어남'?' wb':' mid'}">${esc(r.fit)}</span> ${esc(r.fitWhy)}</p>`:''}</div>`:''}
+    <div><h3>글 구조</h3><ul class="stl">${EST.map(([k,l])=>`<li class="${r.st[k]?'ok':''}">${r.st[k]?'✓':'—'} ${esc(l)}</li>`).join('')}</ul>
+      <p class="note" style="margin-top:6px">내 글 ${n}자${lim?` / ${lim}자`:''}${lim&&n>lim?` · <b style="color:var(--warn)">${n-lim}자 넘어요</b>`:''}</p></div>
+    ${r.good.length?`<div><h3>잘한 점</h3><ul class="plain">${r.good.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>`:''}
+    ${r.fix.length?`<div><h3>문장별 첨삭 ${r.fix.length}개</h3><div class="ans edsrc">${markText(e.my,r.fix)}</div>
+      <ol class="fol" style="margin-top:10px">${r.fix.map(f=>`<li><span class="badge sm2${f.k==='사실 확인'||f.k==='블라인드'?' wb':' mid'}">${esc(f.k)}</span>${f.p?`<q class="qp">${esc(f.p)}</q>`:''}<b>${esc(f.why)}</b>${f.how?`<span class="ev">→ ${esc(f.how)}</span>`:''}${f.re?`<span class="edre">${esc(f.re)}</span>`:''}</li>`).join('')}</ol></div>`:''}
+    ${r.miss.length?`<div><h3>카드에 있는데 빠진 사실</h3><ul class="plain">${r.miss.map(m=>{const c=cards.find(k=>k.id===m.id);return `<li><b>${esc(m.t)}</b><span class="ev">${c?esc(c.title):''}</span></li>`}).join('')}</ul></div>`:''}
+    ${r.revised?`<div><div class="row spread"><h3>첨삭을 반영한 글</h3><span class="note"${lim&&rn>lim?' style="color:var(--warn);font-weight:700"':''}>${rn}자${lim?` / ${lim}자`:''}</span></div><div class="ans">${esc(r.revised)}</div><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
+    ${r.ids.length?`<div class="row">${r.ids.map(id=>{const c=cards.find(k=>k.id===id);return c?`<button class="btn plain sm" data-open="${esc(id)}">관련 카드: ${esc(c.title)}</button>`:''}).join('')}</div>`:''}
+    ${r.tip?`<div class="tip"><b>보완 팁</b> ${esc(r.tip)}</div>`:''}
+  </div>`;
+}
+async function edGo(){
+  const q=($('#esQ').value||'').trim(),my=($('#esMy').value||'').trim();esQ=q;esLim=$('#esLim').value;esMy=my;
+  if(q.length<5){$('#esQ').focus();return}
+  if(my.length<50){$('#esMy').focus();$('#esMyLen').textContent='첨삭하려면 50자 이상 붙여 넣어 주세요.';return}
+  if(useBusy)return;
+  useBusy=true;useErr='';renderUse();
+  try{
+    const lim=Math.max(0,parseInt(esLim,10)||0);
+    const ed=cleanEd(await aiJSON(edPrompt(q,lim,my)));
+    const e={id:uid(),q,lim,my,ed,mode,at:Date.now()};
+    await store.putE(e);esSel=e.id;esQ='';esLim='';esMy='';
+  }catch(err){useErr=aiErr(err)}
+  useBusy=false;renderUse();toOut();
+}
+
 /* 면접 답변 연습: 내 말로 답변 → 카드와 비교한 피드백 → 꼬리질문으로 이어서 연습 */
 const ST=[['con','결론 먼저'],['sit','상황'],['act','본인의 행동'],['res','결과 (숫자)'],['lrn','배운 점 · 입사 후 기여']];
 const secs=t=>Math.round(t.replace(/\s/g,'').length/5);
@@ -1217,19 +1299,22 @@ function renderUse(){
   if(useTab==='essay'){
     const cur=essays.find(x=>x.id===esSel);
     let dup='';
-    if(cur&&cur.r.picks[0]){const top=cur.r.picks[0].id,o=essays.filter(x=>x.id!==cur.id&&x.r&&x.r.picks[0]&&x.r.picks[0].id===top);
+    if(cur&&cur.r&&cur.r.picks[0]){const top=cur.r.picks[0].id,o=essays.filter(x=>x.id!==cur.id&&x.r&&x.r.picks[0]&&x.r.picks[0].id===top);
       const c=cards.find(x=>x.id===top);
       if(o.length&&c)dup=`<div class="tip" style="margin-top:14px"><b>중복 알림</b> 1순위 카드 '${esc(c.title)}'을(를) 다른 문항(${o.map(x=>`'${esc(x.q.slice(0,24))}${x.q.length>24?'…':''}'`).join(', ')})에도 1순위로 추천했어요. 문항마다 다른 경험을 보여 주려면 2순위 카드를 써 보세요.</div>`}
     b.innerHTML=`<div class="use"><div class="panel">
+      <div class="seg" role="group" aria-label="자소서 도움 방식" style="margin-bottom:12px"><button data-esmode="new" aria-pressed="${esMode==='new'}">AI 초안 받기</button><button data-esmode="edit" aria-pressed="${esMode==='edit'}">내 글 첨삭</button></div>
       <label for="esQ">자소서 문항</label><textarea id="esQ" style="min-height:140px" placeholder="예: 공동의 목표를 위해 다른 사람과 협력했던 경험과 그 과정에서 본인의 역할을 기술해 주십시오.">${esc(esQ)}</textarea>
-      <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="esLim" type="number" min="100" step="50" inputmode="numeric" placeholder="글자 수 제한 (선택, 예: 700)" aria-label="글자 수 제한" value="${esc(esLim)}"><button class="btn" data-esgo${cards.length&&!useBusy?'':' disabled'}>문항 분석하기</button></div>
-      <p class="note">문항이 묻는 역량을 분석하고, 맞는 카드와 근거, 자소서 초안을 만들어요.</p>
-      ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}">${esc(x.q)}</button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
+      ${esMode==='edit'?`<label for="esMy" style="margin-top:10px">내가 쓴 자소서</label><textarea id="esMy" style="min-height:200px" placeholder="이 문항에 쓴 자기소개서를 그대로 붙여 넣으세요.">${esc(esMy)}</textarea><span class="note" id="esMyLen">${esMy.length}자</span>`:''}
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="esLim" type="number" min="100" step="50" inputmode="numeric" placeholder="글자 수 제한 (선택, 예: 700)" aria-label="글자 수 제한" value="${esc(esLim)}">${esMode==='edit'?`<button class="btn" data-edgo${!useBusy?'':' disabled'}>첨삭받기</button>`:`<button class="btn" data-esgo${cards.length&&!useBusy?'':' disabled'}>문항 분석하기</button>`}</div>
+      <p class="note">${esMode==='edit'?'문항 의도와 내 카드의 사실에 비추어 문장별로 첨삭하고, 내 문체를 살려 고친 글을 드려요. 카드와 다른 사실, 빠진 숫자, 블라인드 정보도 짚어요.':'문항이 묻는 역량을 분석하고, 맞는 카드와 근거, 자소서 초안을 만들어요.'}</p>
+      ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}">${x.ed?'[첨삭] ':''}${esc(x.q)}</button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
     </div>
     <div class="out">${seg}${noCards}${state}
-      ${cur&&!useBusy?`<h2 class="qt">${esc(cur.q)}</h2>${dup}${resHTML(cur.r,'essay',cur.lim)}`
+      ${cur&&!useBusy?`<h2 class="qt">${cur.ed?'<span class="badge mid sm2" style="vertical-align:middle">첨삭</span> ':''}${esc(cur.q)}</h2>${dup}${cur.ed?edHTML(cur):resHTML(cur.r,'essay',cur.lim)}`
         :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li>문항이 묻는 역량과 의도를 분석해요</li><li>어필할 역량 관점과 카드를 추천하고, 왜 그 카드인지 근거를 보여 줘요</li><li>추천 카드로 글자 수에 맞춘 자소서 초안을 써요</li><li>같은 카드를 여러 문항에 쓰면 중복 알림과 다른 카드를 제안해요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
     $('#esQ').oninput=e=>{esQ=e.target.value};$('#esLim').oninput=e=>{esLim=e.target.value};
+    const em=$('#esMy');if(em)em.oninput=e=>{esMy=e.target.value;$('#esMyLen').textContent=e.target.value.length+'자'};
     return;
   }
   if(useTab==='resume'){
@@ -1326,6 +1411,8 @@ document.addEventListener('click',async e=>{
   if(d.qsel){if(!useBusy){useSel=d.qsel;useErr='';renderUse();toOut()}return}
   if('qprep' in d){prepQ();return}
   if('esgo' in d){esGo();return}
+  if('edgo' in d){edGo();return}
+  if(d.esmode){esMode=d.esmode;renderUse();return}
   if('kpgo' in d){kpGo();return}
   if('vago' in d){vaGo();return}
   if('rsgo' in d){rsGo();return}
