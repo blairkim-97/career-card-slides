@@ -604,7 +604,7 @@ function renderGate(){
     </form>`;
   setTimeout(()=>{const x=$('#gId');x&&x.focus()},0);
 }
-const GERR={bad_username:'아이디는 영문 소문자와 숫자로 4~20자예요.',bad_password:'비밀번호는 8자 이상이에요.',taken:'이미 쓰고 있는 아이디예요. 다른 아이디를 골라 주세요.'};
+const GERR={bad_username:'아이디는 영문 소문자와 숫자로 4~20자예요.',bad_password:'비밀번호는 8자 이상이에요.',taken:'이미 쓰고 있는 아이디예요. 다른 아이디를 골라 주세요.',reserved:'관리자나 운영자로 오해할 수 있는 아이디(admin, manager, system 등)는 쓸 수 없어요. 다른 아이디를 골라 주세요.'};
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-admn]')){const s=e.target.form.querySelector('[name=s]'),k=NCS.find(v=>v.n===e.target.value);if(s&&k)s.innerHTML=k.s.map(v=>`<option>${v}</option>`).join('')}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='gateForm')return;e.preventDefault();
