@@ -160,6 +160,15 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .seg2{display:flex;width:100%}.seg2 button{flex:1 1 0;text-align:center}
 #rcDet,.helpbox{scroll-margin-top:96px}
 nav a[hidden]{display:none}
+.adm table{width:100%;border-collapse:collapse;font-size:14px}.adm th,.adm td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;word-break:keep-all}
+.adm th{color:var(--mut);font-weight:700;font-size:13px}.adm .tw{overflow-x:auto}
+.adm .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.adm .kpis div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px}.adm .kpis b{display:block;font-size:24px;color:var(--navy)}
+.adm .kpis span{font-size:13px;color:var(--mut)}
+@media(max-width:600px){.adm .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adm .ed{display:grid;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.adm .ed label{display:grid;gap:4px;font-size:13px;font-weight:700}.adm .ed .row label{display:flex;gap:6px;align-items:center;font-weight:600}
+.adm .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .who{display:flex;align-items:center;gap:8px;font-size:14px}
 .who b{font-weight:700}.who .btn{min-height:36px;padding:6px 12px;background:transparent;color:var(--on);border:1.5px solid currentColor}
 .gate{position:fixed;inset:0;z-index:50;background:rgba(10,20,45,.55);display:grid;place-items:center;padding:16px}
@@ -305,6 +314,7 @@ legend{font-weight:800;padding:0 6px}
     <a href="#cards" data-v="cards">카드 보관함</a>
     <a href="#use" data-v="use">활용하기</a>
     <a href="#records" data-v="records" id="navRec" hidden>내 기록</a>
+    <a href="#admin" data-v="admin" id="navAdm" hidden>관리자</a>
   </nav>
   <div class="who" id="who"></div>
 </div></header>
@@ -361,6 +371,10 @@ legend{font-weight:800;padding:0 6px}
       <button role="tab" data-u="kpi" aria-selected="false">성과·연봉협상 (KPI)</button>
     </div>
     <div id="useBody"></div>
+  </section>
+  <section id="v-admin" hidden class="adm">
+    <div class="head"><div><h1>관리자</h1><p>회원 현황, 이용 통계, 서비스 데이터를 관리해요. 비밀번호와 회원의 기록 내용은 관리자에게도 보이지 않아요.</p></div></div>
+    <div id="admBody"></div>
   </section>
   <section id="v-records" hidden>
     <div class="head"><div><h1>내 기록</h1><p>로그인하고 쓴 카드와 결과예요. 나만 볼 수 있어요.</p></div></div>
@@ -447,7 +461,7 @@ const SAMPLES=[
  pub:'행사 신청 절차를 온라인으로 정리해 참가자 약 120명의 명단 관리를 도우며 팀워크능력을 발휘했습니다.',
  pri:'행사 신청 프로세스를 온라인으로 전환해 120명 규모 행사의 운영 효율을 높였습니다.',tip:'정리 전후로 명단 확인에 걸린 시간을 떠올려 보면 시간 지표를 더할 수 있어요.'}];
 
-let cards=[],qs=null,mode='public',store=null,useTab='val',live=false,storeKind='',me=null,saved=[],recF='all';
+let cards=[],qs=null,mode='public',store=null,useTab='val',live=false,storeKind='',me=null,myRole='user',saved=[],recF='all';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pName=n=>mode==='private'?(NCS.find(x=>x.n===n)?.p||n):n;
 const setStatus=t=>{$('#status').textContent=t};
@@ -549,11 +563,11 @@ function makeStore(save,drop){
 }
 function clearAll(){cards=[];qs=null;essays=[];kpis=[];vals=[];rss=[];quals=[];saved=[];esSel=null;vaSel=null;kpSel=null;useSel=null}
 function useMem(){
-  storeKind='mem';me=null;live=false;clearAll();store=makeStore();
+  storeKind='mem';me=null;myRole='user';live=false;clearAll();store=makeStore();
   setStatus('로그인 없이 쓰는 중이에요. 기록은 어디에도 남지 않고, 새로고침하거나 창을 닫으면 사라져요.');
   renderWho();render();route();
 }
-async function useServer(user){
+async function useServer(user,role){
   const {records}=await api('/api/records');
   clearAll();const by=k=>records.filter(x=>x.kind===k).map(x=>x.body);const at=(a,b)=>(b.at||0)-(a.at||0);
   cards=by('card');essays=by('essay').sort(at);vals=by('apply').sort(at);kpis=by('report').sort(at);rss=by('resume').sort(at);saved=by('saved_q').sort(at);
@@ -561,11 +575,11 @@ async function useServer(user){
   const qd=records.find(x=>x.kind==='quals');quals=qd&&Array.isArray(qd.body.items)?qd.body.items:[];
   store=makeStore((kind,id,title,body)=>api('/api/records',{method:'PUT',body:JSON.stringify({kind,id,title,body})}),
     (kind,id)=>api('/api/records?kind='+encodeURIComponent(kind)+'&id='+encodeURIComponent(id),{method:'DELETE'}));
-  storeKind='server';me=user;live=true;setStatus('');closeGate();renderWho();render();route();
+  storeKind='server';me=user;myRole=role==='admin'?'admin':'user';live=true;setStatus('');closeGate();renderWho();render();route();
 }
 function renderWho(){
-  const w=$('#who');if(!w)return;$('#navRec').hidden=storeKind!=='server';
-  w.innerHTML=storeKind==='server'?`<span><b>${esc(me)}</b>님</span><button type="button" class="btn sm" data-logout>로그아웃</button>`
+  const w=$('#who');if(!w)return;$('#navRec').hidden=storeKind!=='server';$('#navAdm').hidden=!(storeKind==='server'&&myRole==='admin');
+  w.innerHTML=storeKind==='server'?`<span><b>${esc(me)}</b>님${myRole==='admin'?' (관리자)':''}</span><button type="button" class="btn sm" data-logout>로그아웃</button>`
     :storeKind==='mem'&&AUTH?`<button type="button" class="btn sm" data-gateopen>로그인하기</button>`:'';
 }
 let gateStep='choose',gateMode='login';
@@ -591,11 +605,12 @@ function renderGate(){
   setTimeout(()=>{const x=$('#gId');x&&x.focus()},0);
 }
 const GERR={bad_username:'아이디는 영문 소문자와 숫자로 4~20자예요.',bad_password:'비밀번호는 8자 이상이에요.',taken:'이미 쓰고 있는 아이디예요. 다른 아이디를 골라 주세요.'};
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-admn]')){const s=e.target.form.querySelector('[name=s]'),k=NCS.find(v=>v.n===e.target.value);if(s&&k)s.innerHTML=k.s.map(v=>`<option>${v}</option>`).join('')}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='gateForm')return;e.preventDefault();
   const id=$('#gId').value.trim().toLowerCase(),pw=$('#gPw').value,er=$('#gErr');er.textContent='';
   const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
-  try{const j=await api('/auth/'+gateMode,{method:'POST',body:JSON.stringify({username:id,password:pw})});await useServer(j.user)}
+  try{const j=await api('/auth/'+gateMode,{method:'POST',body:JSON.stringify({username:id,password:pw})});await useServer(j.user,j.role)}
   catch(x){er.textContent=x.code==='wrong'?`아이디 또는 비밀번호가 맞지 않아요.${x.info&&x.info.left<3?` ${x.info.left}번 더 틀리면 1분 기다려야 해요.`:''}`
     :x.code==='locked'?`여러 번 틀려서 잠시 막아 두었어요. ${x.info.wait}초 뒤에 다시 시도해 주세요.`:GERR[x.code]||'서버에 연결하지 못했어요. 테스트 서버가 켜져 있는지 확인해 주세요.';btn.disabled=false}
 });
@@ -641,6 +656,113 @@ function recOpen(kind,id){
   if(kind==='essay'){useTab='essay';esSel=id}else if(kind==='interview'){useTab='iv';useSel=id}else if(kind==='apply'){useTab='val';vaSel=id}else if(kind==='report'){useTab='kpi';kpSel=id}
   location.hash='#use';renderUse();
 }
+
+/* ---------- 관리자 (테스트 서버에서 관리자 계정으로 로그인했을 때만) ----------
+   메뉴는 화면에서 숨기지만, 진짜 확인은 서버가 /admin/ 요청마다 다시 해요. 비밀번호와 기록 내용은 서버가 보내지 않아요 */
+let admTab='users',admLoaded=false,adm={},admEdit=null,admSec='questions';
+const KN={card:'카드',essay:'자소서',interview:'면접',apply:'지원 준비',report:'보고서',resume:'이력서',saved_q:'찜',quals:'자격'};
+const dt=t=>t?String(t).replace('T',' ').slice(0,16):'—';
+async function admLoad(){
+  admLoaded=true;const el=$('#admBody');if(el&&!el.innerHTML)el.innerHTML='<p class="note">불러오는 중이에요…</p>';
+  try{
+    if(admTab==='users')adm.users=(await api('/admin/users')).users;
+    if(admTab==='stats')adm.stats=await api('/admin/stats');
+    if(admTab==='log')adm.log=(await api('/admin/log')).log;
+    adm.err='';
+  }catch(e){adm.err=e.code==='admin_only'?'관리자만 볼 수 있어요. 서버가 관리자가 아니라고 답했어요.':'서버에서 불러오지 못했어요.'}
+  renderAdmin();
+}
+function svcItems(sec){return sec==='questions'?RCQ.map(q=>({...q})):Object.entries(HELP).flatMap(([tab,l])=>l.map(([q,a,label,href,flag])=>({tab,q,a,label:label||'',href:href||'',flag:flag||''})))}
+function applyService(svc){
+  if(Array.isArray(svc.questions)&&svc.questions.length)RCQ.splice(0,RCQ.length,...svc.questions);
+  if(Array.isArray(svc.help)&&svc.help.length){Object.keys(HELP).forEach(k=>HELP[k]=[]);svc.help.forEach(h=>{(HELP[h.tab]=HELP[h.tab]||[]).push([h.q,h.a,h.label||'',h.href||'',h.flag||''])});
+    $$('.helpbtn,.helpbox').forEach(x=>x.remove());setupHelp()}
+  if(typeof renderRc==='function')renderRc();
+}
+async function loadService(){try{applyService(await api('/api/service'))}catch(e){}}
+const HT={home:'홈',interview:'AI 인터뷰',cards:'카드 보관함',use:'활용하기'};
+function renderAdmin(){
+  const el=$('#admBody');if(!el)return;
+  const tabs=[['users','회원'],['stats','전체 통계'],['service','서비스 데이터'],['log','관리자 작업 기록']];
+  let h=`<div class="seg" role="group" aria-label="관리자 메뉴" style="flex-wrap:wrap">${tabs.map(([k,n])=>`<button type="button" data-admtab="${k}" aria-pressed="${admTab===k}">${n}</button>`).join('')}</div>`;
+  if(adm.err)h+=`<p class="status" style="margin-top:12px">${esc(adm.err)}</p>`;
+  if(admTab==='users'&&adm.users){
+    h+=`<p class="note2">기록은 종류별 개수와 날짜만 보여요. 비밀번호와 기록 내용은 관리자에게도 보내지 않아요.</p><div class="tw"><table><thead><tr><th>아이디</th><th>구분</th><th>가입</th><th>마지막 로그인</th><th>기록</th><th></th></tr></thead><tbody>
+      ${adm.users.map(u=>`<tr><td><b>${esc(u.username)}</b>${u.locked?' <span class="badge sm2 wb">잠김</span>':''}</td><td>${u.role==='admin'?'관리자':'일반'}</td><td>${dt(u.created_at)}</td><td>${dt(u.last_login)}</td>
+        <td>${u.total} <span class="note">${Object.entries(u.counts||{}).map(([k,n])=>`${KN[k]||k} ${n}`).join(' · ')}</span></td>
+        <td><div class="row" style="gap:4px"><button type="button" class="btn plain sm" data-admact="${esc(u.username)}">이용 기록</button>${u.locked?`<button type="button" class="btn plain sm" data-admunlock="${esc(u.username)}">잠금 풀기</button>`:''}${u.role!=='admin'?`<button type="button" class="btn plain sm" data-admdel="${esc(u.username)}">계정 지우기</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`;
+    if(adm.act){const a=adm.act;h+=`<div class="ed"><div class="row spread"><b>${esc(a.user.username)}님의 이용 기록</b><button type="button" class="btn plain sm" data-admactclose>닫기</button></div>
+      <p class="note2">종류와 날짜만 보여요. 무엇을 썼는지는 본인만 볼 수 있어요.</p>
+      ${a.activity.length?`<div class="tw"><table><thead><tr><th>종류</th><th>처음 만든 때</th><th>마지막으로 고친 때</th></tr></thead><tbody>${a.activity.map(x=>`<tr><td>${KN[x.kind]||x.kind}</td><td>${dt(x.created_at)}</td><td>${dt(x.updated_at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">아직 기록이 없어요.</p>'}</div>`}
+  }
+  if(admTab==='stats'&&adm.stats){const t=adm.stats,ev=t.events&&t.events.rc||{},evs=Object.entries(ev).sort((a,b)=>b[1]-a[1]);
+    const RW={done:'AI가 고름',rule:'규칙 추천으로 바뀜'},WH={timeout:'답이 늦음',empty:'고를 질문 없음',noagent:'테스트 AI 연결 안 됨',server:'서버 연결 실패',noprompt:'지시 파일 없음',error:'기타'};
+    h+=`<div class="kpis"><div><b>${t.users}</b><span>가입자 (관리자 ${t.admins})</span></div><div><b>${t.active}</b><span>기록을 남긴 회원</span></div><div><b>${t.kinds.card||0}</b><span>경험 카드</span></div><div><b>${t.kinds.saved_q||0}</b><span>찜한 질문</span></div></div>
+    <div class="grid2" style="gap:14px">
+      <div class="panel"><h3>종류별 기록 수</h3><ul class="plain">${Object.entries(t.kinds).map(([k,n])=>`<li>${KN[k]||k} <b>${n}</b></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
+      <div class="panel"><h3>날짜별 가입</h3><ul class="plain">${t.signups.map(([d,n])=>`<li>${d} <b>${n}명</b></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
+      <div class="panel"><h3>많이 찜한 질문</h3><ol>${t.top_saved.map(([id,n])=>{const q=RCQ.find(x=>x.id===id);return `<li>${esc(q?q.q:id)} <b>${n}</b></li>`}).join('')||'<li class="note">아직 없어요</li>'}</ol></div>
+      <div class="panel"><h3>찜할 때 고른 활동</h3><ol>${t.top_acts.map(([a,n])=>`<li>${esc(a)} <b>${n}</b></li>`).join('')||'<li class="note">아직 없어요</li>'}</ol></div>
+      <div class="panel"><h3>AI 추천 결과</h3><ul class="plain">${evs.map(([k,n])=>{const [r,w]=k.split(':');return `<li>${RW[r]||r}${w?` · ${WH[w]||w}`:''} <b>${n}</b></li>`}).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
+    </div><p class="note2">모두 합친 숫자예요. 누가 무엇을 찜했는지는 보이지 않아요.</p>`}
+  if(admTab==='service'){
+    const items=svcItems(admSec);
+    h+=`<div class="row" style="margin-top:12px;gap:8px"><div class="seg" role="group" aria-label="서비스 데이터 종류"><button type="button" data-admsec="questions" aria-pressed="${admSec==='questions'}">경험 떠올리기 질문 ${RCQ.length}</button><button type="button" data-admsec="help" aria-pressed="${admSec==='help'}">화면별 도움말 ${items.length&&admSec==='help'?items.length:svcItems('help').length}</button></div>
+      <button type="button" class="btn sm" data-admnew>+ 새로 추가</button></div><p class="note2">추가·수정·삭제는 한 번 더 확인한 뒤 서버에 저장돼요. 고치기 전 판은 서버에 남아요.</p>`;
+    if(admEdit)h+=admEditHTML();
+    h+=admSec==='questions'?`<div class="tw"><table><thead><tr><th>ID</th><th>상황 · 활동</th><th>역량</th><th>질문</th><th></th></tr></thead><tbody>${items.map((q,i)=>`<tr><td>${esc(q.id)}</td><td>${esc(q.sit.join(', '))}<br><span class="note">${esc(q.act)}</span></td><td>${esc(q.n)}${q.chk?'<br><span class="badge sm2 rcchk">확인 필요</span>':''}</td><td>${esc(q.q)}</td>
+      <td><div class="row" style="gap:4px"><button type="button" class="btn plain sm" data-admedit="${i}">고치기</button><button type="button" class="btn plain sm" data-admrm="${i}">삭제</button></div></td></tr>`).join('')}</tbody></table></div>`
+      :`<div class="tw"><table><thead><tr><th>화면</th><th>질문</th><th>답</th><th></th></tr></thead><tbody>${items.map((x,i)=>`<tr><td>${HT[x.tab]}</td><td><b>${esc(x.q)}</b></td><td>${esc(clip(x.a,80))}</td>
+      <td><div class="row" style="gap:4px"><button type="button" class="btn plain sm" data-admedit="${i}">고치기</button><button type="button" class="btn plain sm" data-admrm="${i}">삭제</button></div></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  if(admTab==='log'&&adm.log)h+=adm.log.length?`<div class="tw" style="margin-top:12px"><table><thead><tr><th>때</th><th>관리자</th><th>한 일</th><th>대상</th></tr></thead><tbody>${adm.log.map(x=>`<tr><td>${dt(x.at)}</td><td>${esc(x.admin)}</td><td>${esc(x.action)}</td><td>${esc(x.target)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note" style="margin-top:12px">아직 기록이 없어요.</p>';
+  el.innerHTML=h;
+}
+const ALLACT=()=>[...new Set(Object.values(RCA).flat())];
+function admEditHTML(){
+  const x=admEdit.item,nw=admEdit.i<0;
+  if(admSec==='questions'){const subs=(NCS.find(v=>v.n===x.n)||NCS[0]).s;
+    return `<form class="ed" id="admForm"><b>${nw?'새 질문 추가':'질문 고치기 · '+esc(x.id)}</b>
+      <div class="row">${['학생·첫 취업','재직 중','경력 있는 구직'].map(v=>`<label><input type="checkbox" name="sit" value="${v}"${x.sit.includes(v)?' checked':''}>${v}</label>`).join('')}</div>
+      <div class="f2"><label>활동<select name="act">${ALLACT().map(v=>`<option${v===x.act?' selected':''}>${esc(v)}</option>`).join('')}</select></label>
+      <label>역량<select name="n" data-admn>${NCS.map(v=>`<option${v.n===x.n?' selected':''}>${v.n}</option>`).join('')}</select></label></div>
+      <label>세부 요소<select name="s">${subs.map(v=>`<option${v===x.s?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label>질문<textarea name="q" rows="2" required>${esc(x.q)}</textarea></label>
+      <label>예 (괄호 안 작은 글씨)<input name="ex" value="${esc(x.ex||'')}"></label>
+      <label>떠올릴 단서<textarea name="hint" rows="2">${esc(x.hint||'')}</textarea></label>
+      <label>태그 (쉼표로 나눠요)<input name="tags" value="${esc((x.tags||[]).join(', '))}"></label>
+      <div class="row"><label><input type="checkbox" name="num"${x.num?' checked':''}>숫자를 떠올리게 하는 질문</label><label><input type="checkbox" name="start"${x.start?' checked':''}>처음 쓰는 사람도 쉬운 질문</label></div>
+      <label>확인 필요 (비우면 표시를 떼요)<input name="chk" value="${esc(x.chk||'')}"></label>
+      <div class="row"><button class="btn" type="submit">저장하기</button><button type="button" class="btn plain" data-admcancel>취소</button></div></form>`}
+  return `<form class="ed" id="admForm"><b>${nw?'새 도움말 추가':'도움말 고치기'}</b>
+    <label>화면<select name="tab">${Object.entries(HT).map(([k,n])=>`<option value="${k}"${k===x.tab?' selected':''}>${n}</option>`).join('')}</select></label>
+    <label>질문<input name="q" value="${esc(x.q)}" required></label><label>답<textarea name="a" rows="3" required>${esc(x.a)}</textarea></label>
+    <div class="f2"><label>이어 주는 링크 글자 (선택)<input name="label" value="${esc(x.label)}"></label>
+    <label>이어 줄 곳<select name="href">${[['','없음'],['#interview','AI 인터뷰'],['#cards','카드 보관함'],['#use','활용하기'],['#home','홈']].map(([v,n])=>`<option value="${v}"${v===x.href?' selected':''}>${n}</option>`).join('')}</select></label></div>
+    <div class="row"><label><input type="checkbox" name="flag"${x.flag==='rcopen'?' checked':''}>경험 떠올리기 도우미를 펼쳐서 보여 주기</label></div>
+    <div class="row"><button class="btn" type="submit">저장하기</button><button type="button" class="btn plain" data-admcancel>취소</button></div></form>`;
+}
+const QL={sit:'상황',act:'활동',n:'역량',s:'세부 요소',q:'질문',ex:'예',hint:'떠올릴 단서',tags:'태그',num:'숫자 질문',start:'처음용',chk:'확인 필요',tab:'화면',a:'답',label:'링크 글자',href:'이어 줄 곳',flag:'도우미 펼치기'};
+const showV=v=>Array.isArray(v)?v.join(', '):v===true?'예':v===false?'아니요':(v||'(비어 있음)');
+async function admSave(items,note){
+  try{await api('/admin/service',{method:'PUT',body:JSON.stringify({section:admSec,items,note})});admEdit=null;await loadService();setStatus('');renderAdmin();return true}
+  catch(e){alert(e.code==='admin_only'?'관리자만 고칠 수 있어요.':e.code==='bad_item'?'빠진 칸이 있어요. 상황·활동·역량·질문(도움말은 질문·답)을 채워 주세요.':e.code==='dup_id'?'같은 ID가 이미 있어요.':'저장하지 못했어요.');return false}
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='admForm')return;e.preventDefault();
+  const f=new FormData(e.target),old=admEdit.item;let x;
+  if(admSec==='questions')x={...old,sit:f.getAll('sit'),act:f.get('act'),n:f.get('n'),s:f.get('s'),q:f.get('q').trim(),ex:f.get('ex').trim(),hint:f.get('hint').trim(),
+    tags:f.get('tags').split(',').map(t=>t.trim()).filter(Boolean),num:f.get('num')==='on',start:f.get('start')==='on',chk:f.get('chk').trim()};
+  else x={tab:f.get('tab'),q:f.get('q').trim(),a:f.get('a').trim(),label:f.get('label').trim(),href:f.get('href'),flag:f.get('flag')==='on'?'rcopen':''};
+  if(admSec==='questions'?(!x.sit.length||!x.q):(!x.q||!x.a)){alert(admSec==='questions'?'상황을 하나 이상 고르고 질문을 적어 주세요.':'질문과 답을 적어 주세요.');return}
+  const ch=Object.keys(x).filter(k=>k!=='id'&&JSON.stringify(x[k])!==JSON.stringify(old[k]));
+  if(admEdit.i>=0&&!ch.length){alert('바뀐 내용이 없어요.');return}
+  const sum=admEdit.i<0?`새로 추가할까요?\n\n${admSec==='questions'?x.q:x.q}`:`이렇게 고칠까요?\n\n${ch.map(k=>`· ${QL[k]||k}: ${clip(showV(old[k]),40)} → ${clip(showV(x[k]),40)}`).join('\n')}`;
+  if(!confirm(sum+'\n\n저장하면 바로 사용자 화면에 반영돼요.'))return;
+  const items=svcItems(admSec);if(admEdit.i<0)items.push(x);else items[admEdit.i]=x;
+  admSave(items,(admEdit.i<0?'추가: ':'수정: ')+clip(admSec==='questions'?(x.id+' '+x.q):x.q,60));
+});
+function admNewQ(){const n=Math.max(0,...RCQ.map(q=>+((q.id.match(/\d+/)||[0])[0])))+1;return{id:'rq'+String(n).padStart(2,'0'),sit:['학생·첫 취업'],act:RCA['학생·첫 취업'][0],n:NCS[0].n,s:NCS[0].s[0],q:'',ex:'',hint:'',tags:[],num:false,start:false,chk:''}}
 
 /* ---------- 계산 ---------- */
 const compCount=()=>NCS.map(x=>({n:x.n,c:cards.filter(k=>(k.comp||[]).some(v=>v.n===x.n)).length}));
@@ -1371,7 +1493,7 @@ async function rcSys(){
   const t=(await res.text()).replace(/<!--[\s\S]*?-->/g,'').trim();if(!t)throw Object.assign(new Error('no prompt'),{code:'noprompt'});
   return rcSysText=t;
 }
-let rcTick=null;
+let rcTick=null,rcFailCode='';
 function rcOff(){return CFG.mode==='none'||(CFG.mode==='claude'&&!hasAI())}
 async function rcAiGo(){
   if(rcAi.state==='busy'||!rcActs.length)return;
@@ -1387,13 +1509,14 @@ ${JSON.stringify(req)}`),new Promise((_,no)=>setTimeout(()=>no(Object.assign(new
     const v=cleanRcAi(r,req);if(!v.picks.length)throw Object.assign(new Error('empty'),{code:'empty'});
     rcAi={key,state:'done',picks:v.picks,msg:v.message||rcMissMsg(),why:'',fixed:v.fixed};
   }catch(e){
-    const c=e&&e.code;
+    const c=e&&e.code;rcFailCode=c||'error';
     rcAi={key,state:'rule',picks:rcRuleRec(),msg:rcMissMsg(),why:c==='off'?'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.'
       :c==='noprompt'?'AI 지시 파일을 불러오지 못해 규칙으로 고른 추천을 보여 드려요.':c==='timeout'?'AI 답이 늦어 규칙으로 고른 추천을 보여 드려요.'
       :c==='empty'?'AI가 고를 질문을 찾지 못해 규칙으로 고른 추천을 보여 드려요.'
       :c==='noagent'?'테스트 AI(하위 에이전트)가 아직 연결되지 않아 규칙으로 고른 추천을 보여 드려요.':c==='server'?'테스트 서버에 연결하지 못해 규칙으로 고른 추천을 보여 드려요.':'AI가 답하지 못해 규칙으로 고른 추천을 보여 드려요.'};
   }
   clearInterval(rcTick);
+  if(AUTH&&CFG.mode!=='none')fetch('/api/event',{method:'POST',headers:{'Content-Type':'application/json','X-CC':'1'},body:JSON.stringify({result:rcAi.state,why:rcAi.state==='rule'?(rcFailCode||'error'):''})}).catch(()=>{});
   if(rcKey()===key)renderRc();
 }
 /* 로딩 화면: 카드 더미를 돋보기로 훑는 그림 + 지금 하는 일 단계 + 걸린 시간 */
@@ -2190,9 +2313,9 @@ function renderUse(){
 }
 
 /* ---------- 화면 전환 ---------- */
-const VIEWS=['home','interview','cards','use','records'];
+const VIEWS=['home','interview','cards','use','records','admin'];
 function route(){
-  let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='records'&&storeKind!=='server')v='home';
+  let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='records'&&storeKind!=='server')v='home';if(v==='admin'&&!(storeKind==='server'&&myRole==='admin'))v='home';if(v==='admin'&&!admLoaded)admLoad();
   VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
   $$('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
@@ -2265,6 +2388,16 @@ document.addEventListener('click',async e=>{
   if(d.esdel){
     if(!d.armed){d.armed='1';t.textContent='삭제?';t.setAttribute('aria-label','한 번 더 누르면 이 문항 분석을 지워요');setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='✕';t.setAttribute('aria-label','이 문항 삭제')}},3000);return}
     if(esSel===d.esdel)esSel=null;try{await store.delE(d.esdel)}catch(err){setStatus('지우지 못했어요.')}return}
+  if(d.admtab){admTab=d.admtab;adm.act=null;admEdit=null;if(admTab==='service')renderAdmin();else admLoad();return}
+  if(d.admact){try{adm.act=await api('/admin/activity?user='+encodeURIComponent(d.admact))}catch(x){adm.act=null;alert('이용 기록을 불러오지 못했어요.')}renderAdmin();return}
+  if('admactclose' in d){adm.act=null;renderAdmin();return}
+  if(d.admunlock){if(confirm(`${d.admunlock}님의 로그인 잠금을 풀까요?`)){try{await api('/admin/unlock',{method:'POST',body:JSON.stringify({username:d.admunlock})})}catch(x){alert('잠금을 풀지 못했어요.')}admLoad()}return}
+  if(d.admdel){if(confirm(`${d.admdel}님의 계정과 모든 기록을 지울까요?\n되돌릴 수 없어요. 본인이 요청했을 때만 지워 주세요.`)){try{await api('/admin/delete-user',{method:'POST',body:JSON.stringify({username:d.admdel})})}catch(x){alert('지우지 못했어요.')}adm.act=null;admLoad()}return}
+  if(d.admsec){admSec=d.admsec;admEdit=null;renderAdmin();return}
+  if('admnew' in d){admEdit={i:-1,item:admSec==='questions'?admNewQ():{tab:'home',q:'',a:'',label:'',href:'',flag:''}};renderAdmin();$('#admForm').scrollIntoView({block:'center'});return}
+  if(d.admedit){const i=+d.admedit;admEdit={i,item:svcItems(admSec)[i]};renderAdmin();$('#admForm').scrollIntoView({block:'center'});return}
+  if('admcancel' in d){admEdit=null;renderAdmin();return}
+  if(d.admrm){const i=+d.admrm,items=svcItems(admSec),x=items[i];if(confirm(`이 ${admSec==='questions'?'질문':'도움말'}을 지울까요?\n\n${x.q}\n\n저장하면 바로 사용자 화면에서 빠져요.`)){items.splice(i,1);admSave(items,'삭제: '+clip((x.id?x.id+' ':'')+x.q,60))}return}
   if(d.gate){if(d.gate==='guest'){useMem();closeGate()}else if(d.gate==='back')openGate('choose');else{gateMode=d.gate==='signup'?'signup':'login';openGate('form')}return}
   if('gateopen' in d){gateMode='login';openGate('form');return}
   if('logout' in d){try{await api('/auth/logout',{method:'POST'})}catch(x){}useMem();location.hash='#home';openGate('choose');return}
@@ -2300,7 +2433,7 @@ document.addEventListener('change',e=>{
 window.addEventListener('hashchange',route);
 route();
 if(window.claude&&window.claude.use){storeKind='claude';useLocal();connect()}   // claude.ai: 지금처럼 claude.ai 계정 저장
-else{useMem();if(AUTH)api('/auth/me').then(j=>j.user?useServer(j.user):openGate()).catch(()=>openGate())}   // 그 밖: 저장 안 함, 테스트 서버면 로그인 고르기
+else{useMem();if(AUTH){loadService();api('/auth/me').then(j=>j.user?useServer(j.user,j.role):openGate()).catch(()=>openGate())}}   // 그 밖: 저장 안 함, 테스트 서버면 로그인 고르기
 }
 </script>
 </body>
