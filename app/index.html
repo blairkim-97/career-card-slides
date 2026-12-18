@@ -585,7 +585,7 @@ function renderWho(){
 let gateStep='choose',gateMode='login';
 function gateInert(on){['header.top','main','#status'].forEach(q=>{const el=$(q);if(el)el.inert=on})}
 function openGate(step){gateStep=step||'choose';$('#gate').hidden=false;gateInert(true);renderGate()}
-function closeGate(){$('#gate').hidden=true;gateInert(false)}
+function closeGate(){$('#gate').hidden=true;gateInert(false);$('#gateBox').innerHTML=''}
 function renderGate(){
   const b=$('#gateBox');
   if(gateStep==='choose'){b.innerHTML=`<h2 id="gateT">어떻게 쓸까요?</h2><p>언제든 위쪽 메뉴에서 바꿀 수 있어요.</p>
