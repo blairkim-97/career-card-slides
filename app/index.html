@@ -125,7 +125,21 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 @keyframes rcspin{to{transform:rotate(360deg)}}
 .skel{display:grid;gap:8px;margin-top:10px}.skel i{display:block;height:54px;border-radius:10px;background:linear-gradient(90deg,var(--line) 0%,#fff 50%,var(--line) 100%);background-size:200% 100%;animation:rcsk 1.2s ease-in-out infinite;opacity:.6}
 @keyframes rcsk{from{background-position:100% 0}to{background-position:-100% 0}}
-@media (prefers-reduced-motion:reduce){.spin,.skel i{animation:none}}
+/* 카드를 고르는 로딩 화면 */
+.ccload{display:flex;gap:16px;align-items:center;margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.ccdeck{position:relative;width:84px;height:84px;flex:none;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.ccdeck img{width:72px;height:72px;animation:ccscan 2.4s ease-in-out infinite}
+.ccdeck::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(232,238,252,.9) 50%,transparent 70%);background-size:250% 100%;animation:ccshine 2.4s linear infinite}
+@keyframes ccscan{0%,100%{transform:translate(-4px,0) rotate(-3deg)}50%{transform:translate(4px,-2px) rotate(3deg)}}
+@keyframes ccshine{from{background-position:150% 0}to{background-position:-100% 0}}
+.ccstep{display:block;font-size:16px;color:var(--navy)}
+.ccdots{display:flex;gap:6px;margin:8px 0}.ccdots span{width:22px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}.ccdots span.on{background:var(--navy)}
+.ccload .note{margin:0}
+/* 결과 복사하기 */
+.emptyimg{display:block;width:96px;height:96px;margin:0 auto 12px;border-radius:20px;background:#fff}
+.copyall{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--tint)}
+.copyall .note{margin:0;flex:1 1 220px}
+@media (prefers-reduced-motion:reduce){.spin,.skel i,.ccdeck img,.ccdeck::after{animation:none}}
 .rcno{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;margin-right:8px;vertical-align:2px;flex:none}
 .rchint{display:block;margin:4px 0 2px;font-size:13px;color:var(--mut)}.rchint b{font-weight:600;margin-right:4px}
 .rcalt{flex-wrap:wrap;gap:6px}
@@ -491,7 +505,7 @@ function renderCards(){
     .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   $('#cardsSub').textContent=cards.length?`전체 ${cards.length}장 중 ${list.length}장`:'아직 카드가 없어요';
   $('#cardsBody').innerHTML=list.length?`<div class="cards">${list.map(tile).join('')}</div>`
-    :`<div class="panel" style="text-align:center;padding:40px"><h2>${cards.length?'조건에 맞는 카드가 없어요':'보관함이 비어 있어요'}</h2><p class="sub" style="margin:8px 0 16px">${cards.length?'필터를 바꿔 보세요.':'새 카드를 만들거나 홈에서 예시 카드를 넣어 보세요.'}</p>${cards.length?'':'<button class="btn" data-new>새 카드 만들기</button>'}</div>`;
+    :`<div class="panel" style="text-align:center;padding:40px">${cards.length?'':'<img class="emptyimg" src="img/empty-box.png" alt="" width="96" height="96">'}<h2>${cards.length?'조건에 맞는 카드가 없어요':'보관함이 비어 있어요'}</h2><p class="sub" style="margin:8px 0 16px">${cards.length?'필터를 바꿔 보세요.':'새 카드를 만들거나 홈에서 예시 카드를 넣어 보세요.'}</p>${cards.length?'':'<button class="btn" data-new>새 카드 만들기</button>'}</div>`;
 }
 
 /* ---------- 카드 상세 ---------- */
@@ -899,6 +913,22 @@ async function ivAsk(){
   iv.busy=false;renderIv();
 }
 /* 인터뷰 칸에 적은 글을 직접 입력 양식으로 옮긴다. 사용자가 쓴 문장만 나눠 넣고, 새 내용은 만들지 않는다 */
+/* 결과 복사하기: 화면의 설명·팁·버튼은 빼고, 지원서에 붙여 넣을 글(.ans)만 모은다. 글이 여러 개면 제목을 붙인다 */
+function copyText(out){
+  const tidy=x=>x.replace(/\r/g,'').split('\n').map(l=>l.replace(/[ \t]+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  const bl=$$('.ans',out).map(a=>{const h=a.parentElement.querySelector('h3')||a.parentElement.querySelector('.note');return {h:h&&h!==a?h.textContent.trim():'',t:tidy(a.textContent)}}).filter(x=>x.t);
+  return bl.length===1?bl[0].t:bl.map(x=>(x.h?`[${x.h}]\n`:'')+x.t).join('\n\n');
+}
+function addCopyAll(){
+  const out=$('#useBody .out');if(!out||useBusy||$('.copyall',out))return;
+  const as=$$('.ans',out).filter(a=>a.textContent.trim());if(!as.length)return;
+  let top=as[0];while(top.parentElement&&top.parentElement!==out&&top.parentElement.parentElement!==out)top=top.parentElement;
+  const n=copyText(out).length;
+  const bar=document.createElement('div');bar.className='copyall';
+  bar.innerHTML=`<button type="button" class="btn" data-copyall>결과 복사하기</button><span class="note">설명과 팁은 빼고 지원서에 쓸 글${as.length>1?` ${as.length}개`:''}만 모아 복사해요 · ${n}자</span>`;
+  (top.parentElement===out?out:top.parentElement).insertBefore(bar,top);
+}
+new MutationObserver(()=>addCopyAll()).observe($('#useBody'),{childList:true,subtree:true});
 function ivToForm(){
   const raw=(iv.story||$('#ivStory')?.value||'').trim(),memo=(iv.memo||$('#ivMemo')?.value||'').trim();
   const body=raw.replace(/^\[떠올린 질문\].*$/gm,'').trim();
@@ -1083,7 +1113,7 @@ let rcTick=null;
 async function rcAiGo(){
   if(rcAi.state==='busy'||!rcActs.length)return;
   const key=rcKey();rcAi={key,state:'busy',picks:[],msg:'',why:'',t0:Date.now()};renderRc();
-  clearInterval(rcTick);rcTick=setInterval(()=>{const el=$('#rcAiSec');if(el&&rcAi.state==='busy')el.textContent=Math.round((Date.now()-rcAi.t0)/1000)+'초'},1000);
+  LT.rc=Date.now();
   try{
     if(CFG.mode==='none')throw Object.assign(new Error('off'),{code:'off'});
     const req=rcReq();
@@ -1103,6 +1133,21 @@ ${JSON.stringify(req)}`),new Promise((_,no)=>setTimeout(()=>no(Object.assign(new
   clearInterval(rcTick);
   if(rcKey()===key)renderRc();
 }
+/* 로딩 화면: 카드 더미를 돋보기로 훑는 그림 + 지금 하는 일 단계 + 걸린 시간 */
+const LOADS={rc:['고른 상황과 활동을 살펴보고 있어요','질문 카드를 펼쳐 보고 있어요','나에게 맞는 질문을 고르고 있어요','추천 이유를 짧게 다듬고 있어요'],
+  iv:['적은 이야기를 읽고 있어요','숫자로 남은 성과를 찾고 있어요','어떤 능력이 드러나는지 보고 있어요','업적·역량·조직적합도 칸에 나눠 담고 있어요'],
+  use:['카드 보관함을 펼치고 있어요','질문에 맞는 카드를 고르고 있어요','카드에 적힌 숫자만 확인하고 있어요','바로 붙여 넣을 문장으로 다듬고 있어요']};
+const LT={};
+const loadHTML=(k,note)=>{if(!LT[k])LT[k]=Date.now();const n=Math.min(LOADS[k].length-1,Math.floor((Date.now()-LT[k])/4000));
+  return `<div class="ccload" role="status" aria-live="polite" data-load="${k}"><div class="ccdeck" aria-hidden="true"><img src="img/load-cards.png" alt="" width="72" height="72"></div>
+  <div><b class="ccstep">${LOADS[k][n]}</b><div class="ccdots" aria-hidden="true">${LOADS[k].map((_,i)=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div>
+  <p class="note">${note||'숫자는 카드에 적힌 것만 써요.'} <b class="ccsec">${Math.round((Date.now()-LT[k])/1000)}초</b></p></div></div>`};
+setInterval(()=>{for(const k of Object.keys(LOADS)){const el=document.querySelector(`.ccload[data-load="${k}"]`);
+  if(!el){delete LT[k];continue}
+  if(!LT[k])LT[k]=Date.now();
+  const sec=(Date.now()-LT[k])/1000,n=Math.min(LOADS[k].length-1,Math.floor(sec/4));
+  el.querySelector('.ccsec').textContent=Math.round(sec)+'초';el.querySelector('.ccstep').textContent=LOADS[k][n];
+  el.querySelectorAll('.ccdots span').forEach((d,i)=>d.classList.toggle('on',i<=n))}},1000);
 /* 3단계 카드 설명: 아이콘은 img/ 폴더(Gemini로 만든 한 장을 세 칸으로 나눔), 이름과 설명은 글자로 */
 const T3=[['ach','업적','숫자로 남는 성과','예: 처리 시간 15분 → 9분'],['comp','역량','어떤 능력을 보여 주는지','예: 의사소통능력, 문제해결능력'],['fit','조직적합도','회사의 가치와 내가 맞는지','예: 기관의 핵심가치·인재상']];
 const t3HTML=sm=>`<ul class="t3${sm?' sm':''}" aria-label="경험 카드의 세 단계">${T3.map(([k,n,d,e])=>`<li><img src="img/tier-${k}.png" alt="" width="48" height="48"><div><b>${n}</b><span>${d}${sm?'':`<br>${e}`}</span></div></li>`).join('')}</ul>`;
@@ -1116,7 +1161,7 @@ function rcAiHTML(){
   const btn=CFG.mode!=='none'?`<button type="button" class="btn ghost sm" data-rcai${a.state==='busy'?' disabled':''}>${a.state==='busy'?'추천을 고르는 중…':a.state==='idle'?'AI 추천 받기':'다시 추천 받기'}</button>`:'';
   return `<div class="rcai" aria-live="polite"><div class="row spread"><h3>AI 추천 · 먼저 떠올려 볼 질문</h3><span class="row">${tag}${btn}</span></div>
     ${a.state==='idle'?`<p class="note" style="margin:4px 0 0">버튼을 누르면 AI가 아래 질문 데이터 중에서 지금 나에게 맞는 질문을 ${CFG.max}개 골라 드려요.</p>`:''}
-    ${a.state==='busy'?`<div class="rcload" role="status"><span class="spin" aria-hidden="true"></span><span>AI가 고른 상황과 활동, 내 카드를 보고 답을 쓰고 있어요… <b id="rcAiSec">${Math.round((Date.now()-(a.t0||Date.now()))/1000)}초</b></span></div>${CFG.mode==='local'?'<p class="note" style="margin:4px 0 0">내 컴퓨터의 테스트 AI가 답하고 있어요. 보통 10~40초쯤 걸려요.</p>':''}<div class="skel"><i></i><i></i><i></i></div>`:''}
+    ${a.state==='busy'?loadHTML('rc',CFG.mode==='local'?'내 컴퓨터의 테스트 AI가 답하고 있어요. 보통 10~40초 걸려요.':'보통 10~30초 걸려요.')+'<div class="skel"><i></i><i></i><i></i></div>':''}
     ${a.why?`<p class="note" style="margin:4px 0 8px">${esc(a.why)}</p>`:''}${a.msg?`<p style="margin:4px 0 8px">${esc(a.msg)}</p>`:''}${a.state==='done'||a.state==='rule'?(()=>{const al=rcAlts().alts.slice(0,2);return al.length?`<div class="row rcalt" style="margin:0 0 8px">${al.map(x=>`<button type="button" class="btn ghost sm" data-rcact="${esc(x.act)}">+ '${esc(x.act)}' 함께 고르기</button>`).join('')}</div>`:''})():''}
     ${a.picks.length?`${t3HTML(true)}<ul class="rcq">${a.picks.map(li).join('')}</ul>`:''}</div>`;
 }
@@ -1206,7 +1251,7 @@ function renderIv(){
   const m=$('#msgs');
   m.innerHTML=`<div class="msg">어떤 경험을 카드로 만들까요? 언제, 어디서, 무엇을 했고 어떻게 됐는지 생각나는 대로 편하게 적어 주세요. 숫자가 기억나지 않아도 괜찮아요. 제가 질문으로 함께 찾아볼게요.</div>`
     +iv.log.map(x=>x.me?`<div class="msg me"></div>`:`<div class="msg"><p class="mt"></p>${x.qs&&x.qs.length?`<p class="mq">카드를 더 강하게 만들기 위해 몇 가지 여쭤볼게요.</p>`:x.done?`<p class="mq">카드 초안이 완성됐어요. 오른쪽 미리보기를 확인하고 저장해 주세요.</p>`:''}</div>`).join('')
-    +(iv.busy?`<div class="msg sys">경험을 분석하고 있어요…</div>`:'')
+    +(iv.busy?loadHTML('iv','사용자가 말한 사실만 카드에 담아요. 보통 10~30초 걸려요.'):'')
     +(iv.err?`<div class="msg sys">${esc(iv.err)}<div class="row" style="margin-top:10px">${iv.story?'<button class="btn" data-ivretry>다시 시도</button>':''}<button class="btn${iv.story&&!hasAI()?'':' plain'}" data-ivform>직접 입력으로 만들기 (적은 글 옮기기)</button></div></div>`:'');
   const bubbles=$$('.msg',m).slice(1);
   iv.log.forEach((x,i)=>{const b=bubbles[i];if(x.me)b.textContent=x.t;else b.querySelector('.mt').textContent=x.t});
@@ -1785,8 +1830,8 @@ function renderUse(){
   $$('#useTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.u===useTab));
   const b=$('#useBody');
   const seg=`<div class="row"><span class="note">지원하는 곳</span><div class="seg" role="group" aria-label="지원하는 곳"><button data-mode="public" aria-pressed="${mode==='public'}">공공기관 (NCS)</button><button data-mode="private" aria-pressed="${mode==='private'}">사기업</button></div></div>`;
-  const noCards=cards.length?'':`<div class="warnbox" style="margin:14px 0 0"><h3>꺼내 쓸 카드가 없어요</h3><p>카드를 먼저 만들면 질문에 맞는 경험을 골라 드려요.</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 카드 만들기</a></div>`;
-  const state=(useBusy?`<p class="msg sys" style="margin-top:14px">질문을 분석하고 맞는 카드를 고르고 있어요…</p>`:'')+(useErr?`<div class="tip" style="margin-top:14px">${esc(useErr)}</div>`:'');
+  const noCards=cards.length?'':`<div class="warnbox" style="margin:14px 0 0"><img class="emptyimg" src="img/card-doc.png" alt="" width="72" height="72" style="float:right;margin:0 0 8px 12px;width:72px;height:72px"><h3>꺼내 쓸 카드가 없어요</h3><p>카드를 먼저 만들면 질문에 맞는 경험을 골라 드려요.</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 카드 만들기</a></div>`;
+  const state=(useBusy?loadHTML('use','카드에 적힌 숫자와 사실만 써요. 보통 20~40초 걸려요.'):'')+(useErr?`<div class="tip" style="margin-top:14px">${esc(useErr)}</div>`:'');
   if(useTab==='iv'){
     const l=qlist();
     if(!l.some(q=>q.id===useSel))useSel=l[0]&&l[0].id;
@@ -1951,6 +1996,12 @@ document.addEventListener('click',async e=>{
   if(d.esdel){
     if(!d.armed){d.armed='1';t.textContent='삭제?';t.setAttribute('aria-label','한 번 더 누르면 이 문항 분석을 지워요');setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='✕';t.setAttribute('aria-label','이 문항 삭제')}},3000);return}
     if(esSel===d.esdel)esSel=null;try{await store.delE(d.esdel)}catch(err){setStatus('지우지 못했어요.')}return}
+  if('copyall' in d){const out=t.closest('.out');if(!out)return;const txt=copyText(out),m=t.parentElement.querySelector('.note');
+    let ok=true;try{await navigator.clipboard.writeText(txt)}catch(err){ok=false;const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove()}
+    const n=txt.length,n2=txt.replace(/\s/g,'').length,ph=/\[[^\]\n]{0,30}\]/.test(txt.replace(/^\[[^\]\n]*\]$/gm,''));
+    t.textContent=ok?'복사했어요':'복사하지 못했어요';
+    if(m)m.textContent=ok?`공백 포함 ${n}자 · 공백 제외 ${n2}자를 복사했어요. 지원서 칸에 붙여 넣으세요.${ph?' [ ] 표시가 있는 곳은 내 상황에 맞게 채운 뒤 내세요.':''}`:'브라우저가 복사를 막았어요. 아래 글의 「복사하기」를 하나씩 눌러 주세요.';
+    setTimeout(()=>{if(t.isConnected)t.textContent='결과 복사하기'},3000);return}
   if('copy' in d){const a=t.parentElement.querySelector('.ans');if(!a)return;const txt=a.textContent;
     try{await navigator.clipboard.writeText(txt);t.textContent='복사했어요'}
     catch(err){const r=document.createRange();r.selectNodeContents(a);const s=getSelection();s.removeAllRanges();s.addRange(r);t.textContent='선택됐어요. ⌘C(Ctrl+C)로 복사하세요'}
