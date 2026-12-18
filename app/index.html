@@ -155,6 +155,9 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 @media(max-width:760px){.feat-flow{grid-template-columns:minmax(0,1fr)}.feat-arrow{transform:rotate(90deg);margin:0}.shotbox{max-height:220px}}
 .empty h2,.feat-head h2,.feat-head p,.empty p,#homeTitle,.head p,nav a,.t3 span,.feat-flow figcaption,.feat-mini{word-break:keep-all}
 .empty>.t3{grid-column:1/-1;margin:0}
+.esrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;margin-top:10px}
+.esrow .btn{white-space:nowrap;min-width:132px;height:auto;margin:0;justify-content:center}
+.seg2{display:flex;width:100%}.seg2 button{flex:1 1 0;text-align:center}
 .emptyimg{display:block;width:96px;height:96px;margin:0 auto 12px;border-radius:20px;background:#fff}
 .copyall{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--tint)}
 .copyall .note{margin:0;flex:1 1 220px}
@@ -1885,10 +1888,10 @@ function renderUse(){
       const c=cards.find(x=>x.id===top);
       if(o.length&&c)dup=`<div class="tip" style="margin-top:14px"><b>중복 알림</b> 1순위 카드 '${esc(c.title)}'을(를) 다른 문항(${o.map(x=>`'${esc(x.q.slice(0,24))}${x.q.length>24?'…':''}'`).join(', ')})에도 1순위로 추천했어요. 문항마다 다른 경험을 보여 주려면 2순위 카드를 써 보세요.</div>`}
     b.innerHTML=`<div class="use"><div class="panel">
-      <div class="seg" role="group" aria-label="자소서 도움 방식" style="margin-bottom:12px"><button data-esmode="new" aria-pressed="${esMode==='new'}">AI 초안 받기</button><button data-esmode="edit" aria-pressed="${esMode==='edit'}">내 글 첨삭</button></div>
+      <div class="seg seg2" role="group" aria-label="자소서 도움 방식" style="margin-bottom:12px"><button data-esmode="new" aria-pressed="${esMode==='new'}">AI 초안 받기</button><button data-esmode="edit" aria-pressed="${esMode==='edit'}">내 글 첨삭</button></div>
       <label for="esQ">자소서 문항</label><textarea id="esQ" style="min-height:140px" placeholder="예: 공동의 목표를 위해 다른 사람과 협력했던 경험과 그 과정에서 본인의 역할을 기술해 주십시오.">${esc(esQ)}</textarea>
       ${esMode==='edit'?`<label for="esMy" style="margin-top:10px">내가 쓴 자소서</label><textarea id="esMy" style="min-height:200px" placeholder="이 문항에 쓴 자기소개서를 그대로 붙여 넣으세요.">${esc(esMy)}</textarea><span class="note" id="esMyLen">${esMy.length}자</span>`:''}
-      <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="esLim" type="number" min="100" step="50" inputmode="numeric" placeholder="글자 수 제한 (선택, 예: 700)" aria-label="글자 수 제한" value="${esc(esLim)}">${esMode==='edit'?`<button class="btn" data-edgo${!useBusy?'':' disabled'}>첨삭받기</button>`:`<button class="btn" data-esgo${cards.length&&!useBusy?'':' disabled'}>문항 분석하기</button>`}</div>
+      <div class="esrow"><input id="esLim" type="number" min="100" step="50" inputmode="numeric" placeholder="글자 수 제한 (선택, 예: 700)" aria-label="글자 수 제한" value="${esc(esLim)}">${esMode==='edit'?`<button class="btn" data-edgo${!useBusy?'':' disabled'}>첨삭받기</button>`:`<button class="btn" data-esgo${cards.length&&!useBusy?'':' disabled'}>문항 분석하기</button>`}</div>
       ${useQHTML()}
       <p class="note">${esMode==='edit'?'문항 의도와 내 카드의 사실에 비추어 문장별로 첨삭하고, 내 문체를 살려 고친 글을 드려요. 카드와 다른 사실, 빠진 숫자, 블라인드 정보도 짚어요.':'문항이 묻는 역량을 분석하고, 맞는 카드와 근거, 자소서 초안을 만들어요.'}</p>
       ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}">${x.ed?'[첨삭] ':''}${esc(x.q)}</button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
