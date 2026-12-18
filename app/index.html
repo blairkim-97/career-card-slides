@@ -959,12 +959,20 @@ function rcWhy(q){
     :!cards.length&&q.start?'처음 카드를 만들 때 답하기 쉬운 질문이에요'
     :q.num?'숫자로 성과를 떠올리기 좋은 질문이에요':`'${q.act}'에서 먼저 떠올려 보기 좋은 질문이에요`;
 }
-/* 규칙 추천: 점수(보여 줄 역량 4, 빈 역량 2, 처음용 1, 숫자 0.5)가 높은 순으로, 활동이 겹치지 않게 먼저 고른다 */
+/* 규칙 추천: 점수(보여 줄 역량 4, 빈 역량 2, 처음용 1, 숫자 0.5)가 높은 순으로, 활동과 역량이 겹치지 않게 먼저 고른다 */
+/* 고른 역량을 묻는 질문이 후보에 없으면 알려 주고, 그 역량 질문이 있는 활동을 권한다 (시스템 프롬프트 2장과 같은 규칙) */
+function rcMissMsg(){
+  const miss=rcComps.filter(n=>!rcCands().some(q=>q.n===n));if(!miss.length)return '';
+  const alt=RCA[rcSit].filter(a=>!rcActs.includes(a)&&RCQ.some(q=>q.act===a&&q.sit.includes(rcSit)&&miss.includes(q.n))).slice(0,2);
+  return `고른 ${miss.map(n=>`'${pName(n)}'`).join(', ')}을(를) 묻는 질문은 이 활동에 없어요.${alt.length?` ${alt.map(a=>`'${a}'`).join('나 ')}을(를) 함께 골라 보세요.`:` 지금 상황의 기본 질문에는 아직 이 역량 질문이 없어서, 아래 「AI에게 맞춤 질문 더 받기」로 물어보면 좋아요.`}`;
+}
 function rcRuleRec(){
   const zero=new Set(cards.length?compCount().filter(x=>!x.c).map(x=>x.n):[]);
   const sc=q=>(rcComps.includes(q.n)?4:0)+(zero.has(q.n)?2:0)+(!cards.length&&q.start?1:0)+(q.num?0.5:0);
   const all=rcCands().sort((a,b)=>sc(b)-sc(a)),out=[],used=new Set();
-  for(const q of all){if(out.length>=CFG.max)break;if(!used.has(q.act)){out.push(q);used.add(q.act)}}
+  const uc=new Set();
+  for(const q of all){if(out.length>=CFG.max)break;if(!used.has(q.act)&&!uc.has(q.n)){out.push(q);used.add(q.act);uc.add(q.n)}}
+  for(const q of all){if(out.length>=CFG.max)break;if(!out.includes(q)&&!uc.has(q.n)){out.push(q);uc.add(q.n)}}
   for(const q of all){if(out.length>=CFG.max)break;if(!out.includes(q))out.push(q)}
   return out.map(q=>({id:q.id,reason:rcWhy(q)}));
 }
@@ -978,13 +986,13 @@ function cleanRcAi(r,req){
   const picks=(Array.isArray(r.picks)?r.picks:[]).map(x=>({id:typeof(x&&x.id)==='string'?x.id.trim():'',reason:typeof(x&&x.reason)==='string'?x.reason.trim().slice(0,80):''}))
     .filter(x=>ok.has(x.id)&&!seen.has(x.id)&&seen.add(x.id)).slice(0,req.max)
     .map(x=>({id:x.id,reason:x.reason||rcWhy(RCQ.find(q=>q.id===x.id))}));
-  return{picks,message:typeof r.message==='string'?r.message.trim().slice(0,120):''};
+  return{picks,message:typeof r.message==='string'?r.message.trim().slice(0,200):''};
 }
 async function rcSys(){
   if(rcSysText)return rcSysText;
   const res=await fetch(CFG.path,{cache:'no-store'}).catch(()=>null);
   if(!res||!res.ok)throw Object.assign(new Error('no prompt'),{code:'noprompt'});
-  const t=(await res.text()).trim();if(!t)throw Object.assign(new Error('no prompt'),{code:'noprompt'});
+  const t=(await res.text()).replace(/<!--[\s\S]*?-->/g,'').trim();if(!t)throw Object.assign(new Error('no prompt'),{code:'noprompt'});
   return rcSysText=t;
 }
 async function rcAiGo(){
@@ -1001,7 +1009,7 @@ ${JSON.stringify(req)}`),new Promise((_,no)=>setTimeout(()=>no(Object.assign(new
     rcAi={key,state:'done',picks:v.picks,msg:v.message,why:''};
   }catch(e){
     const c=e&&e.code;
-    rcAi={key,state:'rule',picks:rcRuleRec(),msg:'',why:c==='off'?'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.'
+    rcAi={key,state:'rule',picks:rcRuleRec(),msg:rcMissMsg(),why:c==='off'?'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.'
       :c==='noprompt'?'AI 지시 파일을 불러오지 못해 규칙으로 고른 추천을 보여 드려요.':c==='timeout'?'AI 답이 늦어 규칙으로 고른 추천을 보여 드려요.'
       :c==='empty'?'AI가 고를 질문을 찾지 못해 규칙으로 고른 추천을 보여 드려요.':'AI가 답하지 못해 규칙으로 고른 추천을 보여 드려요.'};
   }
@@ -1010,7 +1018,7 @@ ${JSON.stringify(req)}`),new Promise((_,no)=>setTimeout(()=>no(Object.assign(new
 function rcAiHTML(){
   if(!rcActs.length||!rcCands().length)return '';
   const key=rcKey();
-  if(rcAi.key!==key)rcAi=CFG.mode==='none'?{key,state:'rule',picks:rcRuleRec(),msg:'',why:'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.'}:{key,state:'idle',picks:[],msg:'',why:''};
+  if(rcAi.key!==key)rcAi=CFG.mode==='none'?{key,state:'rule',picks:rcRuleRec(),msg:rcMissMsg(),why:'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.'}:{key,state:'idle',picks:[],msg:'',why:''};
   const a=rcAi,li=x=>{const q=RCQ.find(v=>v.id===x.id);if(!q)return '';const k='b'+q.id;
     return `<li><div class="row spread"><b>${esc(q.q)}</b><span class="badge mid sm2">${esc(pName(q.n))}</span></div><span class="ev">${esc(x.reason)}</span><button type="button" class="btn plain sm" data-rcuse="${k}">${rcUsed.has(k)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`};
   const tag=a.state==='done'?'<span class="badge sm2">AI가 골랐어요</span>':a.state==='rule'?'<span class="badge mid sm2">규칙 추천</span>':'';
