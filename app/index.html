@@ -248,7 +248,7 @@ nav a[hidden]{display:none}
 .res{display:grid;gap:18px;margin-top:16px}
 .res h3{font-size:14px;color:var(--mut);margin-bottom:6px}
 .res p{margin:0}
-.plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.plain,ol.plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .pick{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;display:grid;gap:6px;margin-bottom:8px}
 .bridge{margin:0;padding:8px 10px;border-left:3px solid var(--navy);background:var(--tint);border-radius:0 8px 8px 0;font-size:14px;word-break:keep-all}
 .bridge b{display:block;font-size:12px;color:var(--navy);margin-bottom:2px}
@@ -275,7 +275,7 @@ dialog::backdrop{background:#0b1220aa}
 fieldset{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0;display:grid;gap:12px}
 legend{font-weight:800;padding:0 6px}
 .f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.f4.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dyn{display:grid;gap:8px}
 .dyn .r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,2fr) auto auto;gap:8px;align-items:center}
 .dyn .r.c3{grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,2fr) auto}
@@ -301,7 +301,7 @@ legend{font-weight:800;padding:0 6px}
 .tip{background:var(--warnbg);border-radius:10px;padding:12px 14px;font-size:15px}
 .sample{font-size:13px;color:var(--mut);margin-top:12px}
 @media(max-width:860px){.grid2,.chat,.use,.empty,.tiers{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters input{grid-column:1/-1}.stack3{display:none}.f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}nav{margin-left:0;width:100%}nav a{flex:1;justify-content:center;padding:8px}.f2,.f4{grid-template-columns:minmax(0,1fr)}.dyn .r,.dyn .r.c3,.dyn .r.c2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dyn .r input[type=text]{grid-column:1/-1}.top .in{padding-bottom:8px}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}nav{margin-left:0;width:100%}nav a{flex:1;justify-content:center;padding:8px 4px;white-space:nowrap;font-size:15px}.f2,.f4,.f4.f3{grid-template-columns:minmax(0,1fr)}.dyn .r,.dyn .r.c3,.dyn .r.c2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dyn .r input[type=text]{grid-column:1/-1}.top .in{padding-bottom:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -843,7 +843,7 @@ function openCard(id){
   <div class="db">
     <div class="row spread"><div class="seg" role="group" aria-label="표현 방식"><button data-dm="public" aria-pressed="${mode==='public'}">공공 표현</button><button data-dm="private" aria-pressed="${mode==='private'}">사기업 표현</button></div>${c.con?`<span class="badge">기여도 ${esc(c.con)}</span>`:''}</div>
     <p class="quote">${esc(mode==='private'?(c.pri||c.pub):(c.pub||c.pri))||'<span class="note">대표 문장이 아직 없어요</span>'}</p>
-    ${c.situation||c.action||c.result?`<div class="f4" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><label>상황</label>${esc(c.situation)}</div><div><label>행동</label>${esc(c.action)}</div><div><label>결과</label>${esc(c.result)}</div></div>`:''}
+    ${c.situation||c.action||c.result?`<div class="f4 f3"><div><label>상황</label>${esc(c.situation)}</div><div><label>행동</label>${esc(c.action)}</div><div><label>결과</label>${esc(c.result)}</div></div>`:''}
     <div class="tiers">
       <div class="tier"><h3>업적</h3><ul>${(c.ach||[]).map(a=>`<li><b>${esc(a.t)}</b>${est(a)?' <span class="estb">추정</span>':''}<span class="ev">${esc(a.a)} · ${esc(a.f)}${est(a)?' · 답변에서는 숫자 앞에 \'약\'을 붙여요':''}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
       <div class="tier"><h3>역량</h3><ul>${comp.map((v,i)=>`<li${i>2?' class="more" hidden':''}><b>${esc(pName(v.n))}</b> › ${esc(v.s)}<span class="ev">${esc(v.ev)}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul>
@@ -859,7 +859,7 @@ function openCard(id){
     ${c.tip?`<div class="tip"><b>보완 팁</b> ${esc(c.tip)}</div>`:''}
   </div>
   <div class="df" id="dfoot"><button class="btn plain" data-del="${esc(c.id)}">삭제</button><button class="btn" data-edit="${esc(c.id)}">수정</button></div>`;
-  if(!dlg.open)dlg.showModal();
+  dlg.scrollTop=0;if(!dlg.open)dlg.showModal();
 }
 
 /* ---------- 카드 입력 폼 ---------- */
@@ -987,7 +987,7 @@ function openForm(c={}){
       <div><label for="f-period">기간 <span class="note">(선택)</span></label><input id="f-period" value="${esc(c.period)}" placeholder="2024.03 – 2024.12"></div>
     </div>
     ${c._moved?'<p class="msg sys" style="margin:0">인터뷰 칸에 적은 글을 옮겨 왔어요. 문장 순서대로 상황·행동·결과에 나눠 넣었으니, 맞지 않는 곳만 고쳐 주세요. 원래 글은 아래 「처음 적은 이야기」에 그대로 있어요.</p>':''}
-    <div class="f4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="f4 f3">
       <div><label for="f-sit">상황</label><textarea id="f-sit">${esc(c.situation)}</textarea></div>
       <div><label for="f-act">행동</label><textarea id="f-act">${esc(c.action)}</textarea></div>
       <div><label for="f-res">결과</label><textarea id="f-res">${esc(c.result)}</textarea></div>
@@ -1019,7 +1019,7 @@ function openForm(c={}){
     <div><label for="f-tip">보완 팁</label><input id="f-tip" value="${esc(c.tip)}" placeholder="더 강해질 부분 메모"></div>
   </div>
   <div class="df" id="ffoot">${c.rfPrev?`<button type="button" class="btn plain" data-rfundo="${esc(c.id)}" style="margin-right:auto">AI 정리 전으로 되돌리기</button>`:''}<button type="button" class="btn plain" data-close>취소</button><button class="btn">${isNew?'카드 저장':'수정 저장'}</button></div></form>`;
-  if(!dlg.open)dlg.showModal();
+  dlg.scrollTop=0;if(!dlg.open)dlg.showModal();
   const f=$('#cf');
   [['f-type','f-type-etc'],['f-emp','f-emp-etc']].forEach(([a,b])=>{const x=$('#'+a),y=$('#'+b);x.onchange=()=>{y.hidden=x.value!=='기타';if(!y.hidden)y.focus()}});
   const v=id=>$('#'+id).value.trim();
