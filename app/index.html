@@ -202,6 +202,13 @@ legend{font-weight:800;padding:0 6px}
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .tier{border-top:3px solid var(--navy);background:var(--soft);border-radius:0 0 10px 10px;padding:14px}
 .tier h3{font-size:15px;margin-bottom:10px}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0;padding:0;list-style:none}
+.t3 li{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 10px}
+.t3.sm li{flex-direction:row;text-align:left}
+.t3 img{width:56px;height:56px;flex:none;border-radius:12px;background:#fff}
+.t3 b{display:block;font-size:15px;color:var(--navy)}.t3 span{font-size:13px;color:var(--mut);line-height:1.45}
+.t3.sm{margin:0 0 10px}.t3.sm img{width:36px;height:36px;border-radius:9px}.t3.sm li{padding:8px}.t3.sm span{font-size:12px}
+@media(max-width:600px){.t3{grid-template-columns:minmax(0,1fr)}.t3 li{flex-direction:row;text-align:left;padding:10px}.t3 img{width:44px;height:44px}}
 .tier ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px}
 .ev{color:var(--mut);font-size:14px;display:block}
 .quote{font-size:17px;font-weight:600;border-left:4px solid var(--navy);padding:4px 0 4px 14px}
@@ -434,6 +441,7 @@ function renderHome(){
   if(!cards.length){
     b.innerHTML=`<div class="empty"><div><h2>첫 경험 카드를 만들어 보세요</h2>
       <p>경험을 편하게 적기만 하면 돼요. AI가 질문하며 업적·역량·조직적합도 세 단계로 정리해, 지원할 때마다 처음부터 다시 쓰지 않게 해 드려요.</p>
+      ${t3HTML(false)}
       <div class="row"><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 시작하기</a>
       <button class="btn ghost" id="seed">시연용 예시 카드 3장 넣기</button></div>
       <p class="note" style="margin-top:12px">예시 카드는 언제든 보관함에서 지울 수 있어요.</p></div>
@@ -1095,6 +1103,9 @@ ${JSON.stringify(req)}`),new Promise((_,no)=>setTimeout(()=>no(Object.assign(new
   clearInterval(rcTick);
   if(rcKey()===key)renderRc();
 }
+/* 3단계 카드 설명: 아이콘은 img/ 폴더(Gemini로 만든 한 장을 세 칸으로 나눔), 이름과 설명은 글자로 */
+const T3=[['ach','업적','숫자로 남는 성과','예: 처리 시간 15분 → 9분'],['comp','역량','어떤 능력을 보여 주는지','예: 의사소통능력, 문제해결능력'],['fit','조직적합도','회사의 가치와 내가 맞는지','예: 기관의 핵심가치·인재상']];
+const t3HTML=sm=>`<ul class="t3${sm?' sm':''}" aria-label="경험 카드의 세 단계">${T3.map(([k,n,d,e])=>`<li><img src="img/tier-${k}.png" alt="" width="48" height="48"><div><b>${n}</b><span>${d}${sm?'':`<br>${e}`}</span></div></li>`).join('')}</ul>`;
 function rcAiHTML(){
   if(!rcActs.length||!rcCands().length)return '';
   const key=rcKey();
@@ -1107,7 +1118,7 @@ function rcAiHTML(){
     ${a.state==='idle'?`<p class="note" style="margin:4px 0 0">버튼을 누르면 AI가 아래 질문 데이터 중에서 지금 나에게 맞는 질문을 ${CFG.max}개 골라 드려요.</p>`:''}
     ${a.state==='busy'?`<div class="rcload" role="status"><span class="spin" aria-hidden="true"></span><span>AI가 고른 상황과 활동, 내 카드를 보고 답을 쓰고 있어요… <b id="rcAiSec">${Math.round((Date.now()-(a.t0||Date.now()))/1000)}초</b></span></div>${CFG.mode==='local'?'<p class="note" style="margin:4px 0 0">내 컴퓨터의 테스트 AI가 답하고 있어요. 보통 10~40초쯤 걸려요.</p>':''}<div class="skel"><i></i><i></i><i></i></div>`:''}
     ${a.why?`<p class="note" style="margin:4px 0 8px">${esc(a.why)}</p>`:''}${a.msg?`<p style="margin:4px 0 8px">${esc(a.msg)}</p>`:''}${a.state==='done'||a.state==='rule'?(()=>{const al=rcAlts().alts.slice(0,2);return al.length?`<div class="row rcalt" style="margin:0 0 8px">${al.map(x=>`<button type="button" class="btn ghost sm" data-rcact="${esc(x.act)}">+ '${esc(x.act)}' 함께 고르기</button>`).join('')}</div>`:''})():''}
-    ${a.picks.length?`<p class="note rcterm" style="margin:0 0 6px">카드에서 <b>업적 칸</b>은 숫자로 남는 성과, <b>역량 칸</b>은 어떤 능력을 보여 주는지 적는 곳이에요.</p><ul class="rcq">${a.picks.map(li).join('')}</ul>`:''}</div>`;
+    ${a.picks.length?`${t3HTML(true)}<ul class="rcq">${a.picks.map(li).join('')}</ul>`:''}</div>`;
 }
 const rcSaved=LS.get('cc-rc',{});
 let rcSit=RCS.includes(rcSaved.sit)?rcSaved.sit:RCS[0],rcActs=Array.isArray(rcSaved.acts)?rcSaved.acts:[],rcComps=Array.isArray(rcSaved.comps)?rcSaved.comps:[],
