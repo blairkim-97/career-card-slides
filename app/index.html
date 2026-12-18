@@ -120,6 +120,12 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .rc{margin-bottom:16px}.rc summary{cursor:pointer}.rcform{display:grid;gap:6px;margin-top:12px}.rcform .row{margin-top:6px}
 .tgs{display:flex;flex-wrap:wrap;gap:6px}.tg{font:inherit;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer}
 .tg[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.rcload{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font-size:15px}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--navy);animation:rcspin .8s linear infinite;flex:none}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+.skel{display:grid;gap:8px;margin-top:10px}.skel i{display:block;height:54px;border-radius:10px;background:linear-gradient(90deg,var(--line) 0%,#fff 50%,var(--line) 100%);background-size:200% 100%;animation:rcsk 1.2s ease-in-out infinite;opacity:.6}
+@keyframes rcsk{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.spin,.skel i{animation:none}}
 .rcai{border:1px solid var(--navy);border-radius:10px;padding:12px 14px;background:var(--soft)}.rcai h3{margin:0;font-size:16px}
 .rcres{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.rcres h4{margin:12px 0 6px;font-size:15px}
 .rcq{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rcq li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.rcq .btn{justify-self:start}
@@ -954,7 +960,20 @@ function rcPick(){
    요청: {task, version, situation, activities, wantComps, emptyComps, existingCards, max, candidates:[{id,act,comp,q,tags,num,start}]}
    답:   {picks:[{id, reason}], message}  — candidates 안의 id만 인정하고, 못 받으면 규칙 추천을 보여 준다 */
 const CFG=(()=>{const c=(window.CC_CONFIG&&window.CC_CONFIG.ai)||{};
-  return{mode:c.mode==='claude'?'claude':'none',path:c.systemPromptPath||'prompts/system-prompt.md',max:Math.min(5,Math.max(1,Math.round(+c.maxPicks)||3)),timeout:Math.max(3000,+c.timeoutMs||20000)}})();
+  const ep=typeof c.endpoint==='string'?c.endpoint.trim():'';
+  return{mode:c.mode==='claude'?'claude':c.mode==='local'&&ep?'local':'none',endpoint:ep,path:c.systemPromptPath||'prompts/system-prompt.md',max:Math.min(5,Math.max(1,Math.round(+c.maxPicks)||3)),timeout:Math.max(3000,+c.timeoutMs||20000)}})();
+/* 'local': 내 컴퓨터의 테스트 서버(tools/ai-test-server.py)로 요청을 보내고, 하위 에이전트가 시스템 프롬프트를 지시로 받아 답한다 */
+async function rcLocal(req){
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),CFG.timeout);
+  try{
+    const res=await fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request:req}),signal:ac.signal});
+    if(res.status===503)throw Object.assign(new Error('no agent'),{code:'noagent'});
+    if(res.status===504)throw Object.assign(new Error('timeout'),{code:'timeout'});
+    if(!res.ok)throw Object.assign(new Error('server'),{code:'server'});
+    return await res.json();
+  }catch(e){if(e&&e.name==='AbortError')throw Object.assign(new Error('timeout'),{code:'timeout'});if(e&&e.code)throw e;throw Object.assign(new Error('server'),{code:'server'})}
+  finally{clearTimeout(tm)}
+}
 let rcAi={key:'',state:'idle',picks:[],msg:'',why:''},rcSysText=null;
 const rcKey=()=>JSON.stringify([rcSit,rcActs,rcComps,cards.length]);
 const rcCands=()=>RCQ.filter(q=>q.sit.includes(rcSit)&&rcActs.includes(q.act));
@@ -1001,13 +1020,15 @@ async function rcSys(){
   const t=(await res.text()).replace(/<!--[\s\S]*?-->/g,'').trim();if(!t)throw Object.assign(new Error('no prompt'),{code:'noprompt'});
   return rcSysText=t;
 }
+let rcTick=null;
 async function rcAiGo(){
   if(rcAi.state==='busy'||!rcActs.length)return;
-  const key=rcKey();rcAi={key,state:'busy',picks:[],msg:'',why:''};renderRc();
+  const key=rcKey();rcAi={key,state:'busy',picks:[],msg:'',why:'',t0:Date.now()};renderRc();
+  clearInterval(rcTick);rcTick=setInterval(()=>{const el=$('#rcAiSec');if(el&&rcAi.state==='busy')el.textContent=Math.round((Date.now()-rcAi.t0)/1000)+'초'},1000);
   try{
-    if(CFG.mode!=='claude')throw Object.assign(new Error('off'),{code:'off'});
-    const req=rcReq(),sys=await rcSys();
-    const r=await Promise.race([aiJSON(`${sys}
+    if(CFG.mode==='none')throw Object.assign(new Error('off'),{code:'off'});
+    const req=rcReq();
+    const r=CFG.mode==='local'?await rcLocal(req):await Promise.race([aiJSON(`${await rcSys()}
 
 [요청]
 ${JSON.stringify(req)}`),new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('timeout'),{code:'timeout'})),CFG.timeout))]);
@@ -1017,8 +1038,10 @@ ${JSON.stringify(req)}`),new Promise((_,no)=>setTimeout(()=>no(Object.assign(new
     const c=e&&e.code;
     rcAi={key,state:'rule',picks:rcRuleRec(),msg:rcMissMsg(),why:c==='off'?'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.'
       :c==='noprompt'?'AI 지시 파일을 불러오지 못해 규칙으로 고른 추천을 보여 드려요.':c==='timeout'?'AI 답이 늦어 규칙으로 고른 추천을 보여 드려요.'
-      :c==='empty'?'AI가 고를 질문을 찾지 못해 규칙으로 고른 추천을 보여 드려요.':'AI가 답하지 못해 규칙으로 고른 추천을 보여 드려요.'};
+      :c==='empty'?'AI가 고를 질문을 찾지 못해 규칙으로 고른 추천을 보여 드려요.'
+      :c==='noagent'?'테스트 AI(하위 에이전트)가 아직 연결되지 않아 규칙으로 고른 추천을 보여 드려요.':c==='server'?'테스트 서버에 연결하지 못해 규칙으로 고른 추천을 보여 드려요.':'AI가 답하지 못해 규칙으로 고른 추천을 보여 드려요.'};
   }
+  clearInterval(rcTick);
   if(rcKey()===key)renderRc();
 }
 function rcAiHTML(){
@@ -1028,10 +1051,10 @@ function rcAiHTML(){
   const a=rcAi,li=x=>{const q=RCQ.find(v=>v.id===x.id);if(!q)return '';const k='b'+q.id;
     return `<li><div class="row spread"><b>${esc(q.q)}</b><span class="badge mid sm2">${esc(pName(q.n))}</span></div><span class="ev">${esc(x.reason)}</span><button type="button" class="btn plain sm" data-rcuse="${k}">${rcUsed.has(k)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`};
   const tag=a.state==='done'?'<span class="badge sm2">AI가 골랐어요</span>':a.state==='rule'?'<span class="badge mid sm2">규칙 추천</span>':'';
-  const btn=CFG.mode==='claude'?`<button type="button" class="btn ghost sm" data-rcai${a.state==='busy'?' disabled':''}>${a.state==='busy'?'추천을 고르는 중…':a.state==='idle'?'AI 추천 받기':'다시 추천 받기'}</button>`:'';
+  const btn=CFG.mode!=='none'?`<button type="button" class="btn ghost sm" data-rcai${a.state==='busy'?' disabled':''}>${a.state==='busy'?'추천을 고르는 중…':a.state==='idle'?'AI 추천 받기':'다시 추천 받기'}</button>`:'';
   return `<div class="rcai" aria-live="polite"><div class="row spread"><h3>AI 추천 · 먼저 떠올려 볼 질문</h3><span class="row">${tag}${btn}</span></div>
     ${a.state==='idle'?`<p class="note" style="margin:4px 0 0">버튼을 누르면 AI가 아래 질문 데이터 중에서 지금 나에게 맞는 질문을 ${CFG.max}개 골라 드려요.</p>`:''}
-    ${a.state==='busy'?'<p class="note" style="margin:4px 0 0">고른 상황과 활동, 내 카드를 보고 질문을 고르고 있어요…</p>':''}
+    ${a.state==='busy'?`<div class="rcload" role="status"><span class="spin" aria-hidden="true"></span><span>AI가 고른 상황과 활동, 내 카드를 보고 답을 쓰고 있어요… <b id="rcAiSec">${Math.round((Date.now()-(a.t0||Date.now()))/1000)}초</b></span></div>${CFG.mode==='local'?'<p class="note" style="margin:4px 0 0">내 컴퓨터의 테스트 AI가 답하고 있어요. 보통 10~40초쯤 걸려요.</p>':''}<div class="skel"><i></i><i></i><i></i></div>`:''}
     ${a.why?`<p class="note" style="margin:4px 0 8px">${esc(a.why)}</p>`:''}${a.msg?`<p style="margin:4px 0 8px">${esc(a.msg)}</p>`:''}
     ${a.picks.length?`<ul class="rcq">${a.picks.map(li).join('')}</ul>`:''}</div>`;
 }
