@@ -217,6 +217,8 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .res p{margin:0}
 .plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .pick{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;display:grid;gap:6px;margin-bottom:8px}
+.bridge{margin:0;padding:8px 10px;border-left:3px solid var(--navy);background:var(--tint);border-radius:0 8px 8px 0;font-size:14px;word-break:keep-all}
+.bridge b{display:block;font-size:12px;color:var(--navy);margin-bottom:2px}
 .why{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
 .why li::before{content:"✓ ";color:var(--navy);font-weight:800}
 .badge.wb{border-color:var(--warn);color:var(--warn)}
@@ -979,6 +981,7 @@ const HELP={
     ['카드는 어디에 저장돼요?','claude.ai에 로그인한 상태로 열면 내 계정에 저장돼요. 그 밖의 곳에서는 지금 쓰는 브라우저에만 임시로 저장돼요.']],
   interview:[['무엇을 써야 할지 모르겠어요','「경험 떠올리기 도우미」에서 내 상황과 해 본 활동만 고르면, 먼저 떠올려 볼 질문을 골라 드려요.','도우미 열기','#interview','rcopen'],
     ['숫자가 정확히 기억나지 않아요','"한 30분쯤"처럼 대략 적어도 괜찮아요. 카드에는 \'추정\'으로 표시되고, 자소서·면접 문장에서는 숫자 앞에 \'약\'을 붙여요.'],
+    ['경험이 적어요. 이 경험 써도 될까요?','정해진 정답 경험은 없어요. 시험 준비, 혼자 세운 목표, 생활 속 작은 일도 무엇을 했고 어떻게 됐는지 말할 수 있으면 카드가 돼요. 회사·사람 이름처럼 알려지면 곤란한 내용만 빼 주세요.','도우미에서 골라 보기','#interview','rcopen'],
     ['AI 질문에 답하기 어려워요','모르는 질문은 비워 두면 건너뛰어요. 언제든 「이대로 카드 만들기」로 마칠 수 있어요.'],
     ['AI를 쓸 수 없다고 나와요','claude.ai에 로그인한 상태로 열면 쓸 수 있어요. 그 전에는 「직접 입력으로 만들기」를 누르면 적은 글을 카드 칸으로 옮겨 드려요.']],
   cards:[['카드를 고치고 싶어요','카드를 열어 수정하면 돼요. 상황·행동·결과를 바꾸면 AI가 업적·역량·조직적합도를 다시 정리해 줘요.'],
@@ -1333,6 +1336,7 @@ function recallHTML(){
     <div class="rcform">
       <span class="note">내 상황</span><div class="tgs" role="group" aria-label="내 상황">${RCS.map(x=>tg('rcsit',x,x===rcSit)).join('')}</div>
       <span class="note">해 본 활동 <span>(여러 개 골라도 돼요)</span></span><div class="tgs" role="group" aria-label="해 본 활동">${RCA[rcSit].map(x=>tg('rcact',x,rcActs.includes(x))).join('')}</div>
+      ${rcSit==='학생·첫 취업'?'<p class="note" style="margin:2px 0 8px">경험이 적다고 느껴져도 괜찮아요. 시험 준비, 혼자 세운 목표, 생활 속 작은 일도 무엇을 했고 어떻게 됐는지 말할 수 있으면 카드가 돼요.</p>':''}
       <span class="note">보여 주고 싶은 역량 <span>(선택) 고르지 않으면 카드가 없는 역량부터 물어요</span></span><div class="tgs" role="group" aria-label="보여 주고 싶은 역량">${NCS.map(x=>tg('rcn',x.n,rcComps.includes(x.n),pName(x.n)+(cards.length&&zero.has(x.n)?' · 빈 역량':''))).join('')}</div>
       ${rcActs.length?'':'<p class="note" style="margin:6px 0 0">활동을 하나 이상 고르면 바로 질문을 보여 드려요.</p>'}
     </div>
@@ -1418,7 +1422,10 @@ function cardBrief(c,o={}){
 - 원문 이야기: ${clip(c.story,700)}`:''}${qa.length?`
 - 인터뷰 답변: ${qa.slice(0,6).map(x=>`${clip(x.q,50)} → ${clip(x.a,160)}`).join(' / ')}`:''}`;
 }
+/* 경험과 직무를 잇는 한 줄(설문 주관식에서 가장 많았던 불편): 지원 준비에 적은 직무를 가져와 추천 카드마다 bridge 한 문장 */
+function curJob(){const v=vals.find(x=>x.id===vaSel)||[...vals].sort((a,b)=>(b.at||0)-(a.at||0)).find(x=>x.job);return v&&v.job?String(v.job).trim().slice(0,40):''}
 function matchPrompt(q,kind,lim,used){
+  const job=curJob();
   const ans=kind==='essay'
     ?`answer는 첫 번째 추천 카드로 쓴 자소서 초안이다. 첫 줄은 [소제목] 한 줄, 그다음 줄부터 본문. 공백 포함 ${lim||600}자 이내. '~습니다'체. 어필할 역량(결론) → 상황 → 본인의 행동 → 결과(숫자) → 입사 후 기여 순서.`
     :`answer는 첫 번째 추천 카드로 말하는 1분 면접 답변이다. 350~450자. '~습니다'체. 결론 먼저 → 상황과 본인의 행동 → 결과(숫자) → 배운 점 또는 입사 후 기여 순서. 소리 내어 말하기 쉬운 짧은 문장으로 쓴다.`;
@@ -1429,6 +1436,7 @@ function matchPrompt(q,kind,lim,used){
 2. intent는 질문이 확인하려는 것을 1~2문장으로 쓴다.
 3. comps는 질문이 묻는 NCS 직업기초능력(n)과 세부 요소(s) 최대 3개. why에 그렇게 본 이유를 한 줄로 쓴다. n과 s는 아래 목록의 값만 글자 그대로 쓴다. 규정·법·절차 준수(준법)는 직업윤리 › 공동체윤리, 근면·정직·성실은 근로윤리이다.
 4. picks는 카드 목록의 id만 쓴다. 잘 맞는 순서로 최대 3장. n과 s는 그 카드에서 어필할 역량 관점이다. level은 "잘 맞음" 또는 "보완 필요". why에는 매칭 근거 2~3개를 "질문의 요구 → 카드의 사실" 형태의 짧은 문장으로 쓴다.
+   bridge는 이 카드의 경험이 ${job?`지원 직무 '${job}'`:'질문이 묻는 역량'}과 이어지는 점 한 문장이다. 해요체, 40~70자, "카드의 행동이나 결과 → ${job?'그 직무':'그 역량'}에서 쓰일 곳" 형태로 쓴다. ${job?'직무에서 하는 일을 지어내지 말고, 직무 이름과 질문·카드에 있는 말로만 쓴다.':'직무를 짐작해 쓰지 않는다.'} 억지로 끼워 맞추지 않는다. 이어지는 점이 약하면 level을 "보완 필요"로 두고, bridge에 어떤 사실이 더 있으면 이어지는지 쓴다.
 5. 질문에 맞는 카드가 하나도 없으면 picks는 빈 배열, answer는 빈 문자열로 하고, gap에 어떤 경험이 필요한지와 떠올려 볼 질문 하나를 해요체로 쓴다. 맞는 카드가 있으면 gap은 빈 문자열.
 6. ${ans}
 7. follow는 면접관이 이어서 물을 꼬리질문 2~3개. tip에는 답할 때 카드의 어떤 사실을 쓰면 되는지 한 줄.
@@ -1451,7 +1459,7 @@ ${ORIG}
 ${cards.map(cardBrief).join('\n\n')}
 
 아래 JSON 하나만 답한다.
-{"intent":"","comps":[{"n":"","s":"","why":""}],"picks":[{"id":"","n":"","s":"","level":"","why":[""]}],"answer":"","follow":[{"q":"","tip":""}],"gap":"","tip":""}`;
+{"intent":"","comps":[{"n":"","s":"","why":""}],"picks":[{"id":"","n":"","s":"","level":"","why":[""],"bridge":""}],"answer":"","follow":[{"q":"","tip":""}],"gap":"","tip":""}`;
 }
 function cleanMatch(r){
   r=r&&typeof r==='object'?r:{};
@@ -1461,13 +1469,13 @@ function cleanMatch(r){
   const picks=arr(r.picks).map(p=>{
     const id=s(p&&p.id).replace(/^\[?id:/,'').replace(/\]$/,'');
     if(!cards.some(c=>c.id===id)||seen.has(id))return null;seen.add(id);
-    return{id,...(vw(p.n,p.s)||{n:'',s:''}),level:p.level==='보완 필요'?'보완 필요':'잘 맞음',why:arr(p.why).map(s).filter(Boolean).slice(0,3)};
+    return{id,...(vw(p.n,p.s)||{n:'',s:''}),level:p.level==='보완 필요'?'보완 필요':'잘 맞음',why:arr(p.why).map(s).filter(Boolean).slice(0,3),bridge:s(p.bridge).slice(0,140)};
   }).filter(Boolean).slice(0,3);
   return{intent:s(r.intent),
     comps:arr(r.comps).map(v=>{const k=vw(v&&v.n,v&&v.s);return k?{...k,why:s(v.why)}:null}).filter(Boolean).slice(0,3),
     picks,answer:picks.length?s(r.answer):'',
     follow:arr(r.follow).map(f=>({q:s(f&&f.q),tip:s(f&&f.tip)})).filter(f=>f.q).slice(0,3),
-    gap:s(r.gap),tip:s(r.tip)};
+    gap:s(r.gap),tip:s(r.tip),job:curJob()};
 }
 function resHTML(r,kind,lim){
   const len=r.answer.length,over=lim&&len>lim;
@@ -1477,6 +1485,7 @@ function resHTML(r,kind,lim){
     <div><h3>추천 카드</h3>${r.picks.map((p,i)=>{const c=cards.find(x=>x.id===p.id);return c?`<div class="pick">
         <div class="row spread"><b>${i+1}. ${esc(c.title)}</b><span class="badge${p.level==='보완 필요'?' wb':''}">${esc(p.level)}</span></div>
         <span class="meta">${esc([c.org,role(c)].filter(Boolean).join(' · '))}${p.n?` · 어필할 관점: ${esc(pName(p.n))}${p.s?' › '+esc(p.s):''}`:''}</span>
+        ${p.bridge?`<p class="bridge"><b>${r.job?esc(r.job)+' 직무와':'질문과'} 잇는 한 줄</b>${esc(p.bridge)}</p>`:''}
         ${p.why.length?`<ul class="why">${p.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
         <button class="btn plain sm" data-open="${esc(c.id)}">카드 보기</button></div>`:`<p class="note">추천했던 카드가 보관함에 없어요. 다시 준비해 주세요.</p>`}).join('')||'<p class="note">이 질문에 맞는 카드를 찾지 못했어요.</p>'}</div>
     ${r.gap?`<div class="warnbox" style="margin:0"><h3>채우면 좋은 경험</h3><p>${esc(r.gap)}</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 카드 만들기</a></div>`:''}
