@@ -75,10 +75,10 @@ section[hidden]{display:none}
 .empty h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;margin-bottom:10px}
 .empty p{color:var(--mut);margin:0 0 20px}
 .stack3{position:relative;height:220px}
-.stack3 div{position:absolute;inset:0 18% 0 18%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:16px}
-.stack3 div:nth-child(1){transform:rotate(-7deg) translateX(-24px)}
-.stack3 div:nth-child(2){transform:rotate(4deg) translateX(20px)}
-.stack3 div:nth-child(3){border-color:var(--navy);box-shadow:0 10px 28px light-dark(#1d3a8a22,#0008)}
+.stack3>div{position:absolute;inset:0 18% 0 18%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:16px}
+.stack3>div:nth-child(1){transform:rotate(-7deg) translateX(-24px)}
+.stack3>div:nth-child(2){transform:rotate(4deg) translateX(20px)}
+.stack3>div:nth-child(3){border-color:var(--navy);box-shadow:0 10px 28px light-dark(#1d3a8a22,#0008)}
 .ln{height:10px;border-radius:5px;background:var(--soft);margin:10px 0}
 .ln.nv{background:var(--tint);height:28px}
 .filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
@@ -136,6 +136,25 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .ccdots{display:flex;gap:6px;margin:8px 0}.ccdots span{width:22px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}.ccdots span.on{background:var(--navy)}
 .ccload .note{margin:0}
 /* 결과 복사하기 */
+.feat{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3.5vw,32px);background:var(--bg)}
+.feat-head h2{font-size:clamp(20px,2.4vw,24px);letter-spacing:-.02em;margin:8px 0 4px}
+.feat-head p{color:var(--mut);margin:0}
+.feat-tag{display:inline-block;font-size:13px;font-weight:700;color:var(--navy);background:var(--tint);border-radius:999px;padding:3px 10px}
+.feat-flow{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:12px;align-items:start;margin:18px 0 0}
+.feat-flow figure{margin:0}
+.feat-flow figcaption{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px;font-size:15px}
+.feat-flow figcaption img{width:32px;height:32px;border-radius:8px;background:#fff;flex:none}
+.shotbox{position:relative;max-height:250px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
+.shotbox img{display:block;width:100%;height:auto}
+.shotbox:not(.tall)::after{display:none}
+.shotbox::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;background:linear-gradient(transparent,#fff)}
+.feat-arrow{align-self:center;justify-self:center;font-size:22px;color:var(--navy);margin-top:30px}
+.feat-foot{margin-top:16px;gap:12px}
+.feat-mini{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;flex:1 1 280px}
+.feat-mini img{width:32px;height:32px;border-radius:8px;background:#fff;flex:none}
+@media(max-width:760px){.feat-flow{grid-template-columns:minmax(0,1fr)}.feat-arrow{transform:rotate(90deg);margin:0}.shotbox{max-height:220px}}
+.empty h2,.feat-head h2,.feat-head p,.empty p,#homeTitle,.head p,nav a{word-break:keep-all}
+.empty>.t3{grid-column:1/-1;margin:0}
 .emptyimg{display:block;width:96px;height:96px;margin:0 auto 12px;border-radius:20px;background:#fff}
 .copyall{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--tint)}
 .copyall .note{margin:0;flex:1 1 220px}
@@ -453,13 +472,19 @@ const orgs=()=>[...new Set(cards.map(c=>c.org).filter(Boolean))];
 function renderHome(){
   const b=$('#homeBody');
   if(!cards.length){
-    b.innerHTML=`<div class="empty"><div><h2>첫 경험 카드를 만들어 보세요</h2>
-      <p>경험을 편하게 적기만 하면 돼요. AI가 질문하며 업적·역량·조직적합도 세 단계로 정리해, 지원할 때마다 처음부터 다시 쓰지 않게 해 드려요.</p>
-      ${t3HTML(false)}
+    b.innerHTML=`<div class="empty"><div><h2>말하듯 적으면, 경험 카드가 완성돼요</h2>
+      <p>있었던 일을 편하게 적으면 AI가 몇 가지 묻고 세 단계로 정리해요. 한 번 만든 카드는 지원할 때마다 꺼내 써요.</p>
       <div class="row"><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 시작하기</a>
       <button class="btn ghost" id="seed">시연용 예시 카드 3장 넣기</button></div>
       <p class="note" style="margin-top:12px">예시 카드는 언제든 보관함에서 지울 수 있어요.</p></div>
-      <div class="stack3" aria-hidden="true"><div></div><div></div><div><div class="ln" style="width:70%;height:14px"></div><div class="ln nv"></div><div class="ln"></div><div class="ln" style="width:60%"></div><div class="row" style="margin-top:14px"><span class="chip">문제해결능력</span><span class="chip">의사소통능력</span></div></div></div></div>`;
+      <div class="stack3" aria-hidden="true"><div></div><div></div><div><div class="ln" style="width:70%;height:14px"></div><div class="ln nv"></div><div class="ln"></div><div class="ln" style="width:60%"></div><div class="row" style="margin-top:14px"><span class="chip">문제해결능력</span><span class="chip">의사소통능력</span></div></div></div>${t3HTML(false)}</div>
+      <section class="feat" aria-labelledby="featH"><div class="feat-head"><span class="feat-tag">새 기능</span><h2 id="featH">무엇을 쓸지 모르겠다면, 경험 떠올리기 도우미</h2><p>버튼 몇 번만 누르면 AI가 먼저 떠올려 볼 질문을 골라 줘요.</p></div>
+      <div class="feat-flow">
+        <figure><figcaption><img src="img/tap.png" alt="" width="32" height="32">1. 해 본 활동을 고르고</figcaption><div class="shotbox"><img src="img/shot-input.jpg" alt="입력 화면: 내 상황, 해 본 활동, 보여 주고 싶은 역량을 버튼으로 고른 모습" loading="lazy"></div></figure>
+        <div class="feat-arrow" aria-hidden="true">→</div>
+        <figure><figcaption><img src="img/ai-list.png" alt="" width="32" height="32">2. AI가 고른 질문으로 시작해요</figcaption><div class="shotbox tall"><img src="img/shot-result.jpg" alt="결과 화면: AI가 고른 질문 1·2번과 추천 이유, 꿀팁" loading="lazy"></div></figure>
+      </div>
+      <div class="row spread feat-foot"><span class="feat-mini"><img src="img/copy-done.png" alt="" width="32" height="32">카드로 만든 자소서·면접 답변은 「결과 복사하기」로 지원서에 바로 붙여 넣어요.</span><a class="btn" href="#interview" data-rcopen style="text-decoration:none;display:inline-flex;align-items:center">도우미 써 보기</a></div></section>`;
     $('#seed').onclick=seed;return;
   }
   const cc=compCount(),max=Math.max(1,...cc.map(x=>x.c)),zero=cc.filter(x=>!x.c);
