@@ -159,6 +159,30 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .esrow .btn{white-space:nowrap;min-width:132px;height:auto;margin:0;justify-content:center}
 .seg2{display:flex;width:100%}.seg2 button{flex:1 1 0;text-align:center}
 #rcDet,.helpbox{scroll-margin-top:96px}
+nav a[hidden]{display:none}
+.who{display:flex;align-items:center;gap:8px;font-size:14px}
+.who b{font-weight:700}.who .btn{min-height:36px;padding:6px 12px;background:transparent;color:var(--on);border:1.5px solid currentColor}
+.gate{position:fixed;inset:0;z-index:50;background:rgba(10,20,45,.55);display:grid;place-items:center;padding:16px}
+.gate[hidden]{display:none}
+.gatebox{background:var(--bg);color:var(--ink);border-radius:16px;max-width:560px;width:100%;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.gatebox h2{margin:0 0 6px;font-size:22px}.gatebox>p{margin:0 0 16px;color:var(--mut)}
+.gatech{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gopt{display:grid;gap:6px;text-align:left;border:1.5px solid var(--line);background:var(--soft);border-radius:12px;padding:16px;font:inherit;color:inherit;cursor:pointer}
+.gopt:hover,.gopt:focus-visible{border-color:var(--navy)}
+.gopt b{font-size:17px;color:var(--navy)}.gopt span{font-size:14px;color:var(--mut);word-break:keep-all}
+.gform{display:grid;gap:10px;margin-top:4px}.gform label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.gform .err{color:var(--warn);font-size:14px;margin:0;min-height:1em}
+.gform .row{justify-content:space-between}
+@media(max-width:600px){.gatech{grid-template-columns:1fr}}
+.reclist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.reclist>li{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.reclist summary{display:flex;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.reclist summary::-webkit-details-marker{display:none}
+.reclist summary b{flex:1;word-break:keep-all}.reclist .when{color:var(--mut);font-size:13px;white-space:nowrap}
+.recbody{padding:0 14px 14px;display:grid;gap:8px}.recbody p{margin:0;word-break:keep-all}
+.recbody .lbl{font-size:13px;font-weight:700;color:var(--mut)}
+.recbody .txt{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px}
+.rcsave[aria-pressed="true"]{color:var(--navy);border:1.5px solid var(--navy)}
 .helpbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--navy);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .helpbtn:hover,.helpbtn[aria-expanded="true"]{background:var(--tint);border-color:var(--navy)}
 .helpbtn i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--navy);color:var(--on);font-style:normal;font-size:12px}
@@ -280,9 +304,12 @@ legend{font-weight:800;padding:0 6px}
     <a href="#interview" data-v="interview">AI 인터뷰</a>
     <a href="#cards" data-v="cards">카드 보관함</a>
     <a href="#use" data-v="use">활용하기</a>
+    <a href="#records" data-v="records" id="navRec" hidden>내 기록</a>
   </nav>
+  <div class="who" id="who"></div>
 </div></header>
 <div class="status" id="status" role="status"></div>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="gatebox" id="gateBox"></div></div>
 <main>
   <section id="v-home">
     <div class="head"><div><h1 id="homeTitle">경험 카드를 한 번 쌓아 두면, 어디든 꺼내 씁니다</h1><p>지원할 땐 지원동기·자소서·면접에, 회사에 남을 땐 연봉협상 보고서에.</p></div>
@@ -334,6 +361,10 @@ legend{font-weight:800;padding:0 6px}
       <button role="tab" data-u="kpi" aria-selected="false">성과·연봉협상 (KPI)</button>
     </div>
     <div id="useBody"></div>
+  </section>
+  <section id="v-records" hidden>
+    <div class="head"><div><h1>내 기록</h1><p>로그인하고 쓴 카드와 결과예요. 나만 볼 수 있어요.</p></div></div>
+    <div id="recBody"></div>
   </section>
 </main>
 <dialog id="dlg"></dialog>
@@ -416,13 +447,13 @@ const SAMPLES=[
  pub:'행사 신청 절차를 온라인으로 정리해 참가자 약 120명의 명단 관리를 도우며 팀워크능력을 발휘했습니다.',
  pri:'행사 신청 프로세스를 온라인으로 전환해 120명 규모 행사의 운영 효율을 높였습니다.',tip:'정리 전후로 명단 확인에 걸린 시간을 떠올려 보면 시간 지표를 더할 수 있어요.'}];
 
-let cards=[],qs=null,mode='public',store=null,useTab='val',live=false;
+let cards=[],qs=null,mode='public',store=null,useTab='val',live=false,storeKind='',me=null,saved=[],recF='all';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pName=n=>mode==='private'?(NCS.find(x=>x.n===n)?.p||n):n;
 const setStatus=t=>{$('#status').textContent=t};
 
 /* ---------- 저장 ---------- */
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){if(storeKind==='mem'||storeKind==='server')return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function useLocal(msg){
   live=false;
   cards=LS.get('cc-cards',[]);qs=LS.get('cc-qs',null);essays=LS.get('cc-es',[]);kpis=LS.get('cc-kpi',[]);vals=LS.get('cc-val',[]);rss=LS.get('cc-rs',[]);quals=LS.get('cc-pf',[]);
@@ -483,6 +514,133 @@ async function connect(){
   }catch(e){clearTimeout(t);useLocal('계정 저장소에 연결하지 못해 이 브라우저에 임시로 저장해요.')}
 }
 async function save(c){try{c.updatedAt=Date.now();await store.put(c)}catch(e){setStatus('저장하지 못했어요. 잠시 후 다시 시도해 주세요.')}}
+
+/* ---------- 가입·로그인과 '내 기록' (내 컴퓨터 테스트 서버에서만 켜져요: config의 auth) ----------
+   로그인 없이 쓰기: 아무 데도 저장하지 않음(화면을 닫거나 새로고침하면 사라짐)
+   로그인하고 쓰기: 서버의 내 기록 파일(data/records/)에 저장. 서버가 로그인한 사람의 파일만 열어 줌 */
+const AUTH=!!(window.CC_CONFIG&&window.CC_CONFIG.auth);
+async function api(path,opt={}){
+  const r=await fetch(path,{credentials:'same-origin',...opt,headers:{'Content-Type':'application/json','X-CC':'1'}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error||'server'),{code:j.error||'server',info:j});
+  return j;
+}
+function makeStore(save,drop){
+  const S=async(...a)=>{if(!save)return;try{await save(...a)}catch(e){setStatus(e.code==='login_required'?'로그인이 끝났어요. 다시 로그인해 주세요.':'서버에 저장하지 못했어요. 테스트 서버가 켜져 있는지 확인해 주세요.')}};
+  const D=async(...a)=>{if(!drop)return;try{await drop(...a)}catch(e){setStatus('서버에서 지우지 못했어요. 잠시 후 다시 시도해 주세요.')}};
+  const up=(arr,x)=>[x,...arr.filter(y=>y.id!==x.id)];
+  const rr=()=>{renderUse();renderRecords()};
+  return{
+    put:async c=>{const i=cards.findIndex(x=>x.id===c.id);i<0?cards.push(c):cards[i]=c;render();renderRecords();await S('card',c.id,c.title||'경험 카드',c)},
+    del:async id=>{cards=cards.filter(x=>x.id!==id);render();renderRecords();await D('card',id)},
+    putQs:async l=>{const old=qs||[];qs=l;rr();for(const q of l)await S('interview',q.id,q.t||'면접 질문',q);for(const q of old)if(!l.some(x=>x.id===q.id))await D('interview',q.id)},
+    putE:async e=>{essays=up(essays,e);rr();await S('essay',e.id,clip(e.q,40),e)},
+    delE:async id=>{essays=essays.filter(x=>x.id!==id);rr();await D('essay',id)},
+    putK:async k=>{kpis=up(kpis,k);rr();await S('report',k.id,k.per||'성과 보고서',k)},
+    delK:async id=>{kpis=kpis.filter(x=>x.id!==id);rr();await D('report',id)},
+    putV:async v=>{vals=up(vals,v);rr();await S('apply',v.id,[v.org,v.job].filter(Boolean).join(' · ')||'지원 준비',v)},
+    delV:async id=>{vals=vals.filter(x=>x.id!==id);rr();await D('apply',id)},
+    putR:async v=>{rss=up(rss,v);rr();await S('resume',v.id,'이력서',v)},
+    delR:async id=>{rss=rss.filter(x=>x.id!==id);rr();await D('resume',id)},
+    putP:async l=>{quals=l;renderQuals();rr();await S('quals','quals','자격·어학·교육',{items:l})},
+    putS:async x=>{saved=up(saved,x);renderRc();renderRecords();await S('saved_q',x.id,x.q,x)},
+    delS:async id=>{saved=saved.filter(x=>x.id!==id);renderRc();renderRecords();await D('saved_q',id)}
+  };
+}
+function clearAll(){cards=[];qs=null;essays=[];kpis=[];vals=[];rss=[];quals=[];saved=[];esSel=null;vaSel=null;kpSel=null;useSel=null}
+function useMem(){
+  storeKind='mem';me=null;live=false;clearAll();store=makeStore();
+  setStatus('로그인 없이 쓰는 중이에요. 기록은 어디에도 남지 않고, 새로고침하거나 창을 닫으면 사라져요.');
+  renderWho();render();route();
+}
+async function useServer(user){
+  const {records}=await api('/api/records');
+  clearAll();const by=k=>records.filter(x=>x.kind===k).map(x=>x.body);const at=(a,b)=>(b.at||0)-(a.at||0);
+  cards=by('card');essays=by('essay').sort(at);vals=by('apply').sort(at);kpis=by('report').sort(at);rss=by('resume').sort(at);saved=by('saved_q').sort(at);
+  const iq=by('interview').sort((a,b)=>(a.o||0)-(b.o||0));qs=iq.length?iq:null;
+  const qd=records.find(x=>x.kind==='quals');quals=qd&&Array.isArray(qd.body.items)?qd.body.items:[];
+  store=makeStore((kind,id,title,body)=>api('/api/records',{method:'PUT',body:JSON.stringify({kind,id,title,body})}),
+    (kind,id)=>api('/api/records?kind='+encodeURIComponent(kind)+'&id='+encodeURIComponent(id),{method:'DELETE'}));
+  storeKind='server';me=user;live=true;setStatus('');closeGate();renderWho();render();route();
+}
+function renderWho(){
+  const w=$('#who');if(!w)return;$('#navRec').hidden=storeKind!=='server';
+  w.innerHTML=storeKind==='server'?`<span><b>${esc(me)}</b>님</span><button type="button" class="btn sm" data-logout>로그아웃</button>`
+    :storeKind==='mem'&&AUTH?`<button type="button" class="btn sm" data-gateopen>로그인하기</button>`:'';
+}
+let gateStep='choose',gateMode='login';
+function gateInert(on){['header.top','main','#status'].forEach(q=>{const el=$(q);if(el)el.inert=on})}
+function openGate(step){gateStep=step||'choose';$('#gate').hidden=false;gateInert(true);renderGate()}
+function closeGate(){$('#gate').hidden=true;gateInert(false)}
+function renderGate(){
+  const b=$('#gateBox');
+  if(gateStep==='choose'){b.innerHTML=`<h2 id="gateT">어떻게 쓸까요?</h2><p>언제든 위쪽 메뉴에서 바꿀 수 있어요.</p>
+    <div class="gatech"><button type="button" class="gopt" data-gate="guest"><b>로그인 없이 쓰기</b><span>바로 시작해요. 기록은 남지 않고, 새로고침하면 사라져요.</span></button>
+    <button type="button" class="gopt" data-gate="login"><b>로그인하고 쓰기</b><span>만든 카드와 결과가 '내 기록'에 남아 다시 보고 지울 수 있어요.</span></button></div>`;
+    setTimeout(()=>{const x=$('.gopt');x&&x.focus()},0);return}
+  const su=gateMode==='signup';
+  b.innerHTML=`<h2 id="gateT">${su?'가입하기':'로그인하기'}</h2><p>${su?'아이디와 비밀번호만 받아요. 이름·이메일은 받지 않아요.':'가입한 아이디와 비밀번호를 넣어 주세요.'}</p>
+    <form class="gform" id="gateForm" novalidate>
+      <label>아이디<input id="gId" autocomplete="username" maxlength="20" placeholder="영문 소문자·숫자 4~20자" required></label>
+      <label>비밀번호<input id="gPw" type="password" autocomplete="${su?'new-password':'current-password'}" maxlength="200" placeholder="${su?'8자 이상':''}" required></label>
+      <p class="err" id="gErr" role="alert"></p>
+      <button class="btn" type="submit">${su?'가입하고 시작하기':'로그인'}</button>
+      <div class="row"><button type="button" class="btn plain sm" data-gate="${su?'login':'signup'}">${su?'이미 가입했어요 · 로그인':'처음이에요 · 가입하기'}</button><button type="button" class="btn plain sm" data-gate="back">뒤로</button></div>
+      <p class="note">로그인 없이 쓴 내용은 옮겨지지 않아요.</p>
+    </form>`;
+  setTimeout(()=>{const x=$('#gId');x&&x.focus()},0);
+}
+const GERR={bad_username:'아이디는 영문 소문자와 숫자로 4~20자예요.',bad_password:'비밀번호는 8자 이상이에요.',taken:'이미 쓰고 있는 아이디예요. 다른 아이디를 골라 주세요.'};
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='gateForm')return;e.preventDefault();
+  const id=$('#gId').value.trim().toLowerCase(),pw=$('#gPw').value,er=$('#gErr');er.textContent='';
+  const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
+  try{const j=await api('/auth/'+gateMode,{method:'POST',body:JSON.stringify({username:id,password:pw})});await useServer(j.user)}
+  catch(x){er.textContent=x.code==='wrong'?`아이디 또는 비밀번호가 맞지 않아요.${x.info&&x.info.left<3?` ${x.info.left}번 더 틀리면 1분 기다려야 해요.`:''}`
+    :x.code==='locked'?`여러 번 틀려서 잠시 막아 두었어요. ${x.info.wait}초 뒤에 다시 시도해 주세요.`:GERR[x.code]||'서버에 연결하지 못했어요. 테스트 서버가 켜져 있는지 확인해 주세요.';btn.disabled=false}
+});
+/* 내 기록: 지금 들고 있는 기록을 최근 순으로 모아 보여 주고, 열어 보고, 지운다 */
+const RECK=[['all','전체'],['card','카드'],['essay','자소서'],['interview','면접'],['apply','지원 준비'],['report','보고서'],['saved_q','찜한 질문']];
+function recItems(){
+  const l=[];const t=v=>v||0;
+  cards.forEach(c=>l.push({kind:'card',id:c.id,title:c.title||'경험 카드',at:t(c.updatedAt||c.createdAt)}));
+  essays.forEach(e=>l.push({kind:'essay',id:e.id,title:clip(e.q,50),at:t(e.at)}));
+  (qs||[]).filter(q=>q.prep).forEach(q=>l.push({kind:'interview',id:q.id,title:q.t,at:t(q.prep.at)}));
+  vals.forEach(v=>l.push({kind:'apply',id:v.id,title:[v.org,v.job].filter(Boolean).join(' · ')||'지원 준비',at:t(v.at)}));
+  kpis.forEach(k=>l.push({kind:'report',id:k.id,title:k.per?k.per+' 성과 보고서':'성과 보고서',at:t(k.at)}));
+  saved.forEach(x=>l.push({kind:'saved_q',id:x.id,title:x.q,at:t(x.at)}));
+  return l.sort((a,b)=>b.at-a.at);
+}
+const recWhen=t=>t?new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+function recDetail(x){
+  const T=(l,v)=>v?`<p class="lbl">${l}</p><div class="txt">${esc(v)}</div>`:'';
+  if(x.kind==='card'){const c=cards.find(y=>y.id===x.id)||{};return T('상황',c.situation||c.s)+T('행동',c.action||c.a)+T('결과',c.result||c.r)+`<div class="row"><button type="button" class="btn plain sm" data-open="${esc(x.id)}">카드 보기</button>`}
+  if(x.kind==='essay'){const e=essays.find(y=>y.id===x.id);return T('문항',e.q)+T('자소서 초안',e.r&&e.r.answer)+`<div class="row"><button type="button" class="btn plain sm" data-recopen="essay:${esc(x.id)}">활용하기에서 열기</button>`}
+  if(x.kind==='interview'){const q=qs.find(y=>y.id===x.id);return T('질문',q.t)+T('1분 답변',q.prep&&q.prep.answer)+`<div class="row"><button type="button" class="btn plain sm" data-recopen="interview:${esc(x.id)}">활용하기에서 열기</button>`}
+  if(x.kind==='apply'){const v=vals.find(y=>y.id===x.id);return T('붙여 넣은 공고·핵심가치',clip(v.txt,300))+`<div class="row"><button type="button" class="btn plain sm" data-recopen="apply:${esc(x.id)}">활용하기에서 열기</button>`}
+  if(x.kind==='report'){const k=kpis.find(y=>y.id===x.id);return T('기간',k.per)+T('넣은 목표·성과',clip(k.goals,300))+`<div class="row"><button type="button" class="btn plain sm" data-recopen="report:${esc(x.id)}">활용하기에서 열기</button>`}
+  const s=saved.find(y=>y.id===x.id);return T('찜한 질문',s.q)+T('고른 상황 · 활동',[s.sit,...(s.acts||[])].filter(Boolean).join(' · '))+`<div class="row"><a class="btn plain sm" href="#interview" data-rcopen style="text-decoration:none;display:inline-flex;align-items:center">도우미에서 다시 보기</a>`;
+}
+function renderRecords(){
+  const el=$('#recBody');if(!el)return;
+  if(storeKind!=='server'){el.innerHTML='';return}
+  const all=recItems(),l=all.filter(x=>recF==='all'||x.kind===recF),K=Object.fromEntries(RECK);
+  el.innerHTML=`<div class="seg" role="group" aria-label="기록 종류" style="flex-wrap:wrap">${RECK.map(([k,n])=>`<button type="button" data-recf="${k}" aria-pressed="${recF===k}">${n}${k==='all'?` ${all.length}`:''}</button>`).join('')}</div>
+    ${l.length?`<ul class="reclist">${l.map(x=>`<li><details><summary><span class="badge sm2">${K[x.kind]}</span><b>${esc(x.title)}</b><span class="when">${recWhen(x.at)}</span></summary>
+      <div class="recbody">${recDetail(x)}<button type="button" class="btn plain sm" data-recdel="${x.kind}:${esc(x.id)}">지우기</button></div></div></details></li>`).join('')}</ul>`
+      :`<div class="empty" style="margin-top:14px"><img class="emptyimg" src="img/empty-box.png" alt="" width="96" height="96"><div><h2>아직 남긴 기록이 없어요</h2><p>AI 인터뷰로 카드를 만들거나, 도우미에서 질문을 찜해 보세요.</p></div></div>`}`;
+}
+async function recDel(kind,id){
+  if(!confirm('이 기록을 지울까요? 서버에서 지워져 되돌릴 수 없어요.'))return;
+  if(kind==='card')await store.del(id);else if(kind==='essay')await store.delE(id);else if(kind==='apply')await store.delV(id);
+  else if(kind==='report')await store.delK(id);else if(kind==='saved_q')await store.delS(id);
+  else if(kind==='interview')await store.putQs(qs.map(q=>{if(q.id!==id)return q;const {prep,...rest}=q;return rest}));
+  renderRecords();
+}
+function recOpen(kind,id){
+  if(kind==='essay'){useTab='essay';esSel=id}else if(kind==='interview'){useTab='iv';useSel=id}else if(kind==='apply'){useTab='val';vaSel=id}else if(kind==='report'){useTab='kpi';kpSel=id}
+  location.hash='#use';renderUse();
+}
 
 /* ---------- 계산 ---------- */
 const compCount=()=>NCS.map(x=>({n:x.n,c:cards.filter(k=>(k.comp||[]).some(v=>v.n===x.n)).length}));
@@ -1261,7 +1419,7 @@ function rcAiHTML(){
   const key=rcKey();
   if(rcAi.key!==key)rcAi=rcOff()?{key,state:'rule',picks:rcRuleRec(),msg:rcMissMsg(),why:CFG.mode==='none'?'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.':'claude.ai에서 열면 AI가 골라 드려요. 지금은 규칙으로 고른 추천이에요.'}:{key,state:'idle',picks:[],msg:'',why:''};
   const a=rcAi,li=(x,i)=>{const q=RCQ.find(v=>v.id===x.id);if(!q)return '';const k='b'+q.id;
-    return `<li><div class="row spread"><b class="rctitle"><span class="rcno" aria-label="${i+1}번">${i+1}</span>${esc(x.title||q.q)}</b><span class="row" style="gap:4px">${q.chk?`<span class="badge sm2 rcchk" title="${esc(q.chk)}">확인 필요</span>`:''}<span class="badge mid sm2">${esc(pName(q.n))}</span></span></div>${x.title?`<span class="rcqq">질문 · ${esc(q.q)}</span>`:''}<span class="ev">${esc(x.reason)}</span>${x.tip?`<span class="rctip"><b>꿀팁</b> ${esc(x.tip)}</span>`:''}<span class="rchint"><b>떠올릴 단서</b> ${esc(q.hint)}</span><button type="button" class="btn plain sm" data-rcuse="${k}">${rcUsed.has(k)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`};
+    return `<li><div class="row spread"><b class="rctitle"><span class="rcno" aria-label="${i+1}번">${i+1}</span>${esc(x.title||q.q)}</b><span class="row" style="gap:4px">${q.chk?`<span class="badge sm2 rcchk" title="${esc(q.chk)}">확인 필요</span>`:''}<span class="badge mid sm2">${esc(pName(q.n))}</span></span></div>${x.title?`<span class="rcqq">질문 · ${esc(q.q)}</span>`:''}<span class="ev">${esc(x.reason)}</span>${x.tip?`<span class="rctip"><b>꿀팁</b> ${esc(x.tip)}</span>`:''}<span class="rchint"><b>떠올릴 단서</b> ${esc(q.hint)}</span><div class="row" style="gap:6px"><button type="button" class="btn plain sm" data-rcuse="${k}">${rcUsed.has(k)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button>${storeKind==='server'||storeKind==='mem'?(()=>{const on=saved.some(v=>v.id===q.id);return `<button type="button" class="btn plain sm rcsave" data-rcsave="${q.id}" aria-pressed="${on}">${on?'★ 찜함':'☆ 나중에 볼래요(찜)'}</button>`})():''}</div></li>`};
   const tag=a.state==='done'?'<span class="badge sm2">AI가 골랐어요</span>':a.state==='rule'?'<span class="badge mid sm2">규칙 추천</span>':'';
   const btn=!rcOff()?`<button type="button" class="btn ghost sm" data-rcai${a.state==='busy'?' disabled':''}>${a.state==='busy'?'추천을 고르는 중…':a.state==='idle'?'AI 추천 받기':'다시 추천 받기'}</button>`:'';
   return `<div class="rcai" aria-live="polite"><div class="row spread"><h3>AI 추천 · 먼저 떠올려 볼 질문</h3><span class="row">${tag}${btn}</span></div>
@@ -2032,13 +2190,13 @@ function renderUse(){
 }
 
 /* ---------- 화면 전환 ---------- */
-const VIEWS=['home','interview','cards','use'];
+const VIEWS=['home','interview','cards','use','records'];
 function route(){
-  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='records'&&storeKind!=='server')v='home';
   VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
   $$('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
-function render(){renderHome();renderCards();renderQuals();renderUse();renderIv()}
+function render(){renderHome();renderCards();renderQuals();renderUse();renderIv();renderRecords()}
 function setMode(m){mode=m;$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));renderCards();renderUse()}
 
 /* ---------- 이벤트 ---------- */
@@ -2107,6 +2265,13 @@ document.addEventListener('click',async e=>{
   if(d.esdel){
     if(!d.armed){d.armed='1';t.textContent='삭제?';t.setAttribute('aria-label','한 번 더 누르면 이 문항 분석을 지워요');setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='✕';t.setAttribute('aria-label','이 문항 삭제')}},3000);return}
     if(esSel===d.esdel)esSel=null;try{await store.delE(d.esdel)}catch(err){setStatus('지우지 못했어요.')}return}
+  if(d.gate){if(d.gate==='guest'){useMem();closeGate()}else if(d.gate==='back')openGate('choose');else{gateMode=d.gate==='signup'?'signup':'login';openGate('form')}return}
+  if('gateopen' in d){gateMode='login';openGate('form');return}
+  if('logout' in d){try{await api('/auth/logout',{method:'POST'})}catch(x){}useMem();location.hash='#home';openGate('choose');return}
+  if(d.recf){recF=d.recf;renderRecords();return}
+  if(d.recdel){const i=d.recdel.indexOf(':');recDel(d.recdel.slice(0,i),d.recdel.slice(i+1));return}
+  if(d.recopen){const i=d.recopen.indexOf(':');recOpen(d.recopen.slice(0,i),d.recopen.slice(i+1));return}
+  if(d.rcsave){const q=RCQ.find(v=>v.id===d.rcsave);if(q){saved.some(x=>x.id===q.id)?store.delS(q.id):store.putS({id:q.id,q:q.q,sit:rcSit,acts:[...rcActs],at:Date.now()})}return}
   if(d.help){const box=$('#help-'+d.help),open=box.hidden;box.hidden=!open;t.setAttribute('aria-expanded',String(open));return}
   if(d.helpclose){$('#help-'+d.helpclose).hidden=true;const hb=$(`.helpbtn[data-help="${d.helpclose}"]`);hb.setAttribute('aria-expanded','false');hb.focus();return}
   if('copyall' in d){const out=t.closest('.out');if(!out)return;const txt=copyText(out),m=t.parentElement.querySelector('.note');
@@ -2133,7 +2298,9 @@ document.addEventListener('change',e=>{
 });
 ['#fq','#fcomp','#farea','#fcon','#forg'].forEach(id=>$(id).addEventListener('input',renderCards));
 window.addEventListener('hashchange',route);
-route();useLocal();connect();
+route();
+if(window.claude&&window.claude.use){storeKind='claude';useLocal();connect()}   // claude.ai: 지금처럼 claude.ai 계정 저장
+else{useMem();if(AUTH)api('/auth/me').then(j=>j.user?useServer(j.user):openGate()).catch(()=>openGate())}   // 그 밖: 저장 안 함, 테스트 서버면 로그인 고르기
 }
 </script>
 </body>
