@@ -1154,6 +1154,9 @@ function rcRuleRec(){
   for(const q of all){if(out.length>=CFG.max)break;if(!used.has(q.act)&&!uc.has(q.n)){out.push(q);used.add(q.act);uc.add(q.n)}}
   for(const q of all){if(out.length>=CFG.max)break;if(!out.includes(q)&&!uc.has(q.n)){out.push(q);uc.add(q.n)}}
   for(const q of all){if(out.length>=CFG.max)break;if(!out.includes(q))out.push(q)}
+  return rcRuleText(out);
+}
+function rcRuleText(out){
   const wu=new Set();wu.kinds=[];const T=RCTYPE[rcSit]||RCTYPE['학생·첫 취업'],us=new Set(),ut=new Set();
   return out.map((q,i)=>{const w=rcWhy(q,wu),k=wu.kinds[i];
     const why=w.replace(/요$/,'요.'),say=rcPickLine(T.say,q,us);
@@ -1165,13 +1168,40 @@ function rcReq(){
     emptyComps:cards.length?compCount().filter(x=>!x.c).map(x=>x.n):[],existingCards:cards.map(c=>c.title),max:CFG.max,altActivities:rcAlts().alts.slice(0,2),
     candidates:rcCands().map(q=>({id:q.id,act:q.act,comp:`${q.n} › ${q.s}`,q:q.q,tags:q.tags.filter(t=>t!=='면접 단골'),num:q.num,start:q.start,fields:q.num?['업적','역량']:['역량'],chk:!!q.chk}))};
 }
+/* AI 답 점검 (시스템 프롬프트 4장 규칙을 코드로 한 번 더): 과장·단정, 일어난 결과 단정, fields에 없는 칸,
+   세부 역량 이름, 확인 필요 질문의 역량·면접 주장, start가 아닌데 '처음·부담 없이'. 어기면 그 추천만 규칙 문장으로 바꾼다 */
+const RC_HYPE=/어느 회사에 가도|어디서나 통하|무조건|반드시|틀림없이|확실히|중심 재료|최고의|완벽한|압도적/;
+const RC_DONE=/(아낀|높인|줄인|늘린|끌어올린|개선한|해결한|이뤄 낸|이뤄낸|만들어 낸)\s*(성과|기여|결과|실적)/;
+function rcBad(x,c){
+  const t=`${x.title} ${x.reason} ${x.tip}`,why=[],main=new Set(RCQ.map(q=>q.n)),q=RCQ.find(v=>v.id===x.id);
+  if(RC_HYPE.test(t))why.push('hype');
+  if(RC_DONE.test(t.replace(/[^.?!]*(다면|라면|였다면)[^.?!]*/g,'')))why.push('done');
+  if(/조직적합도/.test(t)&&!c.fields.includes('조직적합도'))why.push('field');
+  if(/업적/.test(t)&&!c.fields.includes('업적'))why.push('field');
+  if(RCQ.some(v=>v.s&&!main.has(v.s)&&/능력$/.test(v.s)&&t.includes(v.s)))why.push('sub');
+  if(c.chk&&q&&(t.includes(q.n)||/면접/.test(t)))why.push('chk');
+  if(!c.start&&/처음 쓰기 쉬|부담 없이/.test(t))why.push('start');
+  return why;
+}
+function rcGuard(picks,req){
+  const byId=new Map(req.candidates.map(c=>[c.id,c]));let fixed=0;
+  const bad=picks.map(x=>rcBad(x,byId.get(x.id)));
+  if(bad.some(b=>b.length)){
+    const rule=rcRuleText(picks.map(x=>RCQ.find(q=>q.id===x.id)));
+    picks=picks.map((x,i)=>bad[i].length?(fixed++,{...rule[i],id:x.id}):x);
+  }
+  return{picks,fixed,bad:bad.flat()};
+}
 function cleanRcAi(r,req){
   r=r&&typeof r==='object'?r:{};const ok=new Set(req.candidates.map(c=>c.id)),seen=new Set();
   const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
   const picks=(Array.isArray(r.picks)?r.picks:[]).map(x=>({id:str(x&&x.id,20),title:str(x&&x.title,40).replace(/[.。]$/,''),reason:str(x&&x.reason,160),tip:str(x&&x.tip,90).replace(/^\s*(꿀팁|팁)\s*[:：]\s*/,'')}))
     .filter(x=>ok.has(x.id)&&!seen.has(x.id)&&seen.add(x.id)).slice(0,req.max)
     .map(x=>({id:x.id,title:x.title,reason:x.reason||rcWhy(RCQ.find(q=>q.id===x.id)),tip:x.tip}));
-  return{picks,message:typeof r.message==='string'?r.message.trim().slice(0,200):''};
+  let msg=typeof r.message==='string'?r.message.trim().slice(0,200):'';
+  if(RC_HYPE.test(msg)||RC_DONE.test(msg))msg='';
+  const g=rcGuard(picks,req);
+  return{picks:g.picks,message:msg,fixed:g.fixed,bad:g.bad};
 }
 async function rcSys(){
   if(rcSysText)return rcSysText;
@@ -1181,6 +1211,7 @@ async function rcSys(){
   return rcSysText=t;
 }
 let rcTick=null;
+function rcOff(){return CFG.mode==='none'||(CFG.mode==='claude'&&!hasAI())}
 async function rcAiGo(){
   if(rcAi.state==='busy'||!rcActs.length)return;
   const key=rcKey();rcAi={key,state:'busy',picks:[],msg:'',why:'',t0:Date.now()};renderRc();
@@ -1193,7 +1224,7 @@ async function rcAiGo(){
 [요청]
 ${JSON.stringify(req)}`),new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('timeout'),{code:'timeout'})),CFG.timeout))]);
     const v=cleanRcAi(r,req);if(!v.picks.length)throw Object.assign(new Error('empty'),{code:'empty'});
-    rcAi={key,state:'done',picks:v.picks,msg:v.message,why:''};
+    rcAi={key,state:'done',picks:v.picks,msg:v.message||rcMissMsg(),why:'',fixed:v.fixed};
   }catch(e){
     const c=e&&e.code;
     rcAi={key,state:'rule',picks:rcRuleRec(),msg:rcMissMsg(),why:c==='off'?'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.'
@@ -1225,15 +1256,15 @@ const t3HTML=sm=>`<ul class="t3${sm?' sm':''}" aria-label="경험 카드의 세 
 function rcAiHTML(){
   if(!rcActs.length||!rcCands().length)return '';
   const key=rcKey();
-  if(rcAi.key!==key)rcAi=CFG.mode==='none'?{key,state:'rule',picks:rcRuleRec(),msg:rcMissMsg(),why:'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.'}:{key,state:'idle',picks:[],msg:'',why:''};
+  if(rcAi.key!==key)rcAi=rcOff()?{key,state:'rule',picks:rcRuleRec(),msg:rcMissMsg(),why:CFG.mode==='none'?'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.':'claude.ai에서 열면 AI가 골라 드려요. 지금은 규칙으로 고른 추천이에요.'}:{key,state:'idle',picks:[],msg:'',why:''};
   const a=rcAi,li=(x,i)=>{const q=RCQ.find(v=>v.id===x.id);if(!q)return '';const k='b'+q.id;
     return `<li><div class="row spread"><b class="rctitle"><span class="rcno" aria-label="${i+1}번">${i+1}</span>${esc(x.title||q.q)}</b><span class="row" style="gap:4px">${q.chk?`<span class="badge sm2 rcchk" title="${esc(q.chk)}">확인 필요</span>`:''}<span class="badge mid sm2">${esc(pName(q.n))}</span></span></div>${x.title?`<span class="rcqq">질문 · ${esc(q.q)}</span>`:''}<span class="ev">${esc(x.reason)}</span>${x.tip?`<span class="rctip"><b>꿀팁</b> ${esc(x.tip)}</span>`:''}<span class="rchint"><b>떠올릴 단서</b> ${esc(q.hint)}</span><button type="button" class="btn plain sm" data-rcuse="${k}">${rcUsed.has(k)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`};
   const tag=a.state==='done'?'<span class="badge sm2">AI가 골랐어요</span>':a.state==='rule'?'<span class="badge mid sm2">규칙 추천</span>':'';
-  const btn=CFG.mode!=='none'?`<button type="button" class="btn ghost sm" data-rcai${a.state==='busy'?' disabled':''}>${a.state==='busy'?'추천을 고르는 중…':a.state==='idle'?'AI 추천 받기':'다시 추천 받기'}</button>`:'';
+  const btn=!rcOff()?`<button type="button" class="btn ghost sm" data-rcai${a.state==='busy'?' disabled':''}>${a.state==='busy'?'추천을 고르는 중…':a.state==='idle'?'AI 추천 받기':'다시 추천 받기'}</button>`:'';
   return `<div class="rcai" aria-live="polite"><div class="row spread"><h3>AI 추천 · 먼저 떠올려 볼 질문</h3><span class="row">${tag}${btn}</span></div>
     ${a.state==='idle'?`<p class="note" style="margin:4px 0 0">버튼을 누르면 AI가 아래 질문 데이터 중에서 지금 나에게 맞는 질문을 ${CFG.max}개 골라 드려요.</p>`:''}
     ${a.state==='busy'?loadHTML('rc',CFG.mode==='local'?'내 컴퓨터의 테스트 AI가 답하고 있어요. 보통 10~40초 걸려요.':'보통 10~30초 걸려요.')+'<div class="skel"><i></i><i></i><i></i></div>':''}
-    ${a.why?`<p class="note" style="margin:4px 0 8px">${esc(a.why)}</p>`:''}${a.msg?`<p style="margin:4px 0 8px">${esc(a.msg)}</p>`:''}${a.state==='done'||a.state==='rule'?(()=>{const al=rcAlts().alts.slice(0,2);return al.length?`<div class="row rcalt" style="margin:0 0 8px">${al.map(x=>`<button type="button" class="btn ghost sm" data-rcact="${esc(x.act)}">+ '${esc(x.act)}' 함께 고르기</button>`).join('')}</div>`:''})():''}
+    ${a.why?`<p class="note" style="margin:4px 0 8px">${esc(a.why)}</p>`:''}${a.fixed?`<p class="note" style="margin:4px 0 8px">AI 추천 중 ${a.fixed}개는 과장·단정 표현이 있어 규칙 문장으로 바꿨어요.</p>`:''}${a.msg?`<p style="margin:4px 0 8px">${esc(a.msg)}</p>`:''}${a.state==='done'||a.state==='rule'?(()=>{const al=rcAlts().alts.slice(0,2);return al.length?`<div class="row rcalt" style="margin:0 0 8px">${al.map(x=>`<button type="button" class="btn ghost sm" data-rcact="${esc(x.act)}">+ '${esc(x.act)}' 함께 고르기</button>`).join('')}</div>`:''})():''}
     ${a.picks.length?`${t3HTML(true)}<ul class="rcq">${a.picks.map(li).join('')}</ul>`:''}</div>`;
 }
 const rcSaved=LS.get('cc-rc',{});
