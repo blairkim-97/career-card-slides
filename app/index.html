@@ -639,12 +639,14 @@ function openForm(c={}){
       <div><label for="f-emp">고용 형태 <span class="note">(선택)</span></label>${sel(EMPS,c.emp,'선택').replace('<select>','<select id="f-emp">')}<input id="f-emp-etc" class="etc" value="${esc(c.empEtc)}" placeholder="예: 프리랜서, 해당 없음" aria-label="기타 고용 형태 직접 입력"${c.emp==='기타'?'':' hidden'}></div>
       <div><label for="f-period">기간 <span class="note">(선택)</span></label><input id="f-period" value="${esc(c.period)}" placeholder="2024.03 – 2024.12"></div>
     </div>
+    ${c._moved?'<p class="msg sys" style="margin:0">인터뷰 칸에 적은 글을 옮겨 왔어요. 문장 순서대로 상황·행동·결과에 나눠 넣었으니, 맞지 않는 곳만 고쳐 주세요. 원래 글은 아래 「처음 적은 이야기」에 그대로 있어요.</p>':''}
     <div class="f4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
       <div><label for="f-sit">상황</label><textarea id="f-sit">${esc(c.situation)}</textarea></div>
       <div><label for="f-act">행동</label><textarea id="f-act">${esc(c.action)}</textarea></div>
       <div><label for="f-res">결과</label><textarea id="f-res">${esc(c.result)}</textarea></div>
     </div>
-    <details class="storybox"${c.story?'':''}><summary>처음 적은 이야기 <span class="note">(선택) 정리된 칸에 없는 자세한 과정·대안 비교·숫자를 적어 두면 지원 준비·자소서·면접에서 함께 써요</span></summary>
+    
+    <details class="storybox"${c._moved?' open':''}><summary>처음 적은 이야기 <span class="note">(선택) 정리된 칸에 없는 자세한 과정·대안 비교·숫자를 적어 두면 지원 준비·자소서·면접에서 함께 써요</span></summary>
       <textarea id="f-story" style="min-height:120px;margin-top:6px" placeholder="경험을 생각나는 대로 자세히 적어 두세요.">${esc(c.story)}</textarea></details>
     <div class="fillbar"><span class="note" id="fillMsg" role="status">상황·행동·결과만 적으면 AI가 업적, 역량, 조직적합도, 대표 문장, 보완 팁을 채워 줘요. 저장하기 전에 확인하고 고칠 수 있어요.</span><span class="row"><button type="button" class="btn plain sm" id="fillUndo" hidden>채우기 전으로</button><button type="button" class="btn ghost" id="fillGo">AI로 나머지 채우기</button></span></div>
     <fieldset><legend>업적</legend><p class="note" style="margin:0">성과 영역 · 지표 형태 · 내용. 정확하지 않은 숫자는 '추정'에 표시하면 자소서·면접 답변에서 숫자 앞에 '약'을 붙여 줘요.</p>
@@ -806,6 +808,7 @@ const MAXR=3;
 const ivNew=()=>({story:'',rounds:[],card:null,qs:[],log:[],done:false,busy:false,err:''});
 let iv=ivNew(),aiP=null;
 /* 처음 연결을 한 번만 시도하고, 동시에 부른 요청도 같은 결과를 기다린다 */
+const hasAI=()=>!!(window.claude&&window.claude.use);
 function getAI(){
   if(!aiP)aiP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){return null}})();
   return aiP;
@@ -886,6 +889,17 @@ async function ivAsk(){
       :e&&e.code==='rate_limited'?'AI 사용량이 잠시 많아요. 1~2분 뒤에 다시 시도해 주세요.':'분석하지 못했어요. 다시 시도해 주세요.';
   }
   iv.busy=false;renderIv();
+}
+/* 인터뷰 칸에 적은 글을 직접 입력 양식으로 옮긴다. 사용자가 쓴 문장만 나눠 넣고, 새 내용은 만들지 않는다 */
+function ivToForm(){
+  const raw=(iv.story||$('#ivStory')?.value||'').trim(),memo=(iv.memo||$('#ivMemo')?.value||'').trim();
+  const body=raw.replace(/^\[떠올린 질문\].*$/gm,'').trim();
+  if(!body)return memo?{memo}:{};
+  const ss=(body.match(/[^.!?。\n]+[.!?。]?/g)||[]).map(x=>x.trim()).filter(Boolean);
+  const c={memo,story:body,_moved:true};
+  if(ss.length>=3){c.situation=ss[0];c.action=ss.slice(1,-1).join(' ');c.result=ss[ss.length-1]}
+  else if(ss.length===2){c.situation=ss[0];c.action=ss[1]}
+  return c;
 }
 function ivStart(){
   const t=$('#ivStory').value.trim();
@@ -1093,7 +1107,7 @@ function rcAiHTML(){
     ${a.state==='idle'?`<p class="note" style="margin:4px 0 0">버튼을 누르면 AI가 아래 질문 데이터 중에서 지금 나에게 맞는 질문을 ${CFG.max}개 골라 드려요.</p>`:''}
     ${a.state==='busy'?`<div class="rcload" role="status"><span class="spin" aria-hidden="true"></span><span>AI가 고른 상황과 활동, 내 카드를 보고 답을 쓰고 있어요… <b id="rcAiSec">${Math.round((Date.now()-(a.t0||Date.now()))/1000)}초</b></span></div>${CFG.mode==='local'?'<p class="note" style="margin:4px 0 0">내 컴퓨터의 테스트 AI가 답하고 있어요. 보통 10~40초쯤 걸려요.</p>':''}<div class="skel"><i></i><i></i><i></i></div>`:''}
     ${a.why?`<p class="note" style="margin:4px 0 8px">${esc(a.why)}</p>`:''}${a.msg?`<p style="margin:4px 0 8px">${esc(a.msg)}</p>`:''}${a.state==='done'||a.state==='rule'?(()=>{const al=rcAlts().alts.slice(0,2);return al.length?`<div class="row rcalt" style="margin:0 0 8px">${al.map(x=>`<button type="button" class="btn ghost sm" data-rcact="${esc(x.act)}">+ '${esc(x.act)}' 함께 고르기</button>`).join('')}</div>`:''})():''}
-    ${a.picks.length?`<ul class="rcq">${a.picks.map(li).join('')}</ul>`:''}</div>`;
+    ${a.picks.length?`<p class="note rcterm" style="margin:0 0 6px">카드에서 <b>업적 칸</b>은 숫자로 남는 성과, <b>역량 칸</b>은 어떤 능력을 보여 주는지 적는 곳이에요.</p><ul class="rcq">${a.picks.map(li).join('')}</ul>`:''}</div>`;
 }
 const rcSaved=LS.get('cc-rc',{});
 let rcSit=RCS.includes(rcSaved.sit)?rcSaved.sit:RCS[0],rcActs=Array.isArray(rcSaved.acts)?rcSaved.acts:[],rcComps=Array.isArray(rcSaved.comps)?rcSaved.comps:[],
@@ -1155,7 +1169,7 @@ async function rcGo(){
 function recallHTML(){
   const zero=new Set(compCount().filter(x=>!x.c).map(x=>x.n));
   const tg=(attr,v,on,extra='')=>`<button type="button" class="tg" data-${attr}="${esc(v)}" aria-pressed="${on}">${esc(extra||v)}</button>`;
-  const res=rcRes&&rcRes.qs.length&&rcRes.acts.some(a=>rcActs.includes(a))?rcRes:null,base=rcPick();
+  const res=rcRes&&rcRes.qs.length&&rcRes.acts.some(a=>rcActs.includes(a))?rcRes:null,base0=rcPick(),aiH=base0.length?rcAiHTML():'',picked=new Set(rcAi.state==='done'||rcAi.state==='rule'?rcAi.picks.map(p=>p.id):[]),base=base0.filter(q=>!picked.has(q.id)),cut=base0.length-base.length;
   const item=(key,q,ex)=>`<li><div class="row spread"><b>${esc(q.q)}${ex?` <span class="note">(${esc(ex)})</span>`:''}</b>${q.n?`<span class="badge mid sm2">${esc(pName(q.n))}</span>`:''}</div>${q.hint?`<span class="ev">${esc(q.hint)}</span>`:''}<button type="button" class="btn plain sm" data-rcuse="${key}">${rcUsed.has(key)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`;
   return `<div class="panel rc"><details id="rcDet"${rcOpen||!cards.length?' open':''}><summary><b>무엇을 써야 할지 모르겠다면? 경험 떠올리기 도우미</b> <span class="note">해 본 활동을 고르면 기억을 꺼내는 맞춤 질문을 드려요</span></summary>
     <div class="rcform">
@@ -1164,7 +1178,7 @@ function recallHTML(){
       <span class="note">보여 주고 싶은 역량 <span>(선택) 고르지 않으면 카드가 없는 역량부터 물어요</span></span><div class="tgs" role="group" aria-label="보여 주고 싶은 역량">${NCS.map(x=>tg('rcn',x.n,rcComps.includes(x.n),pName(x.n)+(cards.length&&zero.has(x.n)?' · 빈 역량':''))).join('')}</div>
       ${rcActs.length?'':'<p class="note" style="margin:6px 0 0">활동을 하나 이상 고르면 바로 질문을 보여 드려요.</p>'}
     </div>
-    ${base.length?`<div class="rcres">${rcAiHTML()}<h3 style="margin-top:14px">활동별 기본 질문 ${base.length}개</h3><p class="note" style="margin:0 0 8px">떠오르는 장면이 있으면 「이 질문으로 쓰기」를 누르고 아래 칸에 이어서 적어 주세요. 기억나지 않는 질문은 넘어가도 돼요.</p>
+    ${base0.length?`<div class="rcres">${aiH}${base.length?`<h3 style="margin-top:14px">활동별 기본 질문 ${base.length}개${cut?` <span class="note">(위 추천에 나온 ${cut}개는 뺐어요)</span>`:''}</h3>`:''}<p class="note" style="margin:0 0 8px">떠오르는 장면이 있으면 「이 질문으로 쓰기」를 누르고 아래 칸에 이어서 적어 주세요. 기억나지 않는 질문은 넘어가도 돼요.</p>
       ${rcActs.filter(a=>base.some(q=>q.act===a)).map(a=>`<h4>${esc(a)}</h4><ul class="rcq">${base.filter(q=>q.act===a).map(q=>item('b'+q.id,q,q.ex)).join('')}</ul>`).join('')}
       <div class="row" style="margin-top:12px"><button type="button" class="btn ghost" data-rcgo${!rcBusy?'':' disabled'}>${rcBusy?'질문을 만들고 있어요…':'AI에게 맞춤 질문 더 받기'}</button><span class="note" role="status">${rcErr?esc(rcErr):'내 카드와 빈 역량을 보고, 위 질문과 다른 장면을 물어봐요.'}</span></div></div>`:''}
     ${res?`<div class="rcres"><h3>AI 맞춤 질문 ${res.qs.length}개</h3>
@@ -1182,14 +1196,15 @@ function renderIv(){
   m.innerHTML=`<div class="msg">어떤 경험을 카드로 만들까요? 언제, 어디서, 무엇을 했고 어떻게 됐는지 생각나는 대로 편하게 적어 주세요. 숫자가 기억나지 않아도 괜찮아요. 제가 질문으로 함께 찾아볼게요.</div>`
     +iv.log.map(x=>x.me?`<div class="msg me"></div>`:`<div class="msg"><p class="mt"></p>${x.qs&&x.qs.length?`<p class="mq">카드를 더 강하게 만들기 위해 몇 가지 여쭤볼게요.</p>`:x.done?`<p class="mq">카드 초안이 완성됐어요. 오른쪽 미리보기를 확인하고 저장해 주세요.</p>`:''}</div>`).join('')
     +(iv.busy?`<div class="msg sys">경험을 분석하고 있어요…</div>`:'')
-    +(iv.err?`<div class="msg sys">${esc(iv.err)}<div class="row" style="margin-top:10px">${iv.story?'<button class="btn" data-ivretry>다시 시도</button>':''}<button class="btn plain" data-ivform>직접 입력으로 만들기</button></div></div>`:'');
+    +(iv.err?`<div class="msg sys">${esc(iv.err)}<div class="row" style="margin-top:10px">${iv.story?'<button class="btn" data-ivretry>다시 시도</button>':''}<button class="btn${iv.story&&!hasAI()?'':' plain'}" data-ivform>직접 입력으로 만들기 (적은 글 옮기기)</button></div></div>`:'');
   const bubbles=$$('.msg',m).slice(1);
   iv.log.forEach((x,i)=>{const b=bubbles[i];if(x.me)b.textContent=x.t;else b.querySelector('.mt').textContent=x.t});
   m.scrollTop=m.scrollHeight;
   const box=$('#ivIn');
   if(iv.busy){box.innerHTML='';}
   else if(!iv.story){box.innerHTML=`<div><label for="ivMemo">메모 <span class="note">(선택, 나만 보는 기록)</span></label><input id="ivMemo" placeholder="언제, 어디서 한 경험인지 적어 두세요. 예: 2024년 OO공단 민원팀 / 대학 2학년 사진동아리"></div><label for="ivStory">내 경험</label><textarea id="ivStory" rows="6" placeholder="예: 공단에서 민원 업무를 하면서 같은 질문에도 직원마다 안내가 달라 재문의가 많았어요. 그래서 자주 묻는 질문을 모아 응대 매뉴얼을 만들고 팀에 공유했어요. 그 뒤로 민원 처리가 빨라졌어요."></textarea>
-    <div class="row spread"><button class="btn plain" data-ivform>직접 입력으로 만들기</button><button class="btn" data-ivgo>분석하기</button></div>`;}
+    ${hasAI()?`<div class="row spread"><button class="btn plain" data-ivform>직접 입력으로 만들기</button><button class="btn" data-ivgo>분석하기</button></div>`
+      :`<p class="note" style="margin:0">이 화면에서는 AI 분석을 쓸 수 없어요(claude.ai에 로그인한 상태로 열면 쓸 수 있어요). 적은 글은 「직접 입력으로 만들기」를 누르면 카드 칸으로 옮겨 드려요.</p><div class="row spread"><span></span><button class="btn" data-ivform>직접 입력으로 만들기</button></div>`}`;}
   else if(iv.qs.length){box.innerHTML=`<p class="note" style="margin:0">모르는 질문은 비워 두면 건너뛰어요. (질문 ${iv.rounds.length+1} / ${MAXR}회차)</p>`
     +iv.qs.map((q,i)=>`<div><label for="iva${i}"></label><textarea id="iva${i}" rows="2"></textarea><span class="note"></span></div>`).join('')
     +`<div class="row spread"><button class="btn plain" data-ivfinish>이대로 카드 만들기</button><button class="btn" data-ivsend>답변 보내기</button></div>`;
@@ -1202,7 +1217,7 @@ function renderPv(){
   const c=iv.card;
   const items=[['경험 요약 (상황 · 행동 · 결과)',!!(c&&c.situation&&c.action&&c.result)],['업적 지표 (숫자가 있는 성과)',!!(c&&c.ach.some(a=>/\d/.test(a.t)))],['기여도 (단독 · 주도 · 참여)',!!(c&&c.con)],['역량 관점 (NCS 능력 › 세부 요소 + 근거)',!!(c&&c.comp.length)],['조직적합도 (핵심가치 · 미션 · 청렴)',!!(c&&c.fit.length)]];
   const n=items.filter(x=>x[1]).length;
-  $('#pvTitle').textContent=c&&c.title?c.title:iv.story?'분석 중이에요':'아직 시작 전이에요';
+  $('#pvTitle').textContent=c&&c.title?c.title:iv.busy?'분석 중이에요':iv.err?'아직 분석하지 못했어요 · 직접 입력으로 만들 수 있어요':'아직 시작 전이에요';
   $('#pvBar').style.width=n/items.length*100+'%';
   $('#pvCheck').innerHTML=items.map(x=>`<li class="${x[1]?'ok':''}">${esc(x[0])}</li>`).join('');
   $('#pvBody').innerHTML=!c?'':`<div class="pv">
@@ -1929,7 +1944,7 @@ document.addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText(txt);t.textContent='복사했어요'}
     catch(err){const r=document.createRange();r.selectNodeContents(a);const s=getSelection();s.removeAllRanges();s.addRange(r);t.textContent='선택됐어요. ⌘C(Ctrl+C)로 복사하세요'}
     setTimeout(()=>{t.textContent='복사하기'},2500);return}
-  if('ivform' in d){openForm({});return}
+  if('ivform' in d){openForm(ivToForm());return}
   if('ivgo' in d){ivStart();return}
   if('ivsend' in d){ivSend();return}
   if('ivfinish' in d){iv.qs=[];iv.done=true;iv.log.push({me:true,t:'이대로 카드를 만들게요.'});renderIv();return}
