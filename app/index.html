@@ -126,6 +126,9 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .skel{display:grid;gap:8px;margin-top:10px}.skel i{display:block;height:54px;border-radius:10px;background:linear-gradient(90deg,var(--line) 0%,#fff 50%,var(--line) 100%);background-size:200% 100%;animation:rcsk 1.2s ease-in-out infinite;opacity:.6}
 @keyframes rcsk{from{background-position:100% 0}to{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.spin,.skel i{animation:none}}
+.rcno{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;margin-right:8px;vertical-align:2px;flex:none}
+.rchint{display:block;margin:4px 0 2px;font-size:13px;color:var(--mut)}.rchint b{font-weight:600;margin-right:4px}
+.rcalt{flex-wrap:wrap;gap:6px}
 .rcai{border:1px solid var(--navy);border-radius:10px;padding:12px 14px;background:var(--soft)}.rcai h3{margin:0;font-size:16px}
 .rcres{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.rcres h4{margin:12px 0 6px;font-size:15px}
 .rcq{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rcq li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.rcq .btn{justify-self:start}
@@ -977,18 +980,29 @@ async function rcLocal(req){
 let rcAi={key:'',state:'idle',picks:[],msg:'',why:''},rcSysText=null;
 const rcKey=()=>JSON.stringify([rcSit,rcActs,rcComps,cards.length]);
 const rcCands=()=>RCQ.filter(q=>q.sit.includes(rcSit)&&rcActs.includes(q.act));
-function rcWhy(q){
-  const zero=new Set(cards.length?compCount().filter(x=>!x.c).map(x=>x.n):[]);
-  return rcComps.includes(q.n)?`고른 역량 '${pName(q.n)}'을(를) 보여 줄 수 있는 질문이에요`
-    :zero.has(q.n)?`아직 카드가 없는 '${pName(q.n)}' 역량을 채울 수 있어요`
-    :!cards.length&&q.start?'처음 카드를 만들 때 답하기 쉬운 질문이에요'
-    :q.num?'숫자로 성과를 떠올리기 좋은 질문이에요':`'${q.act}'에서 먼저 떠올려 보기 좋은 질문이에요`;
+/* 규칙 추천의 이유 (커리어 카드 코치 말투). used에 이미 쓴 근거는 건너뛰어 같은 문장이 반복되지 않게 한다 */
+function rcWhy(q,used){
+  const zero=new Set(cards.length?compCount().filter(x=>!x.c).map(x=>x.n):[]),u=used||new Set(),c=pName(q.n);
+  const opts=[
+    rcComps.includes(q.n)&&['want',`보여 주고 싶은 '${c}'을(를) 담을 카드예요`],
+    zero.has(q.n)&&['zero',`아직 비어 있는 '${c}' 칸을 채울 수 있어요`],
+    !cards.length&&q.start&&['start','처음 카드를 만들 때 꺼내기 쉬운 장면이에요'],
+    q.num&&['num','숫자가 남아 있으면 업적 칸이 바로 채워져요'],
+    ['act',`'${q.act}'에서 먼저 꺼내 보기 좋은 장면이에요`],
+    ['comp',`'${c}'을(를) 보여 줄 카드 재료가 돼요`]].filter(Boolean);
+  const o=opts.find(x=>x[0]==='want'||x[0]==='zero'||!u.has(x[0]))||opts[0];u.add(o[0]);return o[1];
+}
+const RCUSE={'학생·첫 취업':'자소서와 면접','재직 중':'성과 정리와 연봉협상 보고서','경력 있는 구직':'이직 자소서와 경력 면접'};
+/* 고른 역량 중 후보에 질문이 없는 역량과, 그 역량 질문이 있는 (아직 안 고른) 활동 */
+function rcAlts(){
+  const miss=rcComps.filter(n=>!rcCands().some(q=>q.n===n));
+  return{miss,alts:miss.length?RCA[rcSit].filter(a=>!rcActs.includes(a)).map(a=>({act:a,comps:miss.filter(n=>RCQ.some(q=>q.act===a&&q.sit.includes(rcSit)&&q.n===n))})).filter(x=>x.comps.length):[]};
 }
 /* 규칙 추천: 점수(보여 줄 역량 4, 빈 역량 2, 처음용 1, 숫자 0.5)가 높은 순으로, 활동과 역량이 겹치지 않게 먼저 고른다 */
 /* 고른 역량을 묻는 질문이 후보에 없으면 알려 주고, 그 역량 질문이 있는 활동을 권한다 (시스템 프롬프트 2장과 같은 규칙) */
 function rcMissMsg(){
-  const miss=rcComps.filter(n=>!rcCands().some(q=>q.n===n));if(!miss.length)return '';
-  const alt=RCA[rcSit].filter(a=>!rcActs.includes(a)&&RCQ.some(q=>q.act===a&&q.sit.includes(rcSit)&&miss.includes(q.n))).slice(0,2);
+  const{miss,alts}=rcAlts();if(!miss.length)return `한 장만 쌓아 두면 ${RCUSE[rcSit]||'자소서와 면접'}에 꺼내 쓸 수 있어요. 1번부터 시작해 볼까요?`;
+  const alt=alts.map(x=>x.act).slice(0,2);
   return `고른 ${miss.map(n=>`'${pName(n)}'`).join(', ')}을(를) 묻는 질문은 이 활동에 없어요.${alt.length?` ${alt.map(a=>`'${a}'`).join('나 ')}을(를) 함께 골라 보세요.`:` 지금 상황의 기본 질문에는 아직 이 역량 질문이 없어서, 아래 「AI에게 맞춤 질문 더 받기」로 물어보면 좋아요.`}`;
 }
 function rcRuleRec(){
@@ -999,11 +1013,11 @@ function rcRuleRec(){
   for(const q of all){if(out.length>=CFG.max)break;if(!used.has(q.act)&&!uc.has(q.n)){out.push(q);used.add(q.act);uc.add(q.n)}}
   for(const q of all){if(out.length>=CFG.max)break;if(!out.includes(q)&&!uc.has(q.n)){out.push(q);uc.add(q.n)}}
   for(const q of all){if(out.length>=CFG.max)break;if(!out.includes(q))out.push(q)}
-  return out.map(q=>({id:q.id,reason:rcWhy(q)}));
+  const wu=new Set();return out.map(q=>({id:q.id,reason:rcWhy(q,wu)}));
 }
 function rcReq(){
   return{task:'recall_recommend',version:1,situation:rcSit,activities:[...rcActs],wantComps:[...rcComps],
-    emptyComps:cards.length?compCount().filter(x=>!x.c).map(x=>x.n):[],existingCards:cards.map(c=>c.title),max:CFG.max,
+    emptyComps:cards.length?compCount().filter(x=>!x.c).map(x=>x.n):[],existingCards:cards.map(c=>c.title),max:CFG.max,altActivities:rcAlts().alts.slice(0,2),
     candidates:rcCands().map(q=>({id:q.id,act:q.act,comp:`${q.n} › ${q.s}`,q:q.q,tags:q.tags.filter(t=>t!=='면접 단골'),num:q.num,start:q.start}))};
 }
 function cleanRcAi(r,req){
@@ -1048,14 +1062,14 @@ function rcAiHTML(){
   if(!rcActs.length||!rcCands().length)return '';
   const key=rcKey();
   if(rcAi.key!==key)rcAi=CFG.mode==='none'?{key,state:'rule',picks:rcRuleRec(),msg:rcMissMsg(),why:'AI 추천은 지금 연결 안 함 상태라 규칙으로 고른 추천을 보여 드려요.'}:{key,state:'idle',picks:[],msg:'',why:''};
-  const a=rcAi,li=x=>{const q=RCQ.find(v=>v.id===x.id);if(!q)return '';const k='b'+q.id;
-    return `<li><div class="row spread"><b>${esc(q.q)}</b><span class="badge mid sm2">${esc(pName(q.n))}</span></div><span class="ev">${esc(x.reason)}</span><button type="button" class="btn plain sm" data-rcuse="${k}">${rcUsed.has(k)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`};
+  const a=rcAi,li=(x,i)=>{const q=RCQ.find(v=>v.id===x.id);if(!q)return '';const k='b'+q.id;
+    return `<li><div class="row spread"><b><span class="rcno" aria-label="${i+1}번">${i+1}</span>${esc(q.q)}</b><span class="badge mid sm2">${esc(pName(q.n))}</span></div><span class="ev">${esc(x.reason)}</span><span class="rchint"><b>떠올릴 단서</b> ${esc(q.hint)}</span><button type="button" class="btn plain sm" data-rcuse="${k}">${rcUsed.has(k)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`};
   const tag=a.state==='done'?'<span class="badge sm2">AI가 골랐어요</span>':a.state==='rule'?'<span class="badge mid sm2">규칙 추천</span>':'';
   const btn=CFG.mode!=='none'?`<button type="button" class="btn ghost sm" data-rcai${a.state==='busy'?' disabled':''}>${a.state==='busy'?'추천을 고르는 중…':a.state==='idle'?'AI 추천 받기':'다시 추천 받기'}</button>`:'';
   return `<div class="rcai" aria-live="polite"><div class="row spread"><h3>AI 추천 · 먼저 떠올려 볼 질문</h3><span class="row">${tag}${btn}</span></div>
     ${a.state==='idle'?`<p class="note" style="margin:4px 0 0">버튼을 누르면 AI가 아래 질문 데이터 중에서 지금 나에게 맞는 질문을 ${CFG.max}개 골라 드려요.</p>`:''}
     ${a.state==='busy'?`<div class="rcload" role="status"><span class="spin" aria-hidden="true"></span><span>AI가 고른 상황과 활동, 내 카드를 보고 답을 쓰고 있어요… <b id="rcAiSec">${Math.round((Date.now()-(a.t0||Date.now()))/1000)}초</b></span></div>${CFG.mode==='local'?'<p class="note" style="margin:4px 0 0">내 컴퓨터의 테스트 AI가 답하고 있어요. 보통 10~40초쯤 걸려요.</p>':''}<div class="skel"><i></i><i></i><i></i></div>`:''}
-    ${a.why?`<p class="note" style="margin:4px 0 8px">${esc(a.why)}</p>`:''}${a.msg?`<p style="margin:4px 0 8px">${esc(a.msg)}</p>`:''}
+    ${a.why?`<p class="note" style="margin:4px 0 8px">${esc(a.why)}</p>`:''}${a.msg?`<p style="margin:4px 0 8px">${esc(a.msg)}</p>`:''}${a.state==='done'||a.state==='rule'?(()=>{const al=rcAlts().alts.slice(0,2);return al.length?`<div class="row rcalt" style="margin:0 0 8px">${al.map(x=>`<button type="button" class="btn ghost sm" data-rcact="${esc(x.act)}">+ '${esc(x.act)}' 함께 고르기</button>`).join('')}</div>`:''})():''}
     ${a.picks.length?`<ul class="rcq">${a.picks.map(li).join('')}</ul>`:''}</div>`;
 }
 const rcSaved=LS.get('cc-rc',{});
