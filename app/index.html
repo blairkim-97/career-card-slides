@@ -158,6 +158,21 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .esrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;margin-top:10px}
 .esrow .btn{white-space:nowrap;min-width:132px;height:auto;margin:0;justify-content:center}
 .seg2{display:flex;width:100%}.seg2 button{flex:1 1 0;text-align:center}
+#rcDet,.helpbox{scroll-margin-top:96px}
+.helpbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--navy);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.helpbtn:hover,.helpbtn[aria-expanded="true"]{background:var(--tint);border-color:var(--navy)}
+.helpbtn i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--navy);color:var(--on);font-style:normal;font-size:12px}
+.helpbox{margin:-8px 0 20px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.helpbox .row{justify-content:space-between;align-items:center;margin-bottom:6px}
+.helpbox h2{font-size:16px;margin:0}
+.helpbox details{border-top:1px solid var(--line);padding:10px 2px}
+.helpbox details:first-of-type{border-top:0}
+.helpbox summary{cursor:pointer;font-weight:700;list-style:none;display:flex;gap:8px;align-items:baseline;word-break:keep-all}
+.helpbox summary::-webkit-details-marker{display:none}
+.helpbox summary::before{content:"+";color:var(--navy);font-weight:700;width:14px;flex:none}
+.helpbox details[open] summary::before{content:"−"}
+.helpbox details p{margin:6px 0 0 22px;color:var(--mut);word-break:keep-all}
+.helpbox details a{margin-left:22px;margin-top:8px;display:inline-block;font-weight:700;color:var(--navy)}
 .emptyimg{display:block;width:96px;height:96px;margin:0 auto 12px;border-radius:20px;background:#fff}
 .copyall{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--tint)}
 .copyall .note{margin:0;flex:1 1 220px}
@@ -957,6 +972,34 @@ function addCopyAll(){
   (top.parentElement===out?out:top.parentElement).insertBefore(bar,top);
 }
 new MutationObserver(()=>addCopyAll()).observe($('#useBody'),{childList:true,subtree:true});
+/* 화면별 도움말: 탭 제목 아래 「이럴 땐?」 버튼 → 자주 막히는 질문 3~4개. 답은 미리 쓴 글이라 AI 없이도 보이고, 틀린 정보를 만들지 않는다 */
+const HELP={
+  home:[['무엇부터 하면 돼요?','「AI 인터뷰로 시작하기」를 눌러 경험 하나를 편하게 적어 보세요. 먼저 둘러보고 싶다면 「시연용 예시 카드 3장 넣기」로 완성된 카드를 볼 수 있어요.'],
+    ['업적·역량·조직적합도는 뭐예요?','카드 한 장에 담기는 세 칸이에요. 업적은 숫자로 남는 성과, 역량은 어떤 능력을 보여 주는지, 조직적합도는 회사의 가치와 내가 맞는지예요.'],
+    ['카드는 어디에 저장돼요?','claude.ai에 로그인한 상태로 열면 내 계정에 저장돼요. 그 밖의 곳에서는 지금 쓰는 브라우저에만 임시로 저장돼요.']],
+  interview:[['무엇을 써야 할지 모르겠어요','「경험 떠올리기 도우미」에서 내 상황과 해 본 활동만 고르면, 먼저 떠올려 볼 질문을 골라 드려요.','도우미 열기','#interview','rcopen'],
+    ['숫자가 정확히 기억나지 않아요','"한 30분쯤"처럼 대략 적어도 괜찮아요. 카드에는 \'추정\'으로 표시되고, 자소서·면접 문장에서는 숫자 앞에 \'약\'을 붙여요.'],
+    ['AI 질문에 답하기 어려워요','모르는 질문은 비워 두면 건너뛰어요. 언제든 「이대로 카드 만들기」로 마칠 수 있어요.'],
+    ['AI를 쓸 수 없다고 나와요','claude.ai에 로그인한 상태로 열면 쓸 수 있어요. 그 전에는 「직접 입력으로 만들기」를 누르면 적은 글을 카드 칸으로 옮겨 드려요.']],
+  cards:[['카드를 고치고 싶어요','카드를 열어 수정하면 돼요. 상황·행동·결과를 바꾸면 AI가 업적·역량·조직적합도를 다시 정리해 줘요.'],
+    ['공공 표현과 사기업 표현은 뭐가 달라요?','같은 경험을 공공기관에는 NCS 표현(예: 문제해결능력 › 문제처리)으로, 사기업에는 비즈니스 표현(예: 문제해결력)으로 보여 줘요. 위쪽 버튼으로 바꿔 볼 수 있어요.'],
+    ['빈 역량이 뭐예요?','카드가 한 장도 없는 역량이에요. 면접에서 그 역량을 물으면 꺼낼 카드가 없으니, 도우미에서 그 역량을 골라 질문을 받아 보세요.','도우미 열기','#interview','rcopen']],
+  use:[['카드가 없어도 쓸 수 있어요?','맞는 경험을 골라 드리려면 카드가 한 장 이상 있어야 해요. 「AI 인터뷰」에서 먼저 카드를 만들어 주세요.','AI 인터뷰로 가기','#interview',''],
+    ['결과를 지원서에 붙여 넣으려면?','결과 위의 「결과 복사하기」를 누르면 설명과 팁은 빼고 지원서에 쓸 글만 복사돼요. 공백 포함·제외 글자 수도 알려 드려요.'],
+    ['자소서에 글자 수 제한이 있어요','자소서 탭의 \'글자 수 제한\' 칸에 숫자를 넣으면 그 길이에 맞춰 초안을 쓰고, 초안 옆에 글자 수를 함께 보여 줘요.'],
+    ['공공기관과 사기업 중 무엇을 골라요?','지원하는 곳에 맞춰 고르세요. 같은 카드라도 고른 곳에 맞는 표현으로 바꿔 써요.']]};
+function setupHelp(){
+  for(const k of Object.keys(HELP)){
+    const sec=document.getElementById('v-'+k),head=sec&&sec.querySelector('.head');if(!head||head.querySelector('.helpbtn'))continue;
+    const b=document.createElement('button');b.type='button';b.className='helpbtn';b.dataset.help=k;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','help-'+k);
+    b.innerHTML='<i aria-hidden="true">?</i>이럴 땐?';head.firstElementChild.appendChild(b);
+    const box=document.createElement('div');box.className='helpbox';box.id='help-'+k;box.hidden=true;box.setAttribute('role','region');box.setAttribute('aria-label','도움말');
+    box.innerHTML=`<div class="row"><h2>이럴 땐 이렇게 해 보세요</h2><button type="button" class="btn plain sm" data-helpclose="${k}">닫기</button></div>`
+      +HELP[k].map(([q,a,l,h,x])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p>${l?`<a href="${h}"${x?` data-${x}`:''}>${esc(l)} →</a>`:''}</details>`).join('');
+    head.after(box);
+  }
+}
+setupHelp();
 function ivToForm(){
   const raw=(iv.story||$('#ivStory')?.value||'').trim(),memo=(iv.memo||$('#ivMemo')?.value||'').trim();
   const body=raw.replace(/^\[떠올린 질문\].*$/gm,'').trim();
@@ -1962,7 +2005,7 @@ function setMode(m){mode=m;$$('[data-mode]').forEach(b=>b.setAttribute('aria-pre
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,a');if(!t)return;
   const d=t.dataset;
-  if('rcopen' in d){rcOpen=true}
+  if('rcopen' in d){rcOpen=true;const dd=$('#rcDet');if(dd&&location.hash==='#interview'){e.preventDefault();dd.open=true;dd.scrollIntoView({behavior:'smooth',block:'start'})}}
   if(d.rcsit){rcSit=d.rcsit;rcActs=rcActs.filter(a=>RCA[rcSit].includes(a));rcOpen=true;rcKeep();renderRc();return}
   if(d.rcact){rcActs=rcActs.includes(d.rcact)?rcActs.filter(a=>a!==d.rcact):[...rcActs,d.rcact];rcErr='';rcKeep();renderRc();return}
   if(d.rcn){rcComps=rcComps.includes(d.rcn)?rcComps.filter(a=>a!==d.rcn):[...rcComps,d.rcn];rcKeep();renderRc();return}
@@ -2024,6 +2067,8 @@ document.addEventListener('click',async e=>{
   if(d.esdel){
     if(!d.armed){d.armed='1';t.textContent='삭제?';t.setAttribute('aria-label','한 번 더 누르면 이 문항 분석을 지워요');setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='✕';t.setAttribute('aria-label','이 문항 삭제')}},3000);return}
     if(esSel===d.esdel)esSel=null;try{await store.delE(d.esdel)}catch(err){setStatus('지우지 못했어요.')}return}
+  if(d.help){const box=$('#help-'+d.help),open=box.hidden;box.hidden=!open;t.setAttribute('aria-expanded',String(open));return}
+  if(d.helpclose){$('#help-'+d.helpclose).hidden=true;const hb=$(`.helpbtn[data-help="${d.helpclose}"]`);hb.setAttribute('aria-expanded','false');hb.focus();return}
   if('copyall' in d){const out=t.closest('.out');if(!out)return;const txt=copyText(out),m=t.parentElement.querySelector('.note');
     let ok=true;try{await navigator.clipboard.writeText(txt)}catch(err){ok=false;const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove()}
     const n=txt.length,n2=txt.replace(/\s/g,'').length,ph=/\[[^\]\n]{0,30}\]/.test(txt.replace(/^\[[^\]\n]*\]$/gm,''));
