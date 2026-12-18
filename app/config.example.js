@@ -8,7 +8,11 @@ window.CC_CONFIG = {
   ai: {
     // 'none'   : 연결 안 함. AI 추천 자리에 규칙 추천을 보여 줘요. (지금 상태)
     // 'claude' : claude.ai 안에서 앱을 열었을 때 기본으로 주어지는 AI를 써요. 키가 필요 없어요.
+    // 'local'  : 내 컴퓨터의 테스트 서버(tools/ai-test-server.py)로 보내요. endpoint를 함께 적어요.
+    //            테스트 서버로 열면 서버가 이 값을 자동으로 'local'로 바꿔서 보내 줘요.
     mode: 'none',
+    // mode가 'local'일 때 요청을 보낼 주소
+    endpoint: '/api/recommend',
     // AI에게 매번 똑같이 보낼 고정 지시(시스템 프롬프트) 파일
     systemPromptPath: 'prompts/system-prompt.md',
     // AI가 고를 질문 수 (1~5)
