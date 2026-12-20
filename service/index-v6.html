@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d3a8a">
+<title>커리어 카드</title>
+<script src="config.js" onerror="var s=document.createElement('script');s.src='config.example.js';document.head.appendChild(s)"></script>
+<style>
+:root{--navy:#1d3a8a;--navyd:#152b68;--sky:#e8eefc;--green:#1f7a4d;--greenbg:#e9f6ef;--orange:#b8430b;--orangebg:#fff3ea;--ink:#141a26;--mut:#5b6476;--line:#e2e6ee;--soft:#f6f8fc;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:var(--soft);word-break:keep-all;line-height:1.6;font-size:16px}
+button,input,textarea{font:inherit}
+a{color:var(--navy)}
+/* 위쪽 메뉴(웹) */
+header{background:var(--navy);color:#fff}
+.hin{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 20px}
+.logo{font-weight:800;font-size:18px;margin-right:auto}
+nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:700}
+nav a[aria-current=page]{background:#fff;color:var(--navy)}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;border:1.5px solid var(--navy);cursor:pointer;text-decoration:none}
+.b1{background:var(--navy);color:#fff}.b2{background:#fff;color:var(--navy)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.step b{display:block;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 1px 3px rgba(20,26,38,.06);cursor:pointer;text-align:left;width:100%}
+.card h3{margin:0;font-size:17px}.meta{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 9px;margin:4px 4px 0 0}
+.tg{background:var(--greenbg);color:var(--green)}.to{background:var(--orangebg);color:var(--orange)}.tb{background:var(--sky);color:var(--navy)}
+.tier{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tier img{width:26px;height:26px}.tier b{display:block;font-size:13px;color:var(--navy)}
+.msg{border-radius:12px;padding:12px 14px;margin:10px 0}
+.m1{background:var(--sky);color:var(--navyd)}.m2{background:var(--greenbg);color:#14573a}.m3{background:var(--orangebg);color:#7a2f08}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+.chat{display:grid;gap:8px;margin-bottom:10px}
+.bub{max-width:85%;padding:10px 14px;border-radius:14px}
+.ai{background:var(--sky)}.me{background:var(--navy);color:#fff;justify-self:end}
+.input{display:flex;gap:8px}
+.input textarea{flex:1;min-height:48px;border:1px solid #c9cfdb;border-radius:12px;padding:10px 12px;resize:vertical}
+textarea.big{width:100%;min-height:110px;border:1px solid #c9cfdb;border-radius:12px;padding:12px}
+.qlist{display:grid;gap:8px}
+.qbtn{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.qbtn[aria-pressed=true]{border-color:var(--navy);background:var(--sky)}
+.sub2{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.sub2 button{border:0;background:none;padding:10px 14px;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+.sub2 button[aria-selected=true]{color:var(--navy);border-color:var(--navy)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;display:none}
+.hide{display:none!important}
+.sec{font-size:19px;margin:26px 0 10px}
+.aibox{border:1px dashed #b9c0cd;border-radius:12px;padding:10px 14px;margin:0 0 10px;background:#fff;font-size:15px}
+.aibox.busy{border-style:solid;border-color:var(--sky);background:var(--sky)}
+.aibox.ai{border:1.5px solid var(--green);background:var(--greenbg)}
+.aipick{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer;font:inherit}
+.aipick[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 2px #bfe3cf}
+.aipick b{display:block}.aipick span{font-size:14px;color:var(--mut)}
+.back{display:none;margin-bottom:8px;font-weight:700;text-decoration:none}
+.hint{color:var(--orange);font-size:14px;margin:6px 0 0;min-height:1em}
+.linkbtn{border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0 4px}
+.card[aria-current=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--sky)}
+a.card{display:block;color:inherit;text-decoration:none}
+.pv summary,.helper summary{cursor:pointer;list-style:none}.helper[open] summary{margin-bottom:4px}
+.logo{display:flex;align-items:center;gap:8px}.mark{width:22px;height:16px;border:2px solid #fff;border-radius:4px;box-shadow:4px -4px 0 -1px var(--navy),4px -4px 0 1px #fff}
+nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;vertical-align:-3px;margin-right:6px}
+:focus-visible{outline:3px solid #f0a37a;outline-offset:2px}
+.btn:hover{filter:brightness(1.08)}a.card:hover{border-color:#9fb1e3}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:14px;margin-bottom:6px}.step b{margin-bottom:2px}
+.cmeta{display:flex;justify-content:space-between;gap:6px;align-items:center}.card h3{margin:4px 0 6px}
+.ach{display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:15px}.ach img{width:20px;height:20px}
+.lbl{font-weight:800;margin:14px 0 6px}.lbl .meta{font-weight:400;margin-left:6px}
+.answer{background:var(--soft);border-left:4px solid var(--navy);border-radius:10px;padding:14px 16px;font-size:18px;line-height:1.75;margin-bottom:12px}
+.follow{margin:0 0 14px;padding-left:20px}.follow li{margin:4px 0}
+/* v4: 이럴 땐? · 로그인 · 내 기록 · 표현 전환 · 연결표 */
+.head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.helpbtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:99px;font-weight:700;color:var(--navy);cursor:pointer;margin-top:4px}
+.helpbtn i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-size:13px}
+.helpbtn[aria-expanded=true]{background:var(--sky);border-color:var(--navy)}
+.helpbox{background:#fff;border:1.5px solid var(--navy);border-radius:var(--r);padding:12px 16px;margin:0 0 16px}
+.helpbox .hrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.helpbox details{border-top:1px solid var(--line);padding:10px 0}.helpbox summary{cursor:pointer;font-weight:700}
+.helpbox p{margin:6px 0 4px;color:#333}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.who .wb{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #fff;background:none;color:#fff;font-weight:700;cursor:pointer}
+.status{background:var(--orangebg);color:#7a2f08;font-size:14px}
+.status div{max-width:1080px;margin:0 auto;padding:8px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav a[hidden]{display:none!important}
+.gate{position:fixed;inset:0;background:rgba(20,26,38,.55);display:grid;place-items:center;z-index:30;padding:16px}
+.gate[hidden]{display:none}
+.gbox{background:#fff;border-radius:20px;padding:24px;width:min(440px,100%);max-height:92vh;overflow:auto}
+.gbox h2{margin:0 0 4px}.gbox>p{color:var(--mut);margin:0 0 14px}
+.gopt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font:inherit}
+.gopt:hover{border-color:var(--navy)}.gopt b{display:block;color:var(--navy);font-size:17px}.gopt span{font-size:14px;color:var(--mut)}
+.gform label{display:block;font-weight:700;margin-bottom:10px}
+.gform input{display:block;width:100%;margin-top:4px;min-height:48px;border:1px solid #c9cfdb;border-radius:12px;padding:0 12px}
+.err{color:#b3261e;font-size:14px;min-height:1em;margin:0 0 8px}
+.gform .btn{width:100%}.gnote{font-size:13px;color:var(--mut);margin:10px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:8px 14px;min-height:40px;font-weight:700;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.placer{margin:-6px 0 14px}
+.cd{margin:2px 0 6px}.cd .meta{display:block;margin-left:4px}
+.tier3{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}.tier3 img{width:40px;height:40px}.tier3 b{display:block;color:var(--navy)}
+.ct{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}.ct th,.ct td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}.ct th{font-size:13px;color:var(--mut)}
+.ct tr[aria-current=true] td{background:var(--sky)}
+.rec{margin-bottom:10px}.rec b{display:block;margin:4px 0 8px}.rec details summary{cursor:pointer;color:var(--navy);font-weight:700}
+.danger{border-color:#b3261e;color:#b3261e}
+/* v5: 실제 서비스 참고 — 현황 숫자, 역량 지도, 빈 화면·로딩 그림, 글자 수 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.stat{display:flex;flex-direction:column;gap:2px}.stat b{font-size:30px;line-height:1.1;color:var(--navy);letter-spacing:-.02em}.stat b small{font-size:15px;color:var(--mut);font-weight:600}.stat span{font-size:14px;color:var(--mut)}
+.h2{font-size:18px;margin:0 0 2px}
+.bars{display:grid;gap:10px;margin-top:12px}
+.bar{display:grid;grid-template-columns:118px 1fr 52px;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bar .fl{height:100%;background:var(--navy);border-radius:99px}
+.bar .n{text-align:right;font-weight:700}.bar.zero .nm{color:var(--orange)}.bar.zero .n a{color:var(--orange);font-weight:700}
+.empty{display:flex;gap:16px;align-items:center;background:#fff;border:1px dashed #c9cfdb;border-radius:var(--r);padding:18px;margin:10px 0}
+.empty img{width:72px;height:72px;flex:none}.empty h3{margin:0 0 2px;font-size:17px}.empty p{margin:0 0 10px;color:var(--mut)}
+.warn{display:flex;gap:14px;align-items:flex-start;background:var(--orangebg);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.warn img{width:56px;height:56px;flex:none}.warn h3{margin:0;font-size:17px;color:#7a2f08}.warn p{margin:2px 0 10px;color:#7a2f08}
+.mini{display:grid;gap:8px;margin-top:10px}.mini a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}.mini a:hover{border-color:#9fb1e3}.mini b{display:block;font-size:15px}
+.ccload{display:flex;gap:12px;align-items:center}.ccload img{width:48px;height:48px;flex:none;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.ccload img{animation:none}}
+.aihead{display:flex;align-items:center;gap:8px}.aihead img{width:28px;height:28px}
+.toast{display:none;align-items:center;gap:10px;max-width:min(92vw,520px)}.toast img{width:28px;height:28px;flex:none;background:#fff;border-radius:6px}
+.prog{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:2px 0 4px}.prog span{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.sumhd{display:flex;align-items:center;gap:8px}.sumhd img{width:28px;height:28px}
+.star{display:grid;gap:6px;margin:10px 0 4px}.star div{display:grid;grid-template-columns:44px 1fr;gap:8px;font-size:15px}.star b{color:var(--navy)}
+.count{font-size:14px;color:var(--mut);margin:-4px 0 12px}.count.over{color:var(--orange);font-weight:700}
+.lim{width:100%;min-height:44px;border:1px solid #c9cfdb;border-radius:12px;padding:0 12px;margin-top:8px}
+/* v6: 활용하기·로그인 그림 */
+.sub2 button img{width:22px;height:22px;vertical-align:-6px;margin-right:6px}
+.gopt{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.gopt img{width:48px;height:48px}
+.lockrow{display:flex;gap:14px;align-items:center}.lockrow img{width:56px;height:56px;flex:none}
+/* 휴대폰(앱): 아래쪽 탭 */
+@media (max-width:767px){
+ .hin{padding:12px 16px}
+ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;z-index:10}
+ .ct thead{display:none}.ct tr{display:block;border-top:1px solid var(--line);padding:8px 0}.ct td{display:block;border:0;padding:2px 0}
+ .status div{padding:8px 16px}.helpbtn{padding:0 10px}.head h1{flex:1}
+ nav a{color:var(--mut);border-radius:0;text-align:center;font-size:12px;padding:8px 0}
+ nav a[aria-current=page]{background:none;color:var(--navy)}
+ main{padding:18px 16px 90px}
+ h1{font-size:22px}
+ .steps,.grid,.two{grid-template-columns:1fr}
+ .stats{gap:8px}.stat{padding:12px}.stat b{font-size:24px}.bar{grid-template-columns:100px 1fr 44px}.empty{flex-direction:column;text-align:center}
+ .toast{bottom:80px}
+ .has-detail .clist,.has-detail+*{display:none}
+ .back{display:inline-block}
+ .input{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:#fff;padding:8px 0}
+ nav{padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(20,26,38,.05)}
+ nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;justify-content:center;font-size:13px;position:relative}
+ nav svg{margin:0;width:22px;height:22px}
+ nav a[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--navy)}
+ nav a[aria-current=page] svg{fill:var(--sky)}
+ main .btn{width:100%}.row{flex-direction:column;align-items:stretch}.input .btn{width:auto}
+ .answer{font-size:19px}
+}
+</style></head><body>
+<header><div class="hin"><span class="logo"><i class="mark" aria-hidden="true"></i>커리어 카드</span>
+<nav aria-label="메뉴">
+ <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>홈</span></a><a href="#interview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>AI 인터뷰</span></a><a href="#cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/></svg><span>카드 보관함</span></a><a href="#use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>활용하기</span></a><a href="#records" id="navRec" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>내 기록</span></a>
+</nav><div class="who" id="who"></div></div></header>
+<div class="status" id="status" role="status" hidden></div>
+<main id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+<div class="gate" id="gate" hidden><div class="gbox" id="gateBox" role="dialog" aria-modal="true" aria-labelledby="gateT"></div></div>
+<script>
+const NCS=['의사소통능력','문제해결능력','대인관계능력','자원관리능력','직업윤리'];
+let cards=[
+ {id:'c1',ex:true,title:'문서 양식 개선으로 처리 시간 줄이기',where:'공공기관 체험형 인턴 · 3개월',ach:'민원 서류 처리 15분 → 9분',comps:['문제해결능력','의사소통능력'],fit:'고객 중심 · 혁신',tip:'아낀 시간을 한 달로 바꿔 적으면 더 또렷해져요.',con:'주도',
+  cdet:[['문제해결능력','문제처리능력','같은 내용을 옮겨 적던 불편을 한 장짜리 양식으로 바꿨어요'],['의사소통능력','문서작성능력','바꾼 양식을 팀이 쓰기 쉽게 정리해 제안했어요'],['자원관리능력','시간관리능력','한 건에 드는 시간을 15분에서 9분으로 줄였어요'],['직업윤리','공동체윤리','민원인이 기다리는 시간을 줄이는 쪽으로 일을 바꿨어요']],
+  s:'민원 서류를 처리할 때 같은 내용을 여러 번 옮겨 적고 있었습니다',a:'자주 쓰는 칸을 한 장에 모은 양식을 만들어 팀에 제안했습니다',r:'한 건 처리 시간이 15분에서 9분으로 줄었습니다',link:'반복 업무를 줄인 경험은 행정 직무의 정확하고 빠른 처리와 이어져요.',follow:['양식을 바꿀 때 반대한 사람은 없었나요?','다른 업무에도 적용해 봤나요?']},
+ {id:'c2',ex:true,title:'주문 동선을 바꿔 주말 대기 줄이기',where:'카페 아르바이트 · 2년',ach:'주말 대기 줄 10명 → 5명',comps:['문제해결능력','자원관리능력'],fit:'고객 중심',tip:'줄어든 대기 시간을 분으로 적으면 더 또렷해져요.',con:'주도',
+  cdet:[['문제해결능력','문제처리능력','줄이 길어지는 까닭을 찾아 주문과 픽업 자리를 나눴어요'],['자원관리능력','시간관리능력','손님이 기다리는 줄을 10명에서 5명으로 줄였어요']],
+  s:'주말 점심마다 주문 줄이 길어 손님이 돌아가곤 했습니다',a:'주문과 픽업 자리를 나누고 메뉴판 순서를 바꾸자고 점장님께 제안했습니다',r:'주말 대기 줄이 10명에서 5명 안팎으로 줄었습니다',link:'손님 동선을 바꾼 경험은 고객 응대 직무의 서비스 개선과 이어져요.',follow:['제안이 받아들여지기까지 어떻게 설득했나요?','바꾼 뒤 손님 반응은 어땠나요?']},
+ {id:'c3',ex:true,title:'팀 과제 일정표로 마감 지키기',where:'수업 팀 과제 · 한 학기',ach:'4주 일정 중 한 번도 미루지 않음',comps:['의사소통능력','자원관리능력'],fit:'책임감',tip:'맡은 역할을 한 줄 더 적으면 기여도가 또렷해져요.',con:'주도',
+  cdet:[['의사소통능력','의사표현능력','매주 10분씩 진행 상황을 나누는 자리를 만들었어요'],['자원관리능력','시간관리능력','주 단위 일정표로 4주 마감을 지켰어요']],
+  s:'다섯 명이 함께하는 팀 과제에서 자료 조사가 자꾸 늦어졌습니다',a:'주 단위 일정표를 만들고 매주 10분씩 진행 상황을 나누었습니다',r:'4주 일정을 한 번도 미루지 않고 마감했습니다',link:'일정을 나눠 관리한 경험은 사무 직무의 일정·자원 관리와 이어져요.',follow:['일정을 지키지 못한 팀원이 있었다면 어떻게 했나요?','일정표는 어떤 도구로 만들었나요?']}
+];
+const QS=[
+ {q:'1분 자기소개를 해 주세요',c:'의사소통능력'},
+ {q:'업무를 개선한 경험이 있나요?',c:'문제해결능력'},
+ {q:'갈등을 해결한 경험이 있나요?',c:'대인관계능력'},
+ {q:'시간이 부족했을 때 어떻게 했나요?',c:'자원관리능력'}
+];
+const HELP={'학생·첫 취업':['수업이나 시험 준비에서 스스로 정한 목표가 있었나요?','팀 과제에서 내가 먼저 나서서 한 일이 있었나요?','계획대로 안 됐을 때 방법을 바꾼 적이 있나요?'],
+ '알바·인턴 경험':['손님이나 동료가 불편해하던 일을 줄인 적이 있나요?','일하는 순서를 바꾸거나 줄인 일이 있었나요?','처음 맡은 일을 빠르게 익힌 방법이 있었나요?'],
+ '재직 중':['올해 가장 시간이 많이 든 일을 줄인 적이 있나요?','다른 팀과 함께 풀어 낸 문제가 있었나요?','숫자로 남은 성과가 있었나요?']};
+/* 지원하는 곳에 따라 역량 이름을 바꿔 보여 줘요 (공공기관 = NCS 이름, 사기업 = 비즈니스 표현) */
+const BIZ={'의사소통능력':'소통력','문제해결능력':'문제해결력','대인관계능력':'협업 능력','자원관리능력':'일정·자원 관리','직업윤리':'책임감'};
+let place='public';const cn=n=>place==='private'?(BIZ[n]||n):n;
+const T3=[['ach','업적','숫자로 남는 성과예요. 예: 처리 시간 15분 → 9분'],['comp','역량','어떤 능력을 보여 주는지예요. 예: 문제해결능력'],['fit','조직적합도','회사의 가치와 내가 맞는지예요. 예: 고객 중심']];
+/* 화면별 도움말 「이럴 땐?」: 미리 쓴 답이라 AI 없이도 보이고, 틀린 정보를 만들지 않아요 */
+const TIPS={
+ home:[['무엇부터 하면 돼요?','「카드 만들기」를 눌러 경험 하나를 한 줄로 적어 보세요. 먼저 둘러보고 싶다면 예시 카드 3장을 열어 보면 돼요.','카드 만들기','#interview'],
+  ['업적·역량·조직적합도는 뭐예요?','카드 한 장에 담기는 세 칸이에요. 업적은 숫자로 남는 성과, 역량은 어떤 능력을 보여 주는지, 조직적합도는 회사의 가치와 내가 맞는지예요.'],
+  ['카드는 어디에 저장돼요?','로그인하고 쓰면 「내 기록」에 남아 다시 보고 지울 수 있어요. 로그인 없이 쓰면 어디에도 남지 않고, 새로고침하면 사라져요.'],
+  ['휴대폰에서도 똑같이 쓸 수 있어요?','네. 넓은 화면은 위쪽 메뉴, 휴대폰은 아래쪽 탭으로 바뀔 뿐 메뉴와 기능은 같아요.']],
+ interview:[['무엇을 써야 할지 모르겠어요','「떠오르지 않으면 골라 보세요」에서 내 상황을 고르면 먼저 떠올려 볼 질문을 보여 드려요.'],
+  ['숫자가 정확히 기억나지 않아요','"한 30분쯤"처럼 대략 적어도 괜찮아요. 카드에는 \'추정\'으로 표시하고, 면접·자소서 문장에서는 숫자 앞에 \'약\'을 붙여요. 없는 숫자는 만들지 않아요.'],
+  ['경험이 적어요. 이 경험 써도 될까요?','정해진 정답 경험은 없어요. 시험 준비, 팀 과제, 알바처럼 작은 일도 무엇을 했고 어떻게 됐는지 말할 수 있으면 카드가 돼요. 회사·사람 이름처럼 알려지면 곤란한 내용만 빼 주세요.'],
+  ['질문에 답하기 어려워요','모르는 질문은 짧게 "잘 모르겠어요"라고 적어도 돼요. 세 번 답하면 「이대로 카드 만들기」로 마칠 수 있어요.']],
+ cards:[['기여도는 뭐예요?','그 일에서 내 역할의 비중이에요. 단독·주도·참여로 나눠요. 면접관이 "본인이 한 일은 어디까지인가요?"를 물을 때 꺼내 쓰면 돼요.'],
+  ['공공 표현과 사기업 표현은 뭐가 달라요?','같은 경험을 공공기관에는 NCS 이름(예: 문제해결능력 › 문제처리능력)으로, 사기업에는 비즈니스 표현(예: 문제해결력)으로 보여 줘요. 카드 위쪽 버튼으로 바꿔 볼 수 있어요.'],
+  ['빈 역량이 뭐예요?','카드가 한 장도 없는 역량이에요. 면접에서 그 역량을 물으면 꺼낼 카드가 없으니, 그 역량 맞춤 질문으로 한 장 만들어 보세요.']],
+ use:[['AI 추천과 규칙 추천은 뭐가 달라요?','AI가 연결되면 쌓아 둔 카드 중에서 골라 이유를 알려 줘요. 연결이 안 되거나 답이 늦으면 정해 둔 규칙으로 고른 결과를 「규칙 추천」 표시와 함께 보여 드려요.'],
+  ['같은 카드가 여러 질문에 나와요','같은 경험만 되풀이하면 경험 폭이 좁아 보일 수 있어요. 「중복 알림」에서 다른 카드로 바꿔 보세요. 아래 연결표에서 한눈에 볼 수 있어요.'],
+  ['결과를 지원서에 붙여 넣으려면?','「답변 복사하기」나 「초안 복사하기」를 누르면 설명은 빼고 답 글만 복사돼요.'],
+  ['공공기관과 사기업 중 무엇을 골라요?','지원하는 곳에 맞춰 고르세요. 같은 카드라도 고른 곳에 맞는 역량 이름으로 바꿔 보여 드려요.']],
+ records:[['내 기록은 누가 볼 수 있어요?','로그인한 나만 볼 수 있어요. 다른 사람은 내 기록을 읽거나 고칠 수 없어요.'],
+  ['지우면 되돌릴 수 있어요?','지운 기록은 되돌릴 수 없어요. 지우기 전에 한 번 더 물어봐요.'],
+  ['로그인 없이 쓴 내용도 옮겨져요?','아니요. 로그인 없이 쓴 내용은 어디에도 남지 않아서 옮길 수 없어요.']]};
+let fcomp='',helpOpen=null,lastPage='',acct={kind:'none',id:''},saved=[],recF='all',alt={},more=false;
+function head(k,title,sub){return `<div class="head"><h1>${title}</h1><button class="helpbtn" data-help="${k}" aria-expanded="${helpOpen===k}" aria-controls="help-${k}"><i aria-hidden="true">?</i>이럴 땐?</button></div><p class="sub">${sub}</p>${helpOpen===k?`<div class="helpbox" id="help-${k}" role="region" aria-label="도움말"><div class="hrow"><b>이럴 땐 이렇게 해 보세요</b><button class="linkbtn" data-help="${k}">닫기</button></div>${TIPS[k].map(([q,a,l,h])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p>${l?`<a href="${h}">${esc(l)} →</a>`:''}</details>`).join('')}</div>`:''}`}
+let iv={sit:'',comp:'',log:[],stage:0,draft:''},open=null,useTab='iv',ivQ=null,useCard=null,es={text:'',res:null};
+const COMPQ={'의사소통능력':['다른 사람에게 어려운 내용을 쉽게 설명한 적이 있나요?','내 생각을 말해 상대의 마음을 바꾼 적이 있나요?','글이나 자료로 정리해 전달한 일이 있었나요?'],
+ '문제해결능력':['일하는 순서를 바꾸거나 줄인 일이 있었나요?','계획대로 안 됐을 때 방법을 바꾼 적이 있나요?','불편을 알아채고 먼저 고친 일이 있었나요?'],
+ '대인관계능력':['의견이 달랐던 사람과 함께 결론을 낸 적이 있나요?','팀에서 힘들어하는 사람을 도운 적이 있나요?','손님이나 동료의 불만을 풀어 드린 적이 있나요?'],
+ '자원관리능력':['시간이 부족할 때 일의 순서를 정한 적이 있나요?','적은 돈이나 재료로 일을 해낸 적이 있나요?','일정표를 만들어 마감을 지킨 적이 있나요?'],
+ '직업윤리':['손해를 보더라도 원칙을 지킨 일이 있었나요?','맡은 일을 끝까지 책임진 일이 있었나요?','실수를 먼저 알리고 바로잡은 적이 있나요?']};
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<=11171&&c%28?a:b)};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function toast(t,ic){const e=$('#toast');e.innerHTML=(ic?`<img src="images/${ic}.png" alt="">`:'')+`<span>${esc(t)}</span>`;e.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ic?3200:2200)}
+function missing(){return NCS.filter(n=>!cards.some(c=>c.comps.includes(n)))}
+function cardHTML(c){return `<a class="card" href="#cards/${c.id}" aria-current="${open===c.id}"><div class="cmeta"><span class="meta">${esc(c.where)}</span>${c.ex?'<span class="tag tb">예시</span>':''}</div><h3>${esc(c.title)}</h3><p class="ach"><img src="images/tier-ach.png" alt="">${esc(c.ach||'업적을 채워 보세요')}</p>
+ <div>${c.comps.map(x=>`<span class="tag tg">${esc(cn(x))}</span>`).join('')}<span class="tag tb">기여도 ${esc(c.con||'주도')}</span></div></a>`}
+function detail(c){return `<div class="box detail"><a class="back" href="#cards">← 목록으로</a><h3 style="margin:0">${esc(c.title)}</h3><div class="meta">${esc(c.where)}${c.ex?' · 예시 카드예요':''} · 기여도 ${esc(c.con||'주도')}</div>
+ <div class="seg" role="group" aria-label="표현 방식" style="margin-top:8px">${placeBtns('공공 표현','사기업 표현')}</div>
+ <div class="star" aria-label="경험 요약"><div><b>상황</b><span>${esc(c.s)}</span></div><div><b>행동</b><span>${esc(c.a||'—')}</span></div><div><b>결과</b><span>${esc(c.r)}</span></div></div>
+ <div class="tier" style="margin-top:8px"><img src="images/tier-ach.png" alt=""><div><b>업적</b>${esc(c.ach||'—')}${c.est?' <span class="tag to">추정</span><span class="meta" style="display:block">대략 적은 숫자예요. 면접·자소서에서는 숫자 앞에 \'약\'을 붙여 말해요.</span>':''}</div></div>
+ <div class="tier"><img src="images/tier-comp.png" alt=""><div><b>역량 ${place==='public'?'(NCS 큰 능력 › 세부 요소)':'(사기업 표현)'}</b>${(()=>{const d=c.cdet||c.comps.map(n=>[n,'','']);return d.slice(0,more?99:3).map(([n,sb,w])=>`<div class="cd"><span class="tag tg">${esc(cn(n))}${place==='public'&&sb?` › ${esc(sb)}`:''}</span>${w?`<span class="meta">${esc(w)}</span>`:''}</div>`).join('')+(d.length>3?`<button class="linkbtn" data-more>${more?'접기':`관점 ${d.length-3}개 더보기`}</button>`:'')})()}</div></div>
+ <div class="tier"><img src="images/tier-fit.png" alt=""><div><b>조직적합도</b>${esc(c.fit)}</div></div>
+ <div class="msg m3">보완 팁 · ${esc(c.tip)}</div>
+ <div class="row"><a class="btn b1" href="#use/${c.id}">이 카드 꺼내기</a></div></div>`}
+const V={
+home(){const n=cards.length,m=missing(),cnt=x=>cards.filter(c=>c.comps.includes(x)).length,mx=Math.max(1,...NCS.map(cnt));return head('home','경험 카드를 한 장씩 쌓아 두면, 어디든 꺼내 써요','떠올리고, 쌓고, 꺼내 쓰는 세 걸음이면 돼요.')+`
+ <div class="row"><a class="btn b1" href="#interview">카드 만들기</a><a class="btn b2" href="#cards">${cards.some(c=>c.ex)?'예시 카드로 둘러보기':'카드 보관함 열기'}</a></div>
+ ${n?`<div class="stats"><div class="box stat"><b>${n}</b><span>경험 카드</span></div><div class="box stat"><b>${cards.filter(c=>/\d/.test(c.ach||'')).length}</b><span>숫자가 있는 업적</span></div><div class="box stat"><b>${5-m.length}<small> / 5</small></b><span>채운 역량</span></div></div>
+ <div class="two"><div class="box"><h2 class="h2">역량 지도</h2><p class="meta" style="margin:0">면접에서 묻는 역량마다 꺼낼 카드가 몇 장인지 보여 줘요.</p>
+  <div class="bars">${NCS.map(x=>{const k=cnt(x);return `<div class="bar${k?'':' zero'}"><span class="nm">${esc(cn(x))}</span><div class="tr"><div class="fl" style="width:${k/mx*100}%"></div></div><span class="n">${k?k+'장':`<a href="#interview/${encodeURIComponent(x)}">채우기</a>`}</span></div>`}).join('')}</div></div>
+  <div>${m.length?`<div class="warn"><img src="images/card-doc.png" alt=""><div><h3>빈 역량 ${m.length}개</h3><p>${m.map(cn).join(', ')}${josa(cn(m[m.length-1]),'을','를').slice(-1)} 물으면 꺼낼 카드가 없어요.</p><a class="btn b1" href="#interview/${encodeURIComponent(m[0])}">${esc(cn(m[0]))} 카드 만들기</a></div></div>`:''}
+  <div class="box"><div class="cmeta"><h2 class="h2">최근 쌓은 카드</h2><a href="#cards" style="font-weight:700;text-decoration:none">보관함 →</a></div><div class="mini">${[...cards].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3).map(c=>`<a href="#cards/${c.id}"><b>${esc(c.title)}</b><span class="meta">${esc(c.ach||c.where)}</span></a>`).join('')}</div></div></div></div>`
+ :`<div class="empty"><img src="images/empty-box.png" alt=""><div><h3>아직 카드가 없어요</h3><p>알바, 팀 과제, 시험 준비처럼 작은 경험도 한 장이 돼요. 한 줄만 적으면 함께 채워 갈게요.</p><a class="btn b1" href="#interview">첫 카드 만들기</a></div></div>`}
+ <h2 class="sec">이렇게 써요</h2>
+ <div class="steps"><div class="box step"><span class="num">1</span><b>떠올리기</b>AI가 묻는 말에 답하며 경험을 꺼내요</div><div class="box step"><span class="num">2</span><b>쌓기</b>업적·역량·조직적합도 세 칸의 카드로 남겨요</div><div class="box step"><span class="num">3</span><b>꺼내 쓰기</b>면접 질문과 자소서 문항에 맞는 카드를 골라 드려요</div></div>
+ <h2 class="sec">카드 한 장에 담기는 세 칸</h2><div class="steps">${T3.map(([k,t,d])=>`<div class="box tier3"><img src="images/tier-${k}.png" alt=""><div><b>${t}</b>${d}</div></div>`).join('')}</div>
+ `},
+interview(){const h=iv.comp?COMPQ[iv.comp]:iv.sit?HELP[iv.sit]:[];return head('interview','있었던 일을 한 줄만 적어 주세요','나머지는 함께 물어보며 채워 갈게요.')+`${iv.comp?`<div class="msg m1">${iv.comp} 카드를 만들어요. 아래 질문 중 떠오르는 것을 골라 보세요. <button class="linkbtn" id="clearComp">다른 경험 적기</button></div>`:''}
+ <div class="two"><div>
+ <details class="box helper"${iv.log.length?'':' open'}><summary class="sumhd"><img src="images/tap.png" alt=""><b>떠오르지 않으면 골라 보세요</b>${iv.log.length?' <span class="meta">다른 질문 보기</span>':''}</summary><div class="chips${iv.comp?' hide':''}">${Object.keys(HELP).map(k=>`<button class="chip" data-sit="${k}" aria-pressed="${iv.sit===k}">${k}</button>`).join('')}</div>
+ ${h.map(q=>`<button class="qbtn" style="width:100%;margin-top:6px" data-startq="${esc(q)}">${esc(q)}</button>`).join('')}</details>
+ <div class="box" style="margin-top:12px"><div class="prog" role="progressbar" aria-label="카드까지" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${Math.min(iv.stage,3)}"><span style="width:${Math.min(iv.stage,3)/3*100}%"></span></div><p class="meta" style="margin:0 0 10px">${iv.stage>=3?'카드를 만들 수 있어요. 더 적고 싶으면 이어서 적어도 돼요.':`세 번 답하면 카드가 돼요 · ${iv.stage}/3`}</p><div class="chat">${iv.log.map(l=>`<div class="bub ${l.who}">${esc(l.t)}</div>`).join('')||'<div class="bub ai">어떤 일이 있었나요? 한 줄이면 충분해요.</div>'}</div>
+ <div class="input"><textarea id="ivIn" aria-label="내 답" placeholder="예: 카페 알바에서 주문 줄이 길어 순서를 바꿨어요">${esc(iv.draft||'')}</textarea><button class="btn b1" id="send">보내기</button></div><p class="hint" id="ivHint" role="status"></p>
+ ${iv.stage>=3?'<div class="row" style="margin-top:10px"><button class="btn b1" id="make">이대로 카드 만들기</button></div>':''}</div>
+ </div><details class="box pv"${pvOpen()?' open':''}><summary><b>카드 미리보기</b> <span class="meta">세 칸 중 ${[iv.stage>=2,iv.stage>=1,iv.stage>=3].filter(Boolean).length}칸</span></summary><p class="meta">답할수록 세 칸이 채워져요.</p>
+ <div class="tier"><img src="images/tier-ach.png" alt=""><div><b>업적</b>${iv.log.filter(l=>l.who==='me')[1]?esc(iv.log.filter(l=>l.who==='me')[1].t):'—'}</div></div>
+ <div class="tier"><img src="images/tier-comp.png" alt=""><div><b>역량 (NCS)</b>${iv.stage>=1?`<span class="tag tg">${iv.comp||'문제해결능력'}</span>`:'—'}</div></div>
+ <div class="tier"><img src="images/tier-fit.png" alt=""><div><b>조직적합도</b>${iv.stage>=3?'고객 중심':'—'}</div></div></details></div>`},
+cards(){const m=missing(),c=cards.find(x=>x.id===open);if(open&&!c)open=null;return head('cards','내 경험 카드','역량별로 찾고, 비어 있는 역량은 한 장 더 채워 보세요.')+`
+ ${m.length?`<div class="msg m3">아직 '${cn(m[0])}' 카드가 없어요. 예를 들면 '${COMPQ[m[0]][0]}' <a href="#interview/${encodeURIComponent(m[0])}">이 역량 카드 만들기</a></div>`:''}
+ ${cards.length?`<div class="chips" role="group" aria-label="역량으로 찾기"><button class="chip" data-fc="" aria-pressed="${!fcomp}">전체 ${cards.length}</button>${NCS.map(x=>{const k=cards.filter(y=>y.comps.includes(x)).length;return `<button class="chip" data-fc="${x}" aria-pressed="${fcomp===x}">${esc(cn(x))} ${k}</button>`}).join('')}</div>`:''}
+ ${!cards.length?`<div class="empty"><img src="images/empty-box.png" alt=""><div><h3>보관함이 비어 있어요</h3><p>AI 인터뷰에서 경험 한 줄을 적으면 첫 카드가 생겨요.</p><a class="btn b1" href="#interview">카드 만들기</a></div></div>`:''}
+ <div class="two${c?' has-detail':''}"><div class="grid clist" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${(()=>{const l=cards.filter(y=>!fcomp||y.comps.includes(fcomp));return l.length?l.map(cardHTML).join(''):`<div class="empty" style="grid-column:1/-1"><img src="images/card-doc.png" alt=""><div><h3>'${esc(cn(fcomp))}' 카드가 아직 없어요</h3><p>예를 들면 '${esc(COMPQ[fcomp][0])}'</p><a class="btn b1" href="#interview/${encodeURIComponent(fcomp)}">이 역량 카드 만들기</a></div></div>`})()}</div>${c?detail(c):cards.length?'<div class="box meta">카드를 누르면 여기에서 자세히 볼 수 있어요.</div>':''}</div>`},
+use(){return head('use','활용하기','쌓아 둔 카드를 면접과 자소서에 꺼내 써요.')+`<div class="row placer"><span class="meta">지원하는 곳</span><div class="seg" role="group" aria-label="지원하는 곳">${placeBtns('공공기관 (NCS)','사기업')}</div></div>
+ <div class="sub2" role="tablist"><button role="tab" data-ut="iv" aria-selected="${useTab==='iv'}"><img src="images/interview.png" alt="">면접 준비</button><button role="tab" data-ut="es" aria-selected="${useTab==='es'}"><img src="images/essay.png" alt="">자소서</button></div>
+ ${useTab==='iv'?ivPrep():essay()}`},
+records(){if(acct.kind!=='user')return head('records','내 기록','로그인하고 만든 카드와 담아 둔 결과를 모아 봐요.')+`<div class="empty"><img src="images/private.png" alt=""><div><h3>로그인하면 나만 보는 기록이 생겨요</h3><p>로그인 없이 쓰면 어디에도 남지 않아요.</p><button class="btn b1" data-gateopen="login">로그인하기</button></div></div>`;
+ const KN={card:'카드',answer:'면접 답변',draft:'자소서 초안'};
+ const items=[...cards.map(c=>({k:'card',id:c.id,t:c.title,at:c.at||0})),...saved].sort((a,b)=>b.at-a.at);const f=items.filter(x=>recF==='all'||x.k===recF);
+ return head('records','내 기록',`${esc(acct.id)}님이 만든 카드와 담아 둔 결과예요. 나만 볼 수 있어요.`)+`<div class="chips" role="group" aria-label="기록 종류">${[['all','전체'],['card','카드'],['answer','면접 답변'],['draft','자소서 초안']].map(([k,n])=>`<button class="chip" data-recf="${k}" aria-pressed="${recF===k}">${n} ${k==='all'?items.length:items.filter(x=>x.k===k).length}</button>`).join('')}</div>
+ ${f.length?f.map(x=>`<div class="box rec"><div class="cmeta"><span class="tag tb">${KN[x.k]}</span><span class="meta">${x.at?new Date(x.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'예시 카드'}</span></div><b>${esc(x.t)}</b>${x.text?`<details><summary>열어 보기</summary><div class="answer" style="margin-top:8px">${esc(x.text)}</div></details>`:''}<div class="row" style="margin-top:8px">${x.k==='card'?`<a class="btn b2" href="#cards/${x.id}">열어 보기</a>`:''}<button class="btn b2 danger" data-del="${x.k}" data-id="${x.id}">지우기</button></div></div>`).join('')
+  :`<div class="empty"><img src="images/empty-box.png" alt=""><div><h3>${recF==='all'?'아직 기록이 없어요':'이 종류의 기록이 아직 없어요'}</h3><p style="margin:0">면접 준비나 자소서 결과에서 「내 기록에 담기」를 눌러 보세요.</p></div></div>`}
+ <p class="meta">지운 기록은 되돌릴 수 없어요.</p>`}
+};
+function placeBtns(a,b){return `<button data-place="public" aria-pressed="${place==='public'}">${a}</button><button data-place="private" aria-pressed="${place==='private'}">${b}</button>`}
+function cardFor(i){return (alt[i]&&cards.find(c=>c.id===alt[i]))||pick(QS[i].c)}
+/* ---------- 로그인 고르기 (화면 시안: 아이디·비밀번호를 어디에도 보내거나 저장하지 않아요) ---------- */
+let gateStep='choose',gateMode='login';
+const RESERVED=/^(admin|administrator|root|manager|master|system|sysop|operator|support|staff|official|careercard)/;
+function gateInert(on){['header','main','#status'].forEach(q=>{const el=$(q);if(el)el.inert=on})}
+function openGate(step){gateStep=step||'choose';if(step==='login')gateMode='login';$('#gate').hidden=false;gateInert(true);renderGate()}
+function closeGate(){$('#gate').hidden=true;gateInert(false);$('#gateBox').innerHTML=''}
+function renderGate(){const b=$('#gateBox');
+ if(gateStep==='choose'){b.innerHTML=`<h2 id="gateT">어떻게 쓸까요?</h2><p>언제든 위쪽에서 바꿀 수 있어요.</p>
+  <button class="gopt" data-gate="guest"><div><b>로그인 없이 쓰기</b><span>바로 시작해요. 기록은 남지 않고, 새로고침하면 사라져요.</span></div><img src="images/tap.png" alt=""></button>
+  <button class="gopt" data-gate="login"><div><b>로그인하고 쓰기</b><span>만든 카드와 담아 둔 결과가 '내 기록'에 남아 다시 보고 지울 수 있어요. 나만 볼 수 있어요.</span></div><img src="images/private.png" alt=""></button>`;setTimeout(()=>{const x=$('.gopt');x&&x.focus()},0);return}
+ const su=gateMode==='signup';
+ b.innerHTML=`<h2 id="gateT">${su?'가입하기':'로그인하기'}</h2><p>${su?'아이디와 비밀번호만 받아요. 이름·이메일은 받지 않아요.':'가입한 아이디와 비밀번호를 넣어 주세요.'}</p>
+  <form class="gform" id="gateForm" novalidate><label>아이디<input id="gId" autocomplete="username" maxlength="20" placeholder="영문 소문자·숫자 4~20자"></label>
+  <label>비밀번호<input id="gPw" type="password" autocomplete="${su?'new-password':'current-password'}" maxlength="200" placeholder="${su?'8자 이상':''}"></label>
+  <p class="err" id="gErr" role="alert"></p><button class="btn b1" type="submit">${su?'가입하고 시작하기':'로그인'}</button>
+  <div class="row" style="margin-top:8px"><button type="button" class="linkbtn" data-gate="${su?'login':'signup'}">${su?'이미 가입했어요 · 로그인':'처음이에요 · 가입하기'}</button><button type="button" class="linkbtn" data-gate="back">뒤로</button></div>
+  <p class="gnote">로그인 없이 쓴 내용은 옮겨지지 않아요. 이 화면은 시안이라 아이디·비밀번호를 어디에도 보내거나 저장하지 않아요. 실제 가입은 커리어 카드 서비스에서 해요.</p></form>`;
+ setTimeout(()=>{const x=$('#gId');x&&x.focus()},0)}
+function renderWho(){const w=$('#who'),st=$('#status');$('#navRec').hidden=acct.kind!=='user';
+ w.innerHTML=acct.kind==='user'?`<span><b>${esc(acct.id)}</b>님</span><button class="wb" data-logout>로그아웃</button>`:`<button class="wb" data-gateopen="login">로그인하기</button>`;
+ st.hidden=acct.kind!=='guest';st.innerHTML=acct.kind==='guest'?'<div>로그인 없이 쓰는 중이에요. 기록은 어디에도 남지 않고, 새로고침하면 사라져요. <button class="linkbtn" data-gateopen="login">로그인하기</button></div>':''}
+document.addEventListener('submit',e=>{if(e.target.id!=='gateForm')return;e.preventDefault();
+ const id=$('#gId').value.trim().toLowerCase(),pw=$('#gPw'),er=$('#gErr');const n=pw.value.length;pw.value='';
+ if(!/^[a-z0-9]{4,20}$/.test(id)){er.textContent='아이디는 영문 소문자와 숫자로 4~20자예요.';$('#gId').focus();return}
+ if(gateMode==='signup'&&RESERVED.test(id.replace(/0/g,'o').replace(/1/g,'i'))){er.textContent='관리자나 운영자로 오해할 수 있는 아이디(admin, manager, system 등)는 쓸 수 없어요. 다른 아이디를 골라 주세요.';$('#gId').focus();return}
+ if(n<8){er.textContent='비밀번호는 8자 이상이에요.';pw.focus();return}
+ acct={kind:'user',id};closeGate();renderWho();render(1);toast(`${id}님, 반가워요. 만든 카드와 담아 둔 결과가 내 기록에 남아요.`)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gate').hidden){if(gateStep==='choose'){acct={kind:'guest',id:''};closeGate();renderWho()}else{gateStep='choose';renderGate()}}});
+function pick(comp){const u=cards.find(c=>c.id===useCard&&c.comps.includes(comp));return u||cards.find(c=>c.comps.includes(comp))}
+/* ---------- 결과 화면의 AI 추천 ----------
+   설정: config.js 한 곳 (window.CC_CONFIG.ai, 지금은 mode 'none' = 연결 안 함)
+   고정 지시: prompts/system-prompt.md (역할, 받은 카드 안에서만 고르기, 코치 말투, 답 형식)
+   요청: {task:'interview'|'essay', version:1, question, askedComp, job, compList, max, rulePick,
+          cards:[{id,title,where,ach,comps,fit,s,a,r}]}
+   답:   {comp, picks:[{id, reason, link, tip}], message}
+   - cards 안의 id, compList 안의 comp만 인정해요. 답을 못 받거나 형식이 틀리면 규칙 추천을 보여 줘요. */
+const AI={},aiSel={};let sysText=null;
+const E=c=>Object.assign(new Error(c),{code:c});
+const clip=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t};
+function cfg(){const c=(window.CC_CONFIG&&window.CC_CONFIG.ai)||{};const ep=typeof c.endpoint==='string'?c.endpoint.trim():'';
+ return{mode:c.mode==='claude'?'claude':c.mode==='server'&&ep?'server':'none',endpoint:ep,path:c.systemPromptPath||'prompts/system-prompt.md',
+  max:Math.min(3,Math.max(1,Math.round(+c.maxPicks)||2)),timeout:Math.max(3000,+c.timeoutMs||20000)}}
+async function sysPrompt(path){if(sysText==null){const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw E('noprompt');sysText=(await r.text()).replace(/<!--[\s\S]*?-->/g,'').trim()}return sysText}
+function buildReq(task,question,askedComp){return{task,version:1,question,askedComp,place,job:'',compList:NCS,max:cfg().max,rulePick:(pick(askedComp)||{}).id||null,
+ cards:cards.map(c=>({id:c.id,title:c.title,where:c.where,ach:c.ach,comps:c.comps,fit:c.fit,s:c.s,a:c.a,r:c.r}))}}
+async function callAI(req){const C=cfg();if(C.mode==='none')throw E('off');const sys=await sysPrompt(C.path);
+ const ask=C.mode==='server'
+  ?fetch(C.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:sys,request:req})}).then(r=>{if(!r.ok)throw E('server');return r.json()})
+  :(async()=>{if(!(window.claude&&window.claude.use))throw E('noai');const S=await window.claude.use('sample');const prompt=sys+'\n\n[요청]\n'+JSON.stringify(req);
+    try{return await S.json(prompt,{cache:false})}catch(e){if(e&&e.code)throw e;const t=(await S(prompt,{cache:false})).text;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}})();
+ let tm;try{return await Promise.race([ask,new Promise((_,no)=>{tm=setTimeout(()=>no(E('timeout')),C.timeout)})])}finally{clearTimeout(tm)}}
+function checkAns(a,req){if(!a||typeof a!=='object'||!Array.isArray(a.picks))throw E('format');
+ const ids=new Set(req.cards.map(c=>c.id)),seen=new Set();
+ const picks=a.picks.filter(x=>x&&ids.has(x.id)&&!seen.has(x.id)&&seen.add(x.id)).slice(0,req.max).map(x=>({id:x.id,reason:clip(x.reason,140),link:clip(x.link,110),tip:clip(x.tip,90)}));
+ if(a.picks.length&&!picks.length)throw E('format');   // 목록에 없는 카드만 골랐으면 믿지 않아요
+ return{comp:NCS.includes(a.comp)?a.comp:req.askedComp,picks,message:clip(a.message,160)}}
+const failWhy=e=>(e&&e.code==='noai'?'이 화면에서는 AI를 쓸 수 없어요(claude.ai에서 열면 AI가 골라요).'
+ :e&&e.code==='timeout'?'AI 답이 늦어지고 있어요.':e&&e.code==='format'?'AI 답의 형식이 맞지 않았어요.':'AI가 답하지 못했어요.')+' 규칙으로 고른 결과를 보여 드려요.';
+const aiKey=(task,q)=>task+'|'+place+'|'+q+'|'+cards.map(c=>c.id).join(',');
+function curKey(){return useTab==='iv'?(QS[ivQ]?aiKey('interview',QS[ivQ].q):''):(es.res?aiKey('essay',es.res.q):'')}
+function ensureAI(task,q,comp){const k=aiKey(task,q);if(AI[k])return AI[k];
+ if(cfg().mode==='none')return AI[k]={state:'rule',why:"AI 추천은 지금 '연결 안 함' 상태예요. 규칙으로 고른 결과를 보여 드려요."};
+ const req=buildReq(task,q,comp);AI[k]={state:'busy'};
+ callAI(req).then(a=>{AI[k]={state:'ai',data:checkAns(a,req)}}).catch(e=>{AI[k]={state:'fail',why:failWhy(e)}}).finally(()=>{if(curKey()===k&&location.hash.startsWith('#use'))render(1)});
+ return AI[k]}
+function aiBox(k,a,picks,c){
+ if(a.state==='rule')return `<div class="aibox"><span class="tag tb">규칙 추천</span> <span class="meta">${a.why}</span></div>`;
+ if(a.state==='busy')return `<div class="aibox busy ccload" role="status"><img src="images/load-cards.png" alt=""><div><b>AI가 꺼낼 카드를 고르고 있어요</b><br><span class="meta">그동안 규칙으로 고른 결과를 먼저 보여 드려요. 숫자는 카드에 적힌 것만 써요.</span></div></div>`;
+ if(a.state==='fail')return `<div class="aibox" role="status"><span class="tag to">규칙 추천</span> ${a.why} <button class="linkbtn" data-airetry="${esc(k)}">AI에게 다시 묻기</button></div>`;
+ return `<div class="aibox ai"><div class="aihead"><img src="images/ai-list.png" alt=""><span class="tag tg">AI 추천</span></div> ${esc(a.data.message||'')}
+  ${picks.map((x,i)=>{const cc=cards.find(y=>y.id===x.id);return `<button class="aipick" data-aisel="${esc(k)}" data-id="${x.id}" aria-pressed="${!!c&&c.id===x.id}"><b>꺼낼 카드 ${i+1} · ${esc(cc.title)}</b><span>${esc(x.reason)}</span></button>`}).join('')}</div>`}
+function result(task,q,ruleComp,ruleCard){const k=aiKey(task,q),a=ensureAI(task,q,ruleComp);
+ let comp=ruleComp,c=ruleCard!==undefined?ruleCard:pick(ruleComp),link=c&&c.link,tip=c&&c.tip,picks=[],msg='';
+ if(a.state==='ai'){comp=a.data.comp;picks=a.data.picks;msg=a.data.message;const sel=picks.find(x=>x.id===aiSel[k])||picks[0];
+  c=sel?cards.find(x=>x.id===sel.id):null;link=(sel&&sel.link)||(c&&c.link);tip=(sel&&sel.tip)||(c&&c.tip)}
+ const head=aiBox(k,a,picks,c);
+ if(!c)return head+`<div class="empty"><img src="images/card-doc.png" alt=""><div><h3>꺼낼 카드가 아직 없어요</h3><p style="margin:0">${task==='interview'?'이 질문에 꺼낼 카드가 아직 없어요.':`이 문항은 ${josa(cn(comp),'을','를')} 물어요. 이어지는 카드가 아직 없어 '보완 필요'로 표시해 둘게요.`} ${a.state==='ai'&&msg?esc(msg):`${cn(comp)} 맞춤 질문으로 한 장 만들어 볼까요?`}</p><a class="btn b1" href="#interview/${encodeURIComponent(comp)}" style="margin-top:10px">이 역량 카드 만들기</a></div></div>`;
+ const tipH=tip?`<div class="msg m3">보완 팁 · ${esc(tip)}</div>`:'';
+ let dupH='';if(task==='interview'){const o=QS.filter((x,j)=>j!==ivQ&&(cardFor(j)||{}).id===c.id);
+  if(o.length){const used=QS.map((x,j)=>j!==ivQ&&(cardFor(j)||{}).id).filter(Boolean);const al=cards.find(y=>y.id!==c.id&&y.comps.includes(comp)&&!used.includes(y.id))||cards.find(y=>y.id!==c.id&&y.comps.includes(comp));
+   dupH=`<div class="msg m3"><b>중복 알림</b> '${esc(c.title)}' 카드를 다른 질문(${o.map(x=>`'${esc(x.q)}'`).join(', ')})에도 꺼내요. 같은 경험만 되풀이하면 경험 폭이 좁아 보일 수 있어요. ${al?`<button class="linkbtn" data-alt="${ivQ}" data-id="${al.id}">'${esc(al.title)}' 카드로 바꾸기</button>`:`<a href="#interview/${encodeURIComponent(comp)}">이 역량 카드 한 장 더 만들기</a>`}</div>`}}
+ const saveB=(kind,text)=>`<button class="btn b2" data-save="${kind}" data-title="${esc(q)}" data-text="${esc(text)}">내 기록에 담기</button>`;
+ if(task==='interview')return head+dupH+`<div class="box"><div class="meta">이 질문은 ${josa(cn(comp),'을','를')} 봐요.</div><h3 style="margin:4px 0">꺼낼 카드: ${esc(c.title)}</h3>
+ <div class="msg m2"><b>직무와 잇는 한 줄</b><br>${esc(link)}</div>
+ <p class="lbl">1분 답변 <span class="meta">카드 내용으로만 만들었어요</span></p><div class="answer" id="ans">${esc(c.s)}. ${esc(c.a)}. 그 결과 ${esc(c.r)}.</div>
+ <p class="lbl">꼬리질문</p><ul class="follow">${c.follow.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${tipH}
+ <div class="row"><button class="btn b1" data-done="답변을 복사했어요." data-copy="${esc(c.s+'. '+c.a+'. 그 결과 '+c.r+'.')}">답변 복사하기</button>${saveB('answer',c.s+'. '+c.a+'. 그 결과 '+c.r+'.')}</div></div>`;
+ const draft=`${c.s}. 저는 ${c.a}. 그 결과 ${c.r}. 이 경험을 살려 맡은 일을 더 낫게 바꾸겠습니다.`;
+ return head+`<div class="box"><div class="meta">이 문항은 ${josa(cn(comp),'을','를')} 물어요.</div><h3 style="margin:4px 0">맞는 카드: ${esc(c.title)}</h3>
+ <div class="msg m2"><b>직무와 잇는 한 줄</b><br>${esc(link)}</div><p class="lbl">초안 <span class="meta">카드에 없는 내용은 넣지 않았어요</span></p><div class="answer" id="ans">${esc(draft)}</div>${countHTML(draft)}${tipH}
+ <div class="row"><button class="btn b1" data-done="초안을 복사했어요." data-copy="${esc(draft)}">초안 복사하기</button>${saveB('draft',draft)}</div></div>`}
+function countHTML(t){const L=t.length,lim=+es.lim||0;return `<p class="count${lim&&L>lim?' over':''}" aria-live="polite">공백 포함 ${L}자 · 공백 제외 ${t.replace(/\s/g,'').length}자${lim?(L>lim?` · 제한보다 ${L-lim}자 길어요. 상황 문장을 줄여 보세요.`:` · 제한 ${lim}자까지 ${lim-L}자 남았어요. 카드에 적힌 숫자나 배운 점을 더해 채워 보세요.`):''}</p>`}
+function ivPrep(){const q=QS[ivQ],uc=cards.find(x=>x.id===useCard);return `${uc?`<div class="msg m1">'${esc(uc.title)}' 카드로 답할 수 있는 질문에 표시했어요.</div>`:''}<div class="two"><div class="qlist">${QS.map((x,i)=>`<button class="qbtn" data-q="${i}" aria-pressed="${ivQ===i}">${esc(x.q)}${uc&&uc.comps.includes(x.c)?'<br><span class="tag tg">이 카드로 답할 수 있어요</span>':''}</button>`).join('')}</div>
+ <div>${!q?'<div class="empty"><img src="images/interview.png" alt=""><div><h3>면접 질문을 하나 골라 보세요</h3><p style="margin:0">묻는 역량과 꺼낼 카드, 1분 답변과 꼬리질문을 보여 드려요.</p></div></div>':result('interview',q.q,q.c,cardFor(ivQ)||null)}</div></div>
+ <div class="box" style="margin-top:16px"><b>질문-카드 연결표</b> <span class="meta">면접 전날 한 장으로 보기</span>
+ <table class="ct"><thead><tr><th>질문</th><th>묻는 역량</th><th>꺼낼 카드</th></tr></thead><tbody>${QS.map((x,i)=>{const c=cardFor(i),d=c&&QS.some((y,j)=>j!==i&&(cardFor(j)||{}).id===c.id);
+  return `<tr aria-current="${ivQ===i}"><td>${esc(x.q)}</td><td>${esc(cn(x.c))}</td><td>${c?esc(c.title)+(d?' <span class="tag to">중복</span>':''):`<span class="tag to">빈 역량</span> <a href="#interview/${encodeURIComponent(x.c)}">카드 만들기</a>`}</td></tr>`}).join('')}</tbody></table></div>`}
+const KW=[[/갈등|협업|팀워크|함께/,'대인관계능력'],[/개선|문제|해결|바꾼/,'문제해결능력'],[/소통|설명|설득|전달/,'의사소통능력'],[/시간|일정|자원|마감/,'자원관리능력'],[/윤리|원칙|정직|책임/,'직업윤리']];
+function essay(){const r=es.res;return `<div class="two"><div class="box"><b>자소서 문항</b><textarea class="big" id="esIn" placeholder="예: 기존 방식을 개선해 성과를 낸 경험을 적어 주세요">${esc(es.text)}</textarea><input class="lim" id="esLim" type="number" inputmode="numeric" min="100" step="50" placeholder="글자 수 제한 (선택, 예: 700)" aria-label="글자 수 제한" value="${esc(es.lim||'')}">
+ <div class="row" style="margin-top:10px"><button class="btn b1" id="esGo">문항 분석하기</button></div><p class="hint" id="esHint" role="status"></p></div>
+ <div>${!r?'<div class="empty"><img src="images/essay.png" alt=""><div><h3>문항을 붙여 넣어 보세요</h3><p style="margin:0">묻는 역량과 맞는 카드, 직무와 잇는 한 줄, 카드 내용으로만 쓴 초안을 보여 드려요.</p></div></div>':result('essay',r.q,r.comp)}</div></div>`}
+function route(){const [p,a]=(location.hash||'#home').slice(1).split('/');const arg=a?decodeURIComponent(a):'';
+ if(p==='cards'){if((arg||null)!==open)more=false;open=arg||null}
+ if(p==='use'&&arg){useCard=arg;useTab='iv';const c=cards.find(x=>x.id===arg);const i=c?QS.findIndex(x=>c.comps.includes(x.c)):-1;if(i>=0)ivQ=i}
+ if(p==='interview'&&arg&&COMPQ[arg]&&iv.comp!==arg)iv={sit:'',comp:arg,log:[],stage:0};
+ render()}
+function pvOpen(){return matchMedia('(min-width:768px)').matches}
+function focusIn(){const e=$('#ivIn');if(e){e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})}}
+function render(keep){const p=(location.hash||'#home').slice(1).split('/')[0];const v=V[p]?p:'home';if(v!==lastPage){helpOpen=null;more=false;lastPage=v}
+ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const y=scrollY;$('#app').innerHTML=V[v]();scrollTo(0,keep?y:0)}
+addEventListener('hashchange',route);
+document.addEventListener('input',e=>{if(e.target.id==='esIn')es.text=e.target.value;if(e.target.id==='esLim'){es.lim=e.target.value;const a=$('#ans'),k=$('.count');if(a&&k)k.outerHTML=countHTML(a.textContent)}if(e.target.id==='ivIn')iv.draft=e.target.value});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.help){helpOpen=helpOpen===d.help?null:d.help;render(1);return}
+ if(d.gate){if(d.gate==='guest'){acct={kind:'guest',id:''};closeGate();renderWho();render(1)}else if(d.gate==='back'){gateStep='choose';renderGate()}else{gateMode=d.gate;gateStep='form';renderGate()}return}
+ if(d.gateopen!==undefined){openGate(d.gateopen||'choose');return}
+ if(d.logout!==undefined){acct={kind:'guest',id:''};saved=[];renderWho();toast('로그아웃했어요. 지금부터는 기록이 남지 않아요.');if(location.hash.startsWith('#records'))location.hash='#home';else render(1);return}
+ if(d.place){place=d.place;render(1);return}
+ if(d.fc!==undefined){fcomp=d.fc;render(1);return}
+ if(d.more!==undefined){more=!more;render(1);return}
+ if(d.alt){alt[d.alt]=d.id;render(1);toast('다른 카드로 바꿨어요.');return}
+ if(d.recf){recF=d.recf;render(1);return}
+ if(d.save){if(acct.kind!=='user'){toast('로그인하면 내 기록에 담아 둘 수 있어요.');openGate('login');return}
+  saved.unshift({k:d.save,id:'s'+Date.now(),t:d.title,text:d.text,at:Date.now()});toast('내 기록에 담았어요.');return}
+ if(d.del){const x=d.del==='card'?cards.find(c=>c.id===d.id):saved.find(r=>r.id===d.id);if(!x)return;
+  if(!confirm(`'${d.del==='card'?x.title:x.t}' 기록을 지울까요? 지우면 되돌릴 수 없어요.`))return;
+  if(d.del==='card'){cards=cards.filter(c=>c.id!==d.id);if(open===d.id)open=null;for(const k in alt)if(alt[k]===d.id)delete alt[k]}else saved=saved.filter(r=>r.id!==d.id);render(1);toast('지웠어요.');return}
+ if(d.sit){iv.sit=d.sit;render(1)}
+ else if(d.startq){iv={sit:iv.sit,comp:iv.comp,log:[{who:'ai',t:d.startq}],stage:0};render(1);focusIn()}
+ else if(t.id==='clearComp'){iv.comp='';history.replaceState(null,'','#interview');render(1)}
+ else if(t.id==='send'){const v=$('#ivIn').value.trim();if(!v){$('#ivHint').textContent='한 줄만 적어 주세요. 정확하지 않아도 괜찮아요.';$('#ivIn').focus();return}iv.draft='';iv.log.push({who:'me',t:v});iv.stage++;
+  const next=['그 전과 후에 무엇이 달라졌나요? 대략적인 숫자도 좋아요.','그 일에서 내가 맡은 부분은 어디까지였나요?','좋아요. 이대로 카드를 만들 수 있어요.'];iv.log.push({who:'ai',t:next[Math.min(iv.stage-1,2)]});render(1);focusIn()}
+ else if(t.id==='make'){const me=iv.log.filter(l=>l.who==='me');cards.unshift({id:'n'+Date.now(),at:Date.now(),con:'주도',est:/쯤|정도|대략|가량|안팎|약\s?\d/.test(me[1]?me[1].t:''),title:me[0].t.slice(0,30),where:'내가 만든 카드',ach:me[1]?me[1].t:'',comps:[iv.comp||'문제해결능력'],fit:'고객 중심',tip:'숫자를 하나만 더 적으면 더 또렷해져요.',s:me[0].t,a:me[2]?me[2].t:'',r:me[1]?me[1].t:'',link:'이 경험이 지원하는 직무와 어떻게 이어지는지 함께 찾아볼게요.',follow:['그 일을 다시 한다면 무엇을 바꾸고 싶나요?']});
+  iv={sit:'',comp:'',log:[],stage:0};toast(acct.kind==='user'?'카드 한 장을 쌓았어요. 내 기록에도 남았어요.':'카드 한 장을 쌓았어요. 면접과 자소서에서 바로 꺼내 쓸 수 있어요.');location.hash='#cards'}
+ else if(d.ut){useTab=d.ut;render(1)}
+ else if(d.q){ivQ=+d.q;render(1);if(!pvOpen())$('.two>div:last-child').scrollIntoView({behavior:'smooth'})}
+ else if(t.id==='esGo'){es.text=$('#esIn').value.trim();if(!es.text){$('#esHint').textContent='문항을 붙여 넣어 주세요.';$('#esIn').focus();return}const k=KW.find(([re])=>re.test(es.text));const comp=k?k[1]:'문제해결능력';es.res={comp,q:es.text};render(1)}
+ else if(d.airetry){delete AI[d.airetry];render(1)}
+ else if(d.aisel){aiSel[d.aisel]=d.id;render(1)}
+ else if(d.copy){const ok=()=>toast(`${t.dataset.done||'복사했어요.'} 공백 포함 ${d.copy.length}자 · 공백 제외 ${d.copy.replace(/\s/g,'').length}자, 지원서 칸에 붙여 넣으세요.`,'copy-done'),no=()=>{const a=$('#ans');if(a){const r=document.createRange();r.selectNodeContents(a);getSelection().removeAllRanges();getSelection().addRange(r)}toast('복사하지 못했어요. 선택된 글을 길게 눌러 복사해 주세요.')};
+  navigator.clipboard?navigator.clipboard.writeText(d.copy).then(ok,no):no()}
+});
+renderWho();route();openGate();
+</script>
+</body></html>
