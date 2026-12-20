@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d3a8a">
 <title>커리어 카드</title>
 <meta name="claude:search" content="경험을 업적, 역량, 조직적합도 세 단계 지표로 정리해 카드로 모아 두는 커리어 관리 웹앱입니다. 홈에서 NCS 직업기초능력별 카드 수와 빈 역량을 보고, 카드 보관함에서 경험 카드를 만들고 고르고 필터링합니다. AI 인터뷰에서 경험을 줄글로 적으면 AI가 상황·행동·결과와 성과 지표를 정리하고 추가 질문으로 카드를 완성합니다. 활용하기에서 채용 공고와 핵심가치를 넣으면 공고 요구와 내 카드를 대조하고 지원동기 초안을 써 주며, 자소서 문항이나 면접 질문을 넣으면 AI가 질문 의도와 요구 역량을 분석해 맞는 카드를 근거와 함께 추천하고, 자소서 초안이나 1분 답변과 예상 꼬리질문을 만들어 줍니다. 흰 바탕에 남색 포인트의 깔끔한 업무 도구 화면이며, 경력 포트폴리오, 성과 기록장, 이력서 관리 도구와 비슷합니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -118,7 +119,7 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .edre{display:block;margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--tint);font-size:14px}
 .fol .badge{margin-right:6px}
 .rc{margin-bottom:16px}.rc summary{cursor:pointer}.rcform{display:grid;gap:6px;margin-top:12px}.rcform .row{margin-top:6px}
-.tgs{display:flex;flex-wrap:wrap;gap:6px}.tg{font:inherit;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer}
+.tgs{display:flex;flex-wrap:wrap;gap:6px}.tg{font:inherit;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer}
 .tg[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .rcload{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font-size:15px}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--navy);animation:rcspin .8s linear infinite;flex:none}
@@ -127,7 +128,7 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 @keyframes rcsk{from{background-position:100% 0}to{background-position:-100% 0}}
 /* 카드를 고르는 로딩 화면 */
 .ccload{display:flex;gap:16px;align-items:center;margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
-.ccdeck{position:relative;width:84px;height:84px;flex:none;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.ccdeck{position:relative;width:84px;height:84px;flex:none;border-radius:16px;background:light-dark(transparent,#dfe7fb);display:grid;place-items:center;overflow:hidden}
 .ccdeck img{width:72px;height:72px;animation:ccscan 2.4s ease-in-out infinite}
 .ccdeck::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(232,238,252,.9) 50%,transparent 70%);background-size:250% 100%;animation:ccshine 2.4s linear infinite}
 @keyframes ccscan{0%,100%{transform:translate(-4px,0) rotate(-3deg)}50%{transform:translate(4px,-2px) rotate(3deg)}}
@@ -143,7 +144,7 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .feat-flow{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:12px;align-items:start;margin:18px 0 0}
 .feat-flow figure{margin:0}
 .feat-flow figcaption{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px;font-size:15px}
-.feat-flow figcaption img{width:32px;height:32px;border-radius:8px;background:#fff;flex:none}
+.feat-flow figcaption img{width:32px;height:32px;border-radius:8px;background:light-dark(transparent,#dfe7fb);flex:none}
 .shotbox{position:relative;max-height:250px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
 .shotbox img{display:block;width:100%;height:auto}
 .shotbox:not(.tall)::after{display:none}
@@ -151,7 +152,7 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .feat-arrow{align-self:center;justify-self:center;font-size:22px;color:var(--navy);margin-top:30px}
 .feat-foot{margin-top:16px;gap:12px}
 .feat-mini{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;flex:1 1 280px}
-.feat-mini img{width:32px;height:32px;border-radius:8px;background:#fff;flex:none}
+.feat-mini img{width:32px;height:32px;border-radius:8px;background:light-dark(transparent,#dfe7fb);flex:none}
 @media(max-width:760px){.feat-flow{grid-template-columns:minmax(0,1fr)}.feat-arrow{transform:rotate(90deg);margin:0}.shotbox{max-height:220px}}
 .empty h2,.feat-head h2,.feat-head p,.empty p,#homeTitle,.head p,nav a,.t3 span,.feat-flow figcaption,.feat-mini{word-break:keep-all}
 .empty>.t3{grid-column:1/-1;margin:0}
@@ -206,7 +207,7 @@ nav a[hidden]{display:none}
 .helpbox details[open] summary::before{content:"−"}
 .helpbox details p{margin:6px 0 0 22px;color:var(--mut);word-break:keep-all}
 .helpbox details a{margin-left:22px;margin-top:8px;display:inline-block;font-weight:700;color:var(--navy)}
-.emptyimg{display:block;width:96px;height:96px;margin:0 auto 12px;border-radius:20px;background:#fff}
+.emptyimg{display:block;width:96px;height:96px;margin:0 auto 12px;border-radius:20px;background:light-dark(transparent,#dfe7fb)}
 .copyall{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--tint)}
 .copyall .note{margin:0;flex:1 1 220px}
 @media (prefers-reduced-motion:reduce){.spin,.skel i,.ccdeck img,.ccdeck::after{animation:none}}
@@ -291,7 +292,7 @@ legend{font-weight:800;padding:0 6px}
 .t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0;padding:0;list-style:none}
 .t3 li{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 10px}
 .t3.sm li{flex-direction:row;text-align:left}
-.t3 img{width:56px;height:56px;flex:none;border-radius:12px;background:#fff}
+.t3 img{width:56px;height:56px;flex:none;border-radius:12px;background:light-dark(transparent,#dfe7fb)}
 .t3 b{display:block;font-size:15px;color:var(--navy)}.t3 span{font-size:13px;color:var(--mut);line-height:1.45}
 .t3.sm{margin:0 0 10px}.t3.sm img{width:36px;height:36px;border-radius:9px}.t3.sm li{padding:8px}.t3.sm span{font-size:12px}
 @media(max-width:600px){.t3{grid-template-columns:minmax(0,1fr)}.t3 li{flex-direction:row;text-align:left;padding:10px}.t3 img{width:44px;height:44px}}
@@ -302,6 +303,35 @@ legend{font-weight:800;padding:0 6px}
 .sample{font-size:13px;color:var(--mut);margin-top:12px}
 @media(max-width:860px){.grid2,.chat,.use,.empty,.tiers{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters input{grid-column:1/-1}.stack3{display:none}.f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}nav{margin-left:0;width:100%}nav a{flex:1;justify-content:center;padding:8px 4px;white-space:nowrap;font-size:15px}.f2,.f4,.f4.f3{grid-template-columns:minmax(0,1fr)}.dyn .r,.dyn .r.c3,.dyn .r.c2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dyn .r input[type=text]{grid-column:1/-1}.top .in{padding-bottom:8px}}
+/* 시안 v8에서 옮김 */
+.top :focus-visible{outline-color:#f0a37a}
+nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;flex:none}
+.ic{border-radius:10px;background:light-dark(transparent,#dfe7fb)}
+.airow{display:flex;gap:8px;align-items:flex-end;max-width:92%}.airow>img{width:34px;height:34px;flex:none;border-radius:50%;background:light-dark(transparent,#dfe7fb)}.airow .msg{max-width:none}
+.subtabs button img,.seg button img{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
+:root:not([data-theme=dark]) .seg button[aria-pressed=true] img{filter:brightness(0) invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true] img{filter:brightness(0)}}
+:root[data-theme=dark] .seg button[aria-pressed=true] img{filter:brightness(0)}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.steps3 .panel{display:flex;flex-direction:column;gap:6px}
+.sth{display:flex;align-items:center;gap:10px}.sth img{width:52px;height:52px}.sth b{width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--on);display:grid;place-items:center;font-size:14px}
+.bar .fill{font-size:13px;font-weight:700;color:var(--navy);text-decoration:none;white-space:nowrap}
+.warnbox .wimg{float:right;width:72px;height:72px;margin:0 0 8px 12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:30;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;display:none;align-items:center;gap:10px;max-width:min(92vw,520px);box-shadow:0 8px 24px #0003}
+.toast img{width:28px;height:28px;flex:none;background:#fff;border-radius:6px}
+.ctab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.ctab th,.ctab td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.ctab th{font-size:13px;color:var(--mut)}
+.rtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--navy);margin-right:6px}
+.gopt img{width:48px;height:48px;display:block;margin-bottom:6px}
+@media(max-width:767px){
+ .top nav{position:fixed;left:0;right:0;bottom:0;margin:0;width:auto;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;z-index:10;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px #1d3a8a12}
+ .top nav a{color:var(--mut);opacity:1;border-radius:0;flex-direction:column;justify-content:center;gap:2px;min-height:60px;padding:6px 0;font-size:12px;white-space:nowrap;position:relative}
+ .top nav a[aria-current=page]{background:none;color:var(--navy)}
+ .top nav a[aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--navy)}
+ .top nav svg{margin:0;width:22px;height:22px}
+ main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+ .steps3{grid-template-columns:minmax(0,1fr)}
+ .airow{max-width:100%}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -309,16 +339,17 @@ legend{font-weight:800;padding:0 6px}
 <header class="top"><div class="in">
   <div class="brand"><i></i>커리어 카드</div>
   <nav aria-label="메뉴">
-    <a href="#home" data-v="home">홈</a>
-    <a href="#interview" data-v="interview">AI 인터뷰</a>
-    <a href="#cards" data-v="cards">카드 보관함</a>
-    <a href="#use" data-v="use">활용하기</a>
-    <a href="#records" data-v="records" id="navRec" hidden>내 기록</a>
-    <a href="#admin" data-v="admin" id="navAdm" hidden>관리자</a>
+    <a href="#home" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>홈</span></a>
+    <a href="#interview" data-v="interview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>AI 인터뷰</span></a>
+    <a href="#cards" data-v="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/></svg><span>카드 보관함</span></a>
+    <a href="#use" data-v="use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>활용하기</span></a>
+    <a href="#records" data-v="records" id="navRec" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>내 기록</span></a>
+    <a href="#admin" data-v="admin" id="navAdm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>관리자</span></a>
   </nav>
   <div class="who" id="who"></div>
 </div></header>
 <div class="status" id="status" role="status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="gatebox" id="gateBox"></div></div>
 <main>
   <section id="v-home">
@@ -349,7 +380,7 @@ legend{font-weight:800;padding:0 6px}
   <section id="v-cards" hidden>
     <div class="head"><div><h1>카드 보관함</h1><p id="cardsSub"></p></div>
       <div class="row"><div class="seg" role="group" aria-label="표현 방식">
-        <button data-mode="public" aria-pressed="true">공공 표현</button><button data-mode="private" aria-pressed="false">사기업 표현</button></div>
+        <button data-mode="public" aria-pressed="true"><img src="img/place-public.png" alt="">공공 표현</button><button data-mode="private" aria-pressed="false"><img src="img/place-private.png" alt="">사기업 표현</button></div>
         <button class="btn" data-new>새 카드</button></div></div>
     <div class="filters">
       <input id="fq" type="search" placeholder="제목, 회사, 내용 검색" aria-label="검색">
@@ -365,8 +396,8 @@ legend{font-weight:800;padding:0 6px}
   <section id="v-use" hidden>
     <div class="head"><div><h1>활용하기</h1><p>쌓아 둔 카드를 면접, 자소서, 지원 서류, 연봉협상에 꺼내 씁니다.</p></div></div>
     <div class="subtabs" role="tablist" id="useTabs">
-      <button role="tab" data-u="iv" aria-selected="true">면접 준비</button>
-      <button role="tab" data-u="essay" aria-selected="false">자소서</button>
+      <button role="tab" data-u="iv" aria-selected="true"><img src="img/interview.png" alt="">면접 준비</button>
+      <button role="tab" data-u="essay" aria-selected="false"><img src="img/essay.png" alt="">자소서</button>
       <button role="tab" data-u="val" aria-selected="false">지원 준비</button>
       <button role="tab" data-u="kpi" aria-selected="false">성과·연봉협상 (KPI)</button>
     </div>
@@ -666,8 +697,8 @@ function closeGate(){$('#gate').hidden=true;gateInert(false);$('#gateBox').inner
 function renderGate(){
   const b=$('#gateBox');
   if(gateStep==='choose'){b.innerHTML=`<h2 id="gateT">어떻게 쓸까요?</h2><p>언제든 위쪽 메뉴에서 바꿀 수 있어요.</p>
-    <div class="gatech"><button type="button" class="gopt" data-gate="guest"><b>로그인 없이 쓰기</b><span>바로 시작해요. 기록은 남지 않고, 새로고침하면 사라져요.</span></button>
-    <button type="button" class="gopt" data-gate="login"><b>로그인하고 쓰기</b><span>만든 카드와 결과가 '내 기록'에 남아 다시 보고 지울 수 있어요.</span></button></div>`;
+    <div class="gatech"><button type="button" class="gopt" data-gate="guest"><img src="img/tap.png" alt=""><b>로그인 없이 쓰기</b><span>바로 시작해요. 기록은 남지 않고, 새로고침하면 사라져요.</span></button>
+    <button type="button" class="gopt" data-gate="login"><img src="img/private.png" alt=""><b>로그인하고 쓰기</b><span>만든 카드와 결과가 '내 기록'에 남아 다시 보고 지울 수 있어요. 나만 볼 수 있어요.</span></button></div>`;
     setTimeout(()=>{const x=$('.gopt');x&&x.focus()},0);return}
   const su=gateMode==='signup';
   b.innerHTML=`<h2 id="gateT">${su?'가입하기':'로그인하기'}</h2><p>${su?'아이디와 비밀번호만 받아요. 이름·이메일은 받지 않아요.':'가입한 아이디와 비밀번호를 넣어 주세요.'}</p>
@@ -757,7 +788,7 @@ function applyService(svc){
   if(typeof renderRc==='function')renderRc();
 }
 async function loadService(){try{applyService(await BE.service())}catch(e){}}
-const HT={home:'홈',interview:'AI 인터뷰',cards:'카드 보관함',use:'활용하기'};
+const HT={home:'홈',interview:'AI 인터뷰',cards:'카드 보관함',use:'활용하기',records:'내 기록'};
 function renderAdmin(){
   const el=$('#admBody');if(!el)return;
   const tabs=[['users','회원'],['stats','전체 통계'],['service','서비스 데이터'],['log','관리자 작업 기록']];
@@ -854,7 +885,7 @@ function renderHome(){
       <div class="row"><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 시작하기</a>
       <button class="btn ghost" id="seed">시연용 예시 카드 3장 넣기</button></div>
       <p class="note" style="margin-top:12px">예시 카드는 언제든 보관함에서 지울 수 있어요.</p></div>
-      <div class="stack3" aria-hidden="true"><div></div><div></div><div><div class="ln" style="width:70%;height:14px"></div><div class="ln nv"></div><div class="ln"></div><div class="ln" style="width:60%"></div><div class="row" style="margin-top:14px"><span class="chip">문제해결능력</span><span class="chip">의사소통능력</span></div></div></div>${t3HTML(false)}</div>
+      <div class="stack3" aria-hidden="true"><div></div><div></div><div><div class="ln" style="width:70%;height:14px"></div><div class="ln nv"></div><div class="ln"></div><div class="ln" style="width:60%"></div><div class="row" style="margin-top:14px"><span class="chip">문제해결능력</span><span class="chip">의사소통능력</span></div></div></div>${t3HTML(false)}</div>${stepsHTML()}
       <section class="feat" aria-labelledby="featH"><div class="feat-head"><span class="feat-tag">새 기능</span><h2 id="featH">무엇을 쓸지 모르겠다면, 경험 떠올리기 도우미</h2><p>버튼 몇 번만 누르면 AI가 먼저 떠올려 볼 질문을 골라 줘요.</p></div>
       <div class="feat-flow">
         <figure><figcaption><img src="img/tap.png" alt="" width="32" height="32">1. 해 본 활동을 고르고</figcaption><div class="shotbox"><img src="img/shot-input.jpg" alt="입력 화면: 내 상황, 해 본 활동, 보여 주고 싶은 역량을 버튼으로 고른 모습" loading="lazy"></div></figure>
@@ -874,12 +905,17 @@ function renderHome(){
     <div><b>${orgs().length}</b><span>경력</span></div></div>
   <div class="grid2">
     <div class="panel"><h2>역량 지도</h2><p class="sub">NCS 직업기초능력별로 꺼내 쓸 카드가 몇 장인지 보여 줘요.</p>
-      <div class="bars">${cc.map(x=>`<div class="bar ${x.c?'':'zero'}"><span class="nm">${esc(x.n)}</span><div class="tr"><div class="fl" style="width:${x.c/max*100}%"></div></div><span class="ct">${x.c}</span></div>`).join('')}</div></div>
-    <div>${zero.length?`<div class="warnbox"><h3>빈 역량 ${zero.length}개</h3><p>${zero.map(x=>esc(x.n)).join(', ')}을(를) 물으면 꺼낼 카드가 없어요.</p><a class="btn" data-rcopen href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 채우러 가기</a></div>`:''}
+      <div class="bars">${cc.map(x=>`<div class="bar ${x.c?'':'zero'}"><span class="nm">${esc(x.n)}</span><div class="tr"><div class="fl" style="width:${x.c/max*100}%"></div></div><span class="ct">${x.c?x.c:`<a class="fill" href="#interview" data-rcopen data-rcfill="${esc(x.n)}">채우기</a>`}</span></div>`).join('')}</div></div>
+    <div>${zero.length?`<div class="warnbox"><img class="wimg" src="img/card-doc.png" alt=""><h3>빈 역량 ${zero.length}개</h3><p>${zero.map(x=>esc(x.n)).join(', ')}을(를) 물으면 꺼낼 카드가 없어요.</p><a class="btn" data-rcopen href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 채우러 가기</a></div>`:''}
       <div class="panel"><div class="row spread"><h2>최근 카드</h2><a href="#cards" style="color:var(--navy);font-weight:700">보관함 →</a></div>
       <div style="display:grid;gap:10px;margin-top:12px">${recent.map(c=>`<button class="card" data-open="${esc(c.id)}" style="min-height:0"><h3>${esc(c.title)}</h3><span class="meta">${esc([c.org,role(c)].filter(Boolean).join(' · '))}</span></button>`).join('')}</div></div></div>
-  </div>`;
+  </div>${stepsHTML()}`;
 }
+function toast(t,ic){const e=$('#toast');if(!e)return;e.innerHTML=(ic?`<img src="img/${ic}.png" alt="">`:'')+`<span>${esc(t)}</span>`;e.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ic?3200:2200)}
+function stepsHTML(){return `<section aria-labelledby="stepH" style="margin-top:28px"><h2 id="stepH">이렇게 써요</h2><div class="steps3">
+  <div class="panel"><div class="sth"><img src="img/step-recall.png" alt=""><b>1</b></div><h3>떠올리기</h3><p class="sub" style="margin:0">AI 인터뷰에서 있었던 일을 편하게 적으면, AI가 몇 가지 물어 숫자와 내 역할을 찾아요.</p></div>
+  <div class="panel"><div class="sth"><img src="img/step-stack.png" alt=""><b>2</b></div><h3>쌓기</h3><p class="sub" style="margin:0">한 경험이 업적·역량·조직적합도 세 칸의 카드로 정리돼 보관함에 쌓여요.</p></div>
+  <div class="panel"><div class="sth"><img src="img/step-use.png" alt=""><b>3</b></div><h3>꺼내 쓰기</h3><p class="sub" style="margin:0">면접 질문이나 자소서 문항을 넣으면 맞는 카드를 골라 답변과 초안으로 꺼내 써요.</p></div></div></section>`}
 async function seed(){
   for(const s of SAMPLES){await save({...s,id:uid(),sample:true,createdAt:Date.now()})}
 }
@@ -918,7 +954,7 @@ function openCard(id){
   dlg.innerHTML=`<div class="dh"><div><h2>${esc(c.title)}</h2><span class="meta">${esc([c.org,typeL(c),role(c),c.period].filter(Boolean).join(' · '))}</span>${c.memo?`<span class="memo" style="margin-top:6px">${esc(c.memo)}</span>`:''}</div>
     <button class="icon" data-close aria-label="닫기">✕</button></div>
   <div class="db">
-    <div class="row spread"><div class="seg" role="group" aria-label="표현 방식"><button data-dm="public" aria-pressed="${mode==='public'}">공공 표현</button><button data-dm="private" aria-pressed="${mode==='private'}">사기업 표현</button></div>${c.con?`<span class="badge">기여도 ${esc(c.con)}</span>`:''}</div>
+    <div class="row spread"><div class="seg" role="group" aria-label="표현 방식"><button data-dm="public" aria-pressed="${mode==='public'}"><img src="img/place-public.png" alt="">공공 표현</button><button data-dm="private" aria-pressed="${mode==='private'}"><img src="img/place-private.png" alt="">사기업 표현</button></div>${c.con?`<span class="badge">기여도 ${esc(c.con)}</span>`:''}</div>
     <p class="quote">${esc(mode==='private'?(c.pri||c.pub):(c.pub||c.pri))||'<span class="note">대표 문장이 아직 없어요</span>'}</p>
     ${c.situation||c.action||c.result?`<div class="f4 f3"><div><label>상황</label>${esc(c.situation)}</div><div><label>행동</label>${esc(c.action)}</div><div><label>결과</label>${esc(c.result)}</div></div>`:''}
     <div class="tiers">
@@ -1335,6 +1371,7 @@ new MutationObserver(()=>addCopyAll()).observe($('#useBody'),{childList:true,sub
 const HELP={
   home:[['무엇부터 하면 돼요?','「AI 인터뷰로 시작하기」를 눌러 경험 하나를 편하게 적어 보세요. 먼저 둘러보고 싶다면 「시연용 예시 카드 3장 넣기」로 완성된 카드를 볼 수 있어요.'],
     ['업적·역량·조직적합도는 뭐예요?','카드 한 장에 담기는 세 칸이에요. 업적은 숫자로 남는 성과, 역량은 어떤 능력을 보여 주는지, 조직적합도는 회사의 가치와 내가 맞는지예요.'],
+    ['휴대폰에서도 똑같이 쓸 수 있어요?','네. 휴대폰에서는 메뉴가 화면 아래로 내려가고 기능은 똑같아요. 로그인하고 쓰면 PC에서 만든 카드를 휴대폰에서도 볼 수 있어요.'],
     ['카드는 어디에 저장돼요?','로그인하고 쓰면 서버에 저장돼서 다른 기기에서도 「내 기록」으로 다시 볼 수 있어요. 로그인 없이 쓰면 어디에도 남지 않고, 새로고침하면 사라져요.']],
   interview:[['무엇을 써야 할지 모르겠어요','「경험 떠올리기 도우미」에서 내 상황과 해 본 활동만 고르면, 먼저 떠올려 볼 질문을 골라 드려요.','도우미 열기','#interview','rcopen'],
     ['숫자가 정확히 기억나지 않아요','"한 30분쯤"처럼 대략 적어도 괜찮아요. 카드에는 \'추정\'으로 표시되고, 자소서·면접 문장에서는 숫자 앞에 \'약\'을 붙여요.'],
@@ -1343,11 +1380,17 @@ const HELP={
     ['AI를 쓸 수 없다고 나와요','claude.ai에 로그인한 상태로 열면 쓸 수 있어요. 그 전에는 「직접 입력으로 만들기」를 누르면 적은 글을 카드 칸으로 옮겨 드려요.']],
   cards:[['카드를 고치고 싶어요','카드를 열어 수정하면 돼요. 상황·행동·결과를 바꾸면 AI가 업적·역량·조직적합도를 다시 정리해 줘요.'],
     ['공공 표현과 사기업 표현은 뭐가 달라요?','같은 경험을 공공기관에는 NCS 표현(예: 문제해결능력 › 문제처리)으로, 사기업에는 비즈니스 표현(예: 문제해결력)으로 보여 줘요. 위쪽 버튼으로 바꿔 볼 수 있어요.'],
+    ['기여도는 뭐예요?','그 경험에서 내가 맡은 몫이에요(주도·참여 등). 적어 두면 면접에서 "본인 역할이 뭐였나요?"라는 질문에 바로 답할 수 있어요.'],
     ['빈 역량이 뭐예요?','카드가 한 장도 없는 역량이에요. 면접에서 그 역량을 물으면 꺼낼 카드가 없으니, 도우미에서 그 역량을 골라 질문을 받아 보세요.','도우미 열기','#interview','rcopen']],
   use:[['카드가 없어도 쓸 수 있어요?','맞는 경험을 골라 드리려면 카드가 한 장 이상 있어야 해요. 「AI 인터뷰」에서 먼저 카드를 만들어 주세요.','AI 인터뷰로 가기','#interview',''],
     ['결과를 지원서에 붙여 넣으려면?','결과 위의 「결과 복사하기」를 누르면 설명과 팁은 빼고 지원서에 쓸 글만 복사돼요. 공백 포함·제외 글자 수도 알려 드려요.'],
     ['자소서에 글자 수 제한이 있어요','자소서 탭의 \'글자 수 제한\' 칸에 숫자를 넣으면 그 길이에 맞춰 초안을 쓰고, 초안 옆에 글자 수를 함께 보여 줘요.'],
-    ['공공기관과 사기업 중 무엇을 골라요?','지원하는 곳에 맞춰 고르세요. 같은 카드라도 고른 곳에 맞는 표현으로 바꿔 써요.']]};
+    ['공공기관과 사기업 중 무엇을 골라요?','지원하는 곳에 맞춰 고르세요. 같은 카드라도 고른 곳에 맞는 표현으로 바꿔 써요.'],
+    ['AI 추천과 규칙 추천은 뭐가 달라요?','AI 추천은 AI가 질문을 읽고 카드를 골라 답변 초안까지 써 줘요. AI를 쓸 수 없거나 답하지 못하면, 질문의 낱말과 카드의 역량을 맞춰 고르는 규칙 추천을 보여 드려요. 규칙 추천은 글을 지어내지 않고 카드 내용만 보여 줘요.'],
+    ['같은 카드가 여러 질문에 나와요','면접 준비의 「질문-카드 연결표」에서 겹치는 카드를 확인하고, 「2순위 카드로 바꾸기」로 질문마다 다른 경험을 보여 주세요.']],
+  records:[['내 기록은 누가 볼 수 있어요?','로그인한 나만 볼 수 있어요. 다른 사람은 내 기록을 읽거나 고칠 수 없고, 관리자도 종류별 개수와 날짜만 봐요.'],
+    ['지우면 되돌릴 수 있어요?','지운 기록은 되돌릴 수 없어요. 지우기 전에 한 번 더 물어봐요.'],
+    ['로그인 없이 쓴 내용도 옮겨져요?','아니요. 로그인 없이 쓴 내용은 어디에도 남지 않아서 옮길 수 없어요.']]};
 function setupHelp(){
   for(const k of Object.keys(HELP)){
     const sec=document.getElementById('v-'+k),head=sec&&sec.querySelector('.head');if(!head||head.querySelector('.helpbtn'))continue;
@@ -1713,8 +1756,8 @@ function renderRc(){
 }
 function renderIv(){
   const m=$('#msgs');
-  m.innerHTML=`<div class="msg">어떤 경험을 카드로 만들까요? 언제, 어디서, 무엇을 했고 어떻게 됐는지 생각나는 대로 편하게 적어 주세요. 숫자가 기억나지 않아도 괜찮아요. 제가 질문으로 함께 찾아볼게요.</div>`
-    +iv.log.map(x=>x.me?`<div class="msg me"></div>`:`<div class="msg"><p class="mt"></p>${x.qs&&x.qs.length?`<p class="mq">카드를 더 강하게 만들기 위해 몇 가지 여쭤볼게요.</p>`:x.done?`<p class="mq">카드 초안이 완성됐어요. 오른쪽 미리보기를 확인하고 저장해 주세요.</p>`:''}</div>`).join('')
+  m.innerHTML=`<div class="airow"><img src="img/coach.png" alt="AI 코치"><div class="msg">어떤 경험을 카드로 만들까요? 언제, 어디서, 무엇을 했고 어떻게 됐는지 생각나는 대로 편하게 적어 주세요. 숫자가 기억나지 않아도 괜찮아요. 제가 질문으로 함께 찾아볼게요.</div></div>`
+    +iv.log.map(x=>x.me?`<div class="msg me"></div>`:`<div class="airow"><img src="img/coach.png" alt="AI 코치"><div class="msg"><p class="mt"></p>${x.qs&&x.qs.length?`<p class="mq">카드를 더 강하게 만들기 위해 몇 가지 여쭤볼게요.</p>`:x.done?`<p class="mq">카드 초안이 완성됐어요. 오른쪽 미리보기를 확인하고 저장해 주세요.</p>`:''}</div></div>`).join('')
     +(iv.busy?loadHTML('iv','사용자가 말한 사실만 카드에 담아요. 보통 10~30초 걸려요.'):'')
     +(iv.err?`<div class="msg sys">${esc(iv.err)}<div class="row" style="margin-top:10px">${iv.story?'<button class="btn" data-ivretry>다시 시도</button>':''}<button class="btn${iv.story&&!hasAI()?'':' plain'}" data-ivform>직접 입력으로 만들기 (적은 글 옮기기)</button></div></div>`:'');
   const bubbles=$$('.msg',m).slice(1);
@@ -1836,8 +1879,9 @@ function cleanMatch(r){
     gap:s(r.gap),tip:s(r.tip),job:curJob()};
 }
 function resHTML(r,kind,lim){
-  const len=r.answer.length,over=lim&&len>lim;
+  const len=r.answer.length,over=lim&&len>lim,c0=r.rule&&r.picks[0]&&cards.find(x=>x.id===r.picks[0].id);
   return `<div class="res">
+    <p style="margin:0">${r.rule?`<span class="rtag">규칙 추천</span><span class="note">${r.why?esc(r.why)+' ':''}질문의 낱말과 카드의 역량을 맞춰 골랐어요. 글은 지어내지 않고 카드에 적힌 내용만 보여 드려요.</span>`:`<span class="rtag">AI 추천</span><span class="note">카드에 적힌 사실만 썼어요. 내기 전에 한 번 더 확인해 주세요.</span>`}</p>
     ${r.intent?`<div><h3>질문 의도</h3><p>${esc(r.intent)}</p></div>`:''}
     ${r.comps.length?`<div><h3>요구 역량</h3><ul class="plain">${r.comps.map(v=>`<li><b>${esc(pName(v.n))}</b>${v.s?' › '+esc(v.s):''}<span class="ev">${esc(v.why)}</span></li>`).join('')}</ul></div>`:''}
     <div><h3>추천 카드</h3>${r.picks.map((p,i)=>{const c=cards.find(x=>x.id===p.id);return c?`<div class="pick">
@@ -1847,18 +1891,34 @@ function resHTML(r,kind,lim){
         ${p.why.length?`<ul class="why">${p.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
         <button class="btn plain sm" data-open="${esc(c.id)}">카드 보기</button></div>`:`<p class="note">추천했던 카드가 보관함에 없어요. 다시 준비해 주세요.</p>`}).join('')||'<p class="note">이 질문에 맞는 카드를 찾지 못했어요.</p>'}</div>
     ${r.gap?`<div class="warnbox" style="margin:0"><h3>채우면 좋은 경험</h3><p>${esc(r.gap)}</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 카드 만들기</a></div>`:''}
-    ${r.answer?`<div><div class="row spread"><h3>${kind==='essay'?'자소서 초안':'1분 답변'}</h3><span class="note"${over?' style="color:var(--warn);font-weight:700"':''}>${len}자${lim?` / ${lim}자`:''}</span></div>
+    ${r.answer?`<div><div class="row spread"><h3>${kind==='essay'?'자소서 초안':'1분 답변'}</h3><span class="note"${over?' style="color:var(--warn);font-weight:700"':''}>공백 포함 ${len}자 · 공백 제외 ${r.answer.replace(/\s/g,'').length}자${lim?` / 제한 ${lim}자 · ${over?`${len-lim}자 넘어요`:`${lim-len}자 남아요`}`:''}</span></div>
       <div class="ans">${esc(r.answer)}</div><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
+    ${c0?`<div><h3>답변 뼈대 <span class="note">(1순위 카드 그대로)</span></h3><ol class="fol"><li><b>상황</b><span class="ev">${esc(c0.situation||'—')}</span></li><li><b>행동</b><span class="ev">${esc(c0.action||'—')}</span></li><li><b>결과</b><span class="ev">${esc(c0.result||'—')}</span></li></ol></div>`:''}
     ${r.follow.length?`<div><h3>예상 꼬리질문</h3><ol class="fol">${r.follow.map(f=>`<li><b>${esc(f.q)}</b>${f.tip?`<span class="ev">${esc(f.tip)}</span>`:''}</li>`).join('')}</ol></div>`:''}
     ${r.tip?`<div class="tip"><b>보완 팁</b> ${esc(r.tip)}</div>`:''}
   </div>`;
 }
+/* 규칙 추천: AI를 쓸 수 없거나 답하지 못하면, 질문의 낱말과 카드의 역량을 맞춰 골라요. 글은 지어내지 않고 카드에 적힌 내용만 보여요 */
+const RKW=[['의사소통능력',/소통|설명|전달|발표|보고|문서|글|경청|설득|말하기/],['문제해결능력',/문제|해결|개선|어려|위기|실패|원인|극복/],['대인관계능력',/협업|협력|팀|갈등|동료|리더|고객|민원|배려|함께/],
+ ['자원관리능력',/일정|시간|예산|자원|우선순위|마감|효율|관리/],['직업윤리',/윤리|원칙|규정|정직|책임|성실|약속|준법|공정/],['자기개발능력',/성장|배우|학습|노력|강점|약점|자기개발|자기 개발/],
+ ['수리능력',/숫자|데이터|분석|통계|계산|수치/],['정보능력',/정보|컴퓨터|엑셀|디지털|도구|프로그램/],['조직이해능력',/조직|회사|기관|문화|인재상|비전|업무 이해/],['기술능력',/기술|장비|설비|기계|안전/]].filter(([n])=>NCS.some(x=>x.n===n));
+function ruleMatch(q,why,used=[]){
+  const hit=RKW.filter(([,re])=>re.test(q)).slice(0,3),want=hit.map(([n])=>n);
+  const sc=c=>{const cs=(c.comp||[]).map(x=>x.n);return want.reduce((a,n)=>a+(cs.includes(n)?3:0),0)+((c.ach||[]).length?1:0)+((c.ach||[]).some(a=>/\d/.test(a.t||''))?0.5:0)-(used.includes(c.id)?1.5:0)};
+  const ranked=cards.map(c=>({c,s:sc(c),m:want.filter(n=>(c.comp||[]).some(x=>x.n===n))})).sort((a,b)=>b.s-a.s).filter(x=>want.length?x.m.length:x.s>0).slice(0,2);
+  const picks=ranked.map(({c,m})=>{const k=(c.comp||[]).find(x=>x.n===m[0])||(c.comp||[])[0]||{};
+    return{id:c.id,n:k.n||'',s:k.s||'',level:m.length?'잘 맞음':'보완 필요',bridge:'',why:m.length?m.map(n=>{const e=(c.comp||[]).find(x=>x.n===n);return `질문의 ${pName(n)} → ${e&&e.ev?e.ev:'카드에 이 역량이 있어요'}`}).slice(0,3):['질문에서 찾은 역량 낱말이 없어, 업적이 적힌 카드를 먼저 골랐어요']}});
+  return{rule:true,why:why||'',intent:want.length?`질문에 있는 낱말로 보면 ${want.map(pName).join(', ')}을(를) 확인하려는 질문으로 보여요.`:'',
+    comps:hit.map(([n,re])=>({n,s:'',why:`질문에 '${(q.match(re)||[''])[0]}' 같은 말이 있어요`})),picks,answer:'',follow:[],
+    gap:want.length&&!picks.length?`${want.map(pName).join(', ')}을(를) 보여 줄 카드가 아직 없어요. AI 인터뷰에서 그런 경험을 떠올려 카드로 만들어 보세요.`:'',
+    tip:picks.length?'1순위 카드의 상황 → 행동 → 결과 순서로 말해 보세요. AI를 쓸 수 있을 때 「다시 준비하기」를 누르면 1분 답변 초안과 꼬리질문도 준비해 드려요.':'',job:curJob()};
+}
 async function prepQ(){
   const cur=qlist().find(q=>q.id===useSel);if(!cur||useBusy)return;
   useBusy=true;useErr='';renderUse();
-  try{const r=cleanMatch(await aiJSON(matchPrompt(cur.t,'iv')));r.mode=mode;r.at=Date.now();
-    await saveQs(qlist().map(q=>q.id===cur.id?{...q,prep:r}:q))}
-  catch(e){useErr=aiErr(e)}
+  let r;try{r=cleanMatch(await aiJSON(matchPrompt(cur.t,'iv')))}catch(e){r=ruleMatch(cur.t,aiErr(e),qlist().filter(x=>x.id!==cur.id).map(top1).filter(Boolean))}
+  r.mode=mode;r.at=Date.now();
+  try{await saveQs(qlist().map(q=>q.id===cur.id?{...q,prep:r}:q))}catch(e){useErr='결과를 저장하지 못했어요. 다시 시도해 주세요.'}
   useBusy=false;renderUse();toOut();
 }
 async function esGo(){
@@ -1869,7 +1929,7 @@ async function esGo(){
   try{
     const lim=Math.max(0,parseInt(esLim,10)||0);
     const used=[...new Set(essays.map(x=>x.r&&x.r.picks[0]&&x.r.picks[0].id).filter(Boolean))];
-    const r=cleanMatch(await aiJSON(matchPrompt(q,'essay',lim,used)));
+    let r;try{r=cleanMatch(await aiJSON(matchPrompt(q,'essay',lim,used)))}catch(e2){r=ruleMatch(q,aiErr(e2),used)}
     const e={id:uid(),q,lim,r,mode,at:Date.now()};
     await store.putE(e);esSel=e.id;esQ='';esLim='';
   }catch(err){useErr=aiErr(err)}
@@ -2295,10 +2355,16 @@ async function kpGo(){
   useBusy=false;renderUse();toOut();
 }
 const toOut=()=>{if(matchMedia('(max-width:860px)').matches)$('#useBody .out')?.scrollIntoView({behavior:'smooth',block:'start'})};
+const top1=q=>q.prep&&q.prep.picks&&q.prep.picks[0]&&q.prep.picks[0].id;
+function ctHTML(l){const rows=l.filter(top1);if(!rows.length)return'';const cnt={};rows.forEach(q=>cnt[top1(q)]=(cnt[top1(q)]||0)+1);
+  return `<div style="margin-top:14px"><h3 style="font-size:15px">질문-카드 연결표</h3><p class="note" style="margin:4px 0 0">준비한 질문마다 1순위로 꺼낼 카드예요. 같은 카드가 겹치면 표시해요.</p>
+  <div class="tw"><table class="ctab"><thead><tr><th>질문</th><th>1순위 카드</th></tr></thead><tbody>${rows.map(q=>{const c=cards.find(x=>x.id===top1(q));return `<tr><td>${esc(clip(q.t,34))}</td><td>${c?esc(c.title):'<span class="note">보관함에 없음</span>'}${cnt[top1(q)]>1?' <span class="badge wb">겹침</span>':''}</td></tr>`}).join('')}</tbody></table></div></div>`}
+function dupHTML(l,cur){const id=top1(cur);if(!id)return'';const o=l.filter(q=>q.id!==cur.id&&top1(q)===id),c=cards.find(x=>x.id===id);if(!o.length||!c)return'';
+  return `<div class="tip" style="margin-top:14px"><b>중복 알림</b> '${esc(c.title)}' 카드를 다른 질문(${o.map(q=>`'${esc(clip(q.t,24))}'`).join(', ')})에도 1순위로 꺼내요. 질문마다 다른 경험을 보여 주면 더 좋아요.${cur.prep.picks[1]?`<div style="margin-top:8px"><button class="btn plain sm" data-qswap="${esc(cur.id)}">2순위 카드로 바꾸기</button></div>`:''}</div>`}
 function renderUse(){
   $$('#useTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.u===useTab));
   const b=$('#useBody');
-  const seg=`<div class="row"><span class="note">지원하는 곳</span><div class="seg" role="group" aria-label="지원하는 곳"><button data-mode="public" aria-pressed="${mode==='public'}">공공기관 (NCS)</button><button data-mode="private" aria-pressed="${mode==='private'}">사기업</button></div></div>`;
+  const seg=`<div class="row"><span class="note">지원하는 곳</span><div class="seg" role="group" aria-label="지원하는 곳"><button data-mode="public" aria-pressed="${mode==='public'}"><img src="img/place-public.png" alt="">공공기관 (NCS)</button><button data-mode="private" aria-pressed="${mode==='private'}"><img src="img/place-private.png" alt="">사기업</button></div></div>`;
   const noCards=cards.length?'':`<div class="warnbox" style="margin:14px 0 0"><img class="emptyimg" src="img/card-doc.png" alt="" width="72" height="72" style="float:right;margin:0 0 8px 12px;width:72px;height:72px"><h3>꺼내 쓸 카드가 없어요</h3><p>카드를 먼저 만들면 질문에 맞는 경험을 골라 드려요.</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 카드 만들기</a></div>`;
   const state=(useBusy?loadHTML('use','카드에 적힌 숫자와 사실만 써요. 보통 20~40초 걸려요.'):'')+(useErr?`<div class="tip" style="margin-top:14px">${esc(useErr)}</div>`:'');
   if(useTab==='iv'){
@@ -2309,8 +2375,9 @@ function renderUse(){
     b.innerHTML=`<div class="use"><div class="panel"><h2>나의 대표 면접 질문</h2><p class="sub">질문을 고르면 답변 준비 화면이 열려요. 준비한 질문 ${done} / ${l.length}</p>
       <ol class="qlist">${l.map((q,i)=>`<li class="${q.id===useSel?'sel':''}"><button class="n" data-qsel="${esc(q.id)}" aria-label="${i+1}번 질문 고르기" aria-pressed="${q.id===useSel}">${q.prep?'✓':i+1}</button><input value="${esc(q.t)}" data-q="${esc(q.id)}" aria-label="질문 ${i+1}"><button class="icon" data-qdel="${esc(q.id)}" aria-label="질문 삭제">✕</button></li>`).join('')}</ol>
       <form class="row" id="qadd" style="flex-wrap:nowrap"><input id="qnew" placeholder="질문 추가" aria-label="새 질문"><button class="btn">추가</button></form>
+      ${ctHTML(l)}
       <p class="note" style="margin-top:10px">${qs?'내 목록으로 저장돼 있어요.':'기본 질문이에요. 고치거나 준비하면 내 목록으로 저장돼요.'} 질문을 고치면 그 질문의 준비 결과는 지워져요.</p>${useQHTML()}</div>
-      <div class="out">${seg}${cur?`<h2 class="qt">${esc(cur.t)}</h2>`:''}${noCards}${state}
+      <div class="out">${seg}${cur?`<h2 class="qt">${esc(cur.t)}</h2>`:''}${noCards}${state}${cur&&cur.prep&&!useBusy?dupHTML(l,cur):''}
       ${cur&&!useBusy?(cur.prep?resHTML(cur.prep,'iv')+`<button class="btn ghost" data-qprep style="margin-top:16px"${cards.length?'':' disabled'}>다시 준비하기</button>`
         :`<p class="sub" style="margin-top:8px">질문의 의도를 분석하고, 꺼낼 카드와 매칭 근거, 1분 답변, 예상 꼬리질문을 준비해요.</p><button class="btn" data-qprep${cards.length?'':' disabled'}>이 질문 준비하기</button>`):''}
       ${cur&&cards.length?pracHTML(cur):''}</div></div>`;
@@ -2403,6 +2470,7 @@ function setMode(m){mode=m;$$('[data-mode]').forEach(b=>b.setAttribute('aria-pre
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,a');if(!t)return;
   const d=t.dataset;
+  if(d.rcfill&&NCS.some(x=>x.n===d.rcfill)){rcComps=[d.rcfill];rcKeep();renderRc()}
   if('rcopen' in d){rcOpen=true;const dd=$('#rcDet');if(dd&&location.hash==='#interview'){e.preventDefault();dd.open=true;dd.scrollIntoView({behavior:'smooth',block:'start'})}}
   if(d.rcsit){rcSit=d.rcsit;rcActs=rcActs.filter(a=>RCA[rcSit].includes(a));rcOpen=true;rcKeep();renderRc();return}
   if(d.rcact){rcActs=rcActs.includes(d.rcact)?rcActs.filter(a=>a!==d.rcact):[...rcActs,d.rcact];rcErr='';rcKeep();renderRc();return}
@@ -2437,6 +2505,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('#f-att')){t.classList.toggle('on');t.setAttribute('aria-pressed',t.classList.contains('on'));return}
   if(d.u){useTab=d.u;renderUse();return}
   if(d.qdel){saveQs(qlist().filter(q=>q.id!==d.qdel));return}
+  if(d.qswap){const q=qlist().find(x=>x.id===d.qswap);if(!q||!q.prep||!q.prep.picks[1])return;const p=q.prep.picks,np={...q.prep,picks:[p[1],p[0],...p.slice(2)],answer:'',follow:[],tip:'카드를 바꿨어요. 「다시 준비하기」를 누르면 이 카드로 1분 답변을 새로 써요.'};await saveQs(qlist().map(x=>x.id===q.id?{...x,prep:np}:x));toast('2순위 카드로 바꿨어요.');return}
   if(d.qsel){if(!useBusy){useSel=d.qsel;useErr='';renderUse();toOut()}return}
   if('qprep' in d){prepQ();return}
   if('esgo' in d){esGo();return}
@@ -2477,7 +2546,7 @@ document.addEventListener('click',async e=>{
   if(d.admrm){const i=+d.admrm,items=svcItems(admSec),x=items[i];if(confirm(`이 ${admSec==='questions'?'질문':'도움말'}을 지울까요?\n\n${x.q}\n\n저장하면 바로 사용자 화면에서 빠져요.`)){items.splice(i,1);admSave(items,'삭제: '+clip((x.id?x.id+' ':'')+x.q,60))}return}
   if(d.gate){if(d.gate==='guest'){useMem();closeGate()}else if(d.gate==='back')openGate('choose');else{gateMode=d.gate==='signup'?'signup':'login';openGate('form')}return}
   if('gateopen' in d){gateMode='login';openGate('form');return}
-  if('logout' in d){try{await BE.logout()}catch(x){}useMem();location.hash='#home';openGate('choose');return}
+  if('logout' in d){try{await BE.logout()}catch(x){}useMem();toast('로그아웃했어요. 지금부터는 기록이 남지 않아요.');location.hash='#home';openGate('choose');return}
   if(d.recf){recF=d.recf;renderRecords();return}
   if(d.recdel){const i=d.recdel.indexOf(':');recDel(d.recdel.slice(0,i),d.recdel.slice(i+1));return}
   if(d.recopen){const i=d.recopen.indexOf(':');recOpen(d.recopen.slice(0,i),d.recopen.slice(i+1));return}
@@ -2487,11 +2556,11 @@ document.addEventListener('click',async e=>{
   if('copyall' in d){const out=t.closest('.out');if(!out)return;const txt=copyText(out),m=t.parentElement.querySelector('.note');
     let ok=true;try{await navigator.clipboard.writeText(txt)}catch(err){ok=false;const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove()}
     const n=txt.length,n2=txt.replace(/\s/g,'').length,ph=/\[[^\]\n]{0,30}\]/.test(txt.replace(/^\[[^\]\n]*\]$/gm,''));
-    t.textContent=ok?'복사했어요':'복사하지 못했어요';
+    t.textContent=ok?'복사했어요':'복사하지 못했어요';if(ok)toast(`복사했어요 · 공백 포함 ${n}자 · 공백 제외 ${n2}자`,'copy-done');
     if(m)m.textContent=ok?`공백 포함 ${n}자 · 공백 제외 ${n2}자를 복사했어요. 지원서 칸에 붙여 넣으세요.${ph?' [ ] 표시가 있는 곳은 내 상황에 맞게 채운 뒤 내세요.':''}`:'브라우저가 복사를 막았어요. 아래 글의 「복사하기」를 하나씩 눌러 주세요.';
     setTimeout(()=>{if(t.isConnected)t.textContent='결과 복사하기'},3000);return}
   if('copy' in d){const a=t.parentElement.querySelector('.ans');if(!a)return;const txt=a.textContent;
-    try{await navigator.clipboard.writeText(txt);t.textContent='복사했어요'}
+    try{await navigator.clipboard.writeText(txt);t.textContent='복사했어요';toast(`복사했어요 · 공백 포함 ${txt.length}자 · 공백 제외 ${txt.replace(/\s/g,'').length}자`,'copy-done')}
     catch(err){const r=document.createRange();r.selectNodeContents(a);const s=getSelection();s.removeAllRanges();s.addRange(r);t.textContent='선택됐어요. ⌘C(Ctrl+C)로 복사하세요'}
     setTimeout(()=>{t.textContent='복사하기'},2500);return}
   if('ivform' in d){openForm(ivToForm());return}
