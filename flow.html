@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>커리어 카드 메뉴 구조도</title>
+<style>
+:root{--ink:#141a26;--mut:#5b6476;--line:#e2e6ee;--soft:#f4f6fa;--navy:#1d3a8a;--tint:#e8eefc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:var(--soft);word-break:keep-all;line-height:1.6}
+main{max-width:1000px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 16px}
+.why{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.why b{color:var(--navy)}
+.why ol{margin:6px 0 0;padding-left:20px}
+.why li{margin:3px 0}
+.fig{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto}
+svg{display:block;width:100%;min-width:760px;height:auto}
+.must rect{fill:var(--tint);stroke:var(--navy);stroke-width:1.6}
+.nice rect{fill:#fff;stroke:#7a8396;stroke-width:1.4;stroke-dasharray:6 4}
+.tab rect{fill:var(--navy);stroke:none}
+.top rect{fill:#fff;stroke:#b9c0cd;stroke-width:1.2}
+text{font-family:inherit}
+.t1{font-size:15px;font-weight:700;fill:var(--ink)}
+.t2{font-size:12px;fill:var(--mut)}
+.tab .t1{fill:#fff;font-size:16px}.tab .t2{fill:#d8e1fb}
+.nice .t1{fill:#3a4252;font-weight:600}
+.ln{fill:none;stroke:#aab2c2;stroke-width:1.4}
+.flow{fill:none;stroke:var(--navy);stroke-width:2.2}
+.back{fill:none;stroke:var(--navy);stroke-width:1.8;stroke-dasharray:3 4}
+.lab{font-size:12px;fill:var(--navy);font-weight:700}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+</style></head><body><main>
+<h1>커리어 카드 메뉴 구조도</h1>
+<p class="sub">'꼭 필요' 기능 4개를 기준으로 정한 메뉴예요 · 근거: <a href="docs/기능목록.md">기능목록.md</a>, <a href="docs/페르소나.md">페르소나.md</a> (핵심 페르소나 B 서윤)</p>
+
+<div class="why"><b>이렇게 구성한 이유</b>
+<ol>
+<li>꼭 필요한 기능 4개가 "떠올리기 → 쌓기 → 꺼내 쓰기" 한 줄 흐름이라, 탭 3개를 그 순서대로 놓았어요. 첫 단계에 경험 떠올리기 도우미를 둔 이유는 가장 큰 불편이 "경험이 기억나지 않음"(61%)이기 때문이에요.</li>
+<li>꺼내 쓰기(활용하기)에서는 가장 필요하다고 답한 면접 준비(56%)를 맨 앞에, 자소서 맞춤 추천(52%)을 그다음에 두었어요. 꺼낼 카드가 없으면 다시 인터뷰로 돌아가는 길을 하나 이어 두었어요.</li>
+<li>그림 모양은 메뉴의 위아래 관계가 한눈에 보이는 나무 모양을 골랐어요. 여기에 탭 사이를 오가는 흐름만 화살표로 더했어요.</li>
+</ol></div>
+
+<div class="fig">
+<svg viewBox="0 0 960 760" role="img" aria-label="커리어 카드 메뉴 구조도: 시작, 홈, 탭 3개와 하위 화면">
+<defs>
+ <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d3a8a"/></marker>
+</defs>
+
+<!-- 시작, 홈 -->
+<g class="top"><rect x="355" y="16" width="250" height="50" rx="10"/>
+ <text class="t1" x="480" y="38" text-anchor="middle">시작</text><text class="t2" x="480" y="56" text-anchor="middle">로그인 · 로그인 없이 쓰기</text></g>
+<path class="ln" d="M480,66 V96"/>
+<g class="must"><rect x="355" y="96" width="250" height="54" rx="10"/>
+ <text class="t1" x="480" y="119" text-anchor="middle">홈</text><text class="t2" x="480" y="138" text-anchor="middle">무엇부터 할지 · 3단계 안내</text></g>
+
+<!-- 홈 → 탭 -->
+<path class="ln" d="M480,150 V178 M160,178 H800 M160,178 V206 M480,178 V206 M800,178 V206"/>
+
+<!-- 탭 3개 -->
+<g class="tab"><rect x="40" y="206" width="240" height="62" rx="12"/>
+ <text class="t1" x="160" y="232" text-anchor="middle">① AI 인터뷰</text><text class="t2" x="160" y="252" text-anchor="middle">떠올리기 · 카드 만들기</text></g>
+<g class="tab"><rect x="360" y="206" width="240" height="62" rx="12"/>
+ <text class="t1" x="480" y="232" text-anchor="middle">② 카드 보관함</text><text class="t2" x="480" y="252" text-anchor="middle">쌓기 · 다시 보기</text></g>
+<g class="tab"><rect x="680" y="206" width="240" height="62" rx="12"/>
+ <text class="t1" x="800" y="232" text-anchor="middle">③ 활용하기</text><text class="t2" x="800" y="252" text-anchor="middle">꺼내 쓰기</text></g>
+
+<!-- 탭 사이 흐름 -->
+<path class="flow" d="M284,237 H354" marker-end="url(#ar)"/>
+<text class="lab" x="319" y="227" text-anchor="middle">카드 저장</text>
+<path class="flow" d="M604,237 H674" marker-end="url(#ar)"/>
+<text class="lab" x="639" y="227" text-anchor="middle">카드 고르기</text>
+
+<!-- ① AI 인터뷰 하위 -->
+<path class="ln" d="M60,268 V462 M60,326 H80 M60,394 H80 M60,462 H80"/>
+<g class="must"><rect x="80" y="300" width="200" height="52" rx="9"/>
+ <text class="t1" x="180" y="322" text-anchor="middle">경험 떠올리기 도우미</text><text class="t2" x="180" y="340" text-anchor="middle">상황·활동 고르기 → 맞춤 질문</text></g>
+<g class="must"><rect x="80" y="368" width="200" height="52" rx="9"/>
+ <text class="t1" x="180" y="390" text-anchor="middle">AI 인터뷰 대화</text><text class="t2" x="180" y="408" text-anchor="middle">되묻기로 빈칸 채우기</text></g>
+<g class="must"><rect x="80" y="436" width="200" height="52" rx="9"/>
+ <text class="t1" x="180" y="458" text-anchor="middle">카드 미리보기 · 저장</text><text class="t2" x="180" y="476" text-anchor="middle">업적 · 역량(NCS) · 조직적합도</text></g>
+
+<!-- ② 카드 보관함 하위 -->
+<path class="ln" d="M380,268 V530 M380,326 H400 M380,394 H400 M380,462 H400 M380,530 H400"/>
+<g class="must"><rect x="400" y="300" width="200" height="52" rx="9"/>
+ <text class="t1" x="500" y="322" text-anchor="middle">카드 목록</text><text class="t2" x="500" y="340" text-anchor="middle">역량별로 찾기 · 빈 역량 표시</text></g>
+<g class="must"><rect x="400" y="368" width="200" height="52" rx="9"/>
+ <text class="t1" x="500" y="390" text-anchor="middle">카드 보기 · 고치기</text><text class="t2" x="500" y="408" text-anchor="middle">3단 지표 · 보완 팁</text></g>
+<g class="nice"><rect x="400" y="436" width="200" height="52" rx="9"/>
+ <text class="t1" x="500" y="458" text-anchor="middle">성과 숫자 계산기</text><text class="t2" x="500" y="476" text-anchor="middle">카드 고치기 안에서</text></g>
+<g class="nice"><rect x="400" y="504" width="200" height="52" rx="9"/>
+ <text class="t1" x="500" y="526" text-anchor="middle">공공·사기업 표현 전환</text><text class="t2" x="500" y="544" text-anchor="middle">카드 보기 안에서</text></g>
+
+<!-- ③ 활용하기 하위 -->
+<path class="ln" d="M700,268 V462 M700,326 H720 M700,394 H720 M700,462 H720"/>
+<g class="must"><rect x="720" y="300" width="200" height="52" rx="9"/>
+ <text class="t1" x="820" y="322" text-anchor="middle">면접 준비</text><text class="t2" x="820" y="340" text-anchor="middle">1분 답변 · 꼬리질문 · 연결표</text></g>
+<g class="must"><rect x="720" y="368" width="200" height="52" rx="9"/>
+ <text class="t1" x="820" y="390" text-anchor="middle">자소서 맞춤 추천</text><text class="t2" x="820" y="408" text-anchor="middle">문항 분석 · 직무와 잇는 한 줄</text></g>
+<g class="nice"><rect x="720" y="436" width="200" height="52" rx="9"/>
+ <text class="t1" x="820" y="458" text-anchor="middle">지원 준비</text><text class="t2" x="820" y="476" text-anchor="middle">공고 대조 · 지원동기</text></g>
+
+<!-- 되돌아가는 흐름 -->
+<path class="back" d="M890,488 V600 H180 V494" marker-end="url(#ar)"/>
+<rect x="355" y="588" width="250" height="24" rx="12" fill="#fff"/>
+<text class="lab" x="480" y="605" text-anchor="middle">꺼낼 카드가 없는 역량 → 다시 인터뷰</text>
+
+<!-- 모든 화면 도움말 -->
+<g class="nice"><rect x="40" y="636" width="880" height="44" rx="10"/>
+ <text class="t1" x="480" y="663" text-anchor="middle">모든 화면 공통: 「? 이럴 땐?」 도움말</text></g>
+
+<!-- 범례 -->
+<g class="must"><rect x="40" y="708" width="38" height="22" rx="5"/></g><text class="t2" x="86" y="724">꼭 필요</text>
+<g class="nice"><rect x="160" y="708" width="38" height="22" rx="5"/></g><text class="t2" x="206" y="724">있으면 좋음 (점선)</text>
+<path class="flow" d="M340,719 H386" marker-end="url(#ar)"/><text class="t2" x="396" y="724">주된 흐름</text>
+<path class="back" d="M480,719 H526" marker-end="url(#ar)"/><text class="t2" x="536" y="724">돌아가는 흐름</text>
+</svg>
+</div>
+<p class="note">그림에서 뺀 '나중에' 기능: 주간 한 줄 기록 알림, 연봉협상·평가 면담 보고서 확장(지금 앱의 간단한 형태는 활용하기 안에 그대로 둠). 가입한 사람의 「내 기록」과 관리자 메뉴는 이 구조도에서 다루지 않았어요.</p>
+</main></body></html>
