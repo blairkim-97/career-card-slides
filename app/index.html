@@ -363,11 +363,11 @@ legend{font-weight:800;padding:0 6px}
   </section>
 
   <section id="v-use" hidden>
-    <div class="head"><div><h1>활용하기</h1><p>쌓아 둔 카드를 지원 서류, 면접, 연봉협상에 꺼내 씁니다.</p></div></div>
+    <div class="head"><div><h1>활용하기</h1><p>쌓아 둔 카드를 면접, 자소서, 지원 서류, 연봉협상에 꺼내 씁니다.</p></div></div>
     <div class="subtabs" role="tablist" id="useTabs">
-      <button role="tab" data-u="val" aria-selected="true">지원 준비</button>
+      <button role="tab" data-u="iv" aria-selected="true">면접 준비</button>
       <button role="tab" data-u="essay" aria-selected="false">자소서</button>
-      <button role="tab" data-u="iv" aria-selected="false">면접 준비</button>
+      <button role="tab" data-u="val" aria-selected="false">지원 준비</button>
       <button role="tab" data-u="kpi" aria-selected="false">성과·연봉협상 (KPI)</button>
     </div>
     <div id="useBody"></div>
@@ -462,7 +462,7 @@ const SAMPLES=[
  pub:'행사 신청 절차를 온라인으로 정리해 참가자 약 120명의 명단 관리를 도우며 팀워크능력을 발휘했습니다.',
  pri:'행사 신청 프로세스를 온라인으로 전환해 120명 규모 행사의 운영 효율을 높였습니다.',tip:'정리 전후로 명단 확인에 걸린 시간을 떠올려 보면 시간 지표를 더할 수 있어요.'}];
 
-let cards=[],qs=null,mode='public',store=null,useTab='val',live=false,storeKind='',me=null,myRole='user',saved=[],recF='all';
+let cards=[],qs=null,mode='public',store=null,useTab='iv',live=false,storeKind='',me=null,myRole='user',saved=[],recF='all';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pName=n=>mode==='private'?(NCS.find(x=>x.n===n)?.p||n):n;
 const setStatus=t=>{$('#status').textContent=t};
@@ -1335,7 +1335,7 @@ new MutationObserver(()=>addCopyAll()).observe($('#useBody'),{childList:true,sub
 const HELP={
   home:[['무엇부터 하면 돼요?','「AI 인터뷰로 시작하기」를 눌러 경험 하나를 편하게 적어 보세요. 먼저 둘러보고 싶다면 「시연용 예시 카드 3장 넣기」로 완성된 카드를 볼 수 있어요.'],
     ['업적·역량·조직적합도는 뭐예요?','카드 한 장에 담기는 세 칸이에요. 업적은 숫자로 남는 성과, 역량은 어떤 능력을 보여 주는지, 조직적합도는 회사의 가치와 내가 맞는지예요.'],
-    ['카드는 어디에 저장돼요?','claude.ai에 로그인한 상태로 열면 내 계정에 저장돼요. 그 밖의 곳에서는 지금 쓰는 브라우저에만 임시로 저장돼요.']],
+    ['카드는 어디에 저장돼요?','로그인하고 쓰면 서버에 저장돼서 다른 기기에서도 「내 기록」으로 다시 볼 수 있어요. 로그인 없이 쓰면 어디에도 남지 않고, 새로고침하면 사라져요.']],
   interview:[['무엇을 써야 할지 모르겠어요','「경험 떠올리기 도우미」에서 내 상황과 해 본 활동만 고르면, 먼저 떠올려 볼 질문을 골라 드려요.','도우미 열기','#interview','rcopen'],
     ['숫자가 정확히 기억나지 않아요','"한 30분쯤"처럼 대략 적어도 괜찮아요. 카드에는 \'추정\'으로 표시되고, 자소서·면접 문장에서는 숫자 앞에 \'약\'을 붙여요.'],
     ['경험이 적어요. 이 경험 써도 될까요?','정해진 정답 경험은 없어요. 시험 준비, 혼자 세운 목표, 생활 속 작은 일도 무엇을 했고 어떻게 됐는지 말할 수 있으면 카드가 돼요. 회사·사람 이름처럼 알려지면 곤란한 내용만 빼 주세요.','도우미에서 골라 보기','#interview','rcopen'],
