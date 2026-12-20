@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d3a8a">
 <title>커리어 카드</title>
+<script src="config.js" onerror="var s=document.createElement('script');s.src='config.example.js';document.head.appendChild(s)"></script>
 <style>
 :root{--navy:#1d3a8a;--navyd:#152b68;--sky:#e8eefc;--green:#1f7a4d;--greenbg:#e9f6ef;--orange:#b8430b;--orangebg:#fff3ea;--ink:#141a26;--mut:#5b6476;--line:#e2e6ee;--soft:#f6f8fc;--r:16px}
 *{box-sizing:border-box}
@@ -53,6 +54,12 @@ textarea.big{width:100%;min-height:110px;border:1px solid #c9cfdb;border-radius:
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;display:none}
 .hide{display:none!important}
 .sec{font-size:19px;margin:26px 0 10px}
+.aibox{border:1px dashed #b9c0cd;border-radius:12px;padding:10px 14px;margin:0 0 10px;background:#fff;font-size:15px}
+.aibox.busy{border-style:solid;border-color:var(--sky);background:var(--sky)}
+.aibox.ai{border:1.5px solid var(--green);background:var(--greenbg)}
+.aipick{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer;font:inherit}
+.aipick[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 2px #bfe3cf}
+.aipick b{display:block}.aipick span{font-size:14px;color:var(--mut)}
 .back{display:none;margin-bottom:8px;font-weight:700;text-decoration:none}
 .hint{color:var(--orange);font-size:14px;margin:6px 0 0;min-height:1em}
 .linkbtn{border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0 4px}
@@ -159,20 +166,70 @@ use(){return `<h1>활용하기</h1><p class="sub">쌓아 둔 카드를 면접과
  ${useTab==='iv'?ivPrep():essay()}`}
 };
 function pick(comp){const u=cards.find(c=>c.id===useCard&&c.comps.includes(comp));return u||cards.find(c=>c.comps.includes(comp))}
-function ivPrep(){const q=QS[ivQ],c=q&&pick(q.c),uc=cards.find(x=>x.id===useCard);return `${uc?`<div class="msg m1">'${esc(uc.title)}' 카드로 답할 수 있는 질문에 표시했어요.</div>`:''}<div class="two"><div class="qlist">${QS.map((x,i)=>`<button class="qbtn" data-q="${i}" aria-pressed="${ivQ===i}">${esc(x.q)}${uc&&uc.comps.includes(x.c)?'<br><span class="tag tg">이 카드로 답할 수 있어요</span>':''}</button>`).join('')}</div>
- <div>${!q?'<div class="box meta">질문을 고르면 묻는 역량과 꺼낼 카드를 보여 드려요.</div>':c?`<div class="box"><div class="meta">이 질문은 ${josa(q.c,'을','를')} 봐요.</div><h3 style="margin:4px 0">꺼낼 카드: ${esc(c.title)}</h3>
- <div class="msg m2"><b>직무와 잇는 한 줄</b><br>${esc(c.link)}</div>
+/* ---------- 결과 화면의 AI 추천 ----------
+   설정: config.js 한 곳 (window.CC_CONFIG.ai, 지금은 mode 'none' = 연결 안 함)
+   고정 지시: prompts/system-prompt.md (역할, 받은 카드 안에서만 고르기, 코치 말투, 답 형식)
+   요청: {task:'interview'|'essay', version:1, question, askedComp, job, compList, max, rulePick,
+          cards:[{id,title,where,ach,comps,fit,s,a,r}]}
+   답:   {comp, picks:[{id, reason, link, tip}], message}
+   - cards 안의 id, compList 안의 comp만 인정해요. 답을 못 받거나 형식이 틀리면 규칙 추천을 보여 줘요. */
+const AI={},aiSel={};let sysText=null;
+const E=c=>Object.assign(new Error(c),{code:c});
+const clip=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t};
+function cfg(){const c=(window.CC_CONFIG&&window.CC_CONFIG.ai)||{};const ep=typeof c.endpoint==='string'?c.endpoint.trim():'';
+ return{mode:c.mode==='claude'?'claude':c.mode==='server'&&ep?'server':'none',endpoint:ep,path:c.systemPromptPath||'prompts/system-prompt.md',
+  max:Math.min(3,Math.max(1,Math.round(+c.maxPicks)||2)),timeout:Math.max(3000,+c.timeoutMs||20000)}}
+async function sysPrompt(path){if(sysText==null){const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw E('noprompt');sysText=(await r.text()).replace(/<!--[\s\S]*?-->/g,'').trim()}return sysText}
+function buildReq(task,question,askedComp){return{task,version:1,question,askedComp,job:'',compList:NCS,max:cfg().max,rulePick:(pick(askedComp)||{}).id||null,
+ cards:cards.map(c=>({id:c.id,title:c.title,where:c.where,ach:c.ach,comps:c.comps,fit:c.fit,s:c.s,a:c.a,r:c.r}))}}
+async function callAI(req){const C=cfg();if(C.mode==='none')throw E('off');const sys=await sysPrompt(C.path);
+ const ask=C.mode==='server'
+  ?fetch(C.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:sys,request:req})}).then(r=>{if(!r.ok)throw E('server');return r.json()})
+  :(async()=>{if(!(window.claude&&window.claude.use))throw E('noai');const S=await window.claude.use('sample');const prompt=sys+'\n\n[요청]\n'+JSON.stringify(req);
+    try{return await S.json(prompt,{cache:false})}catch(e){if(e&&e.code)throw e;const t=(await S(prompt,{cache:false})).text;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}})();
+ let tm;try{return await Promise.race([ask,new Promise((_,no)=>{tm=setTimeout(()=>no(E('timeout')),C.timeout)})])}finally{clearTimeout(tm)}}
+function checkAns(a,req){if(!a||typeof a!=='object'||!Array.isArray(a.picks))throw E('format');
+ const ids=new Set(req.cards.map(c=>c.id)),seen=new Set();
+ const picks=a.picks.filter(x=>x&&ids.has(x.id)&&!seen.has(x.id)&&seen.add(x.id)).slice(0,req.max).map(x=>({id:x.id,reason:clip(x.reason,140),link:clip(x.link,110),tip:clip(x.tip,90)}));
+ if(a.picks.length&&!picks.length)throw E('format');   // 목록에 없는 카드만 골랐으면 믿지 않아요
+ return{comp:NCS.includes(a.comp)?a.comp:req.askedComp,picks,message:clip(a.message,160)}}
+const failWhy=e=>(e&&e.code==='noai'?'이 화면에서는 AI를 쓸 수 없어요(claude.ai에서 열면 AI가 골라요).'
+ :e&&e.code==='timeout'?'AI 답이 늦어지고 있어요.':e&&e.code==='format'?'AI 답의 형식이 맞지 않았어요.':'AI가 답하지 못했어요.')+' 규칙으로 고른 결과를 보여 드려요.';
+const aiKey=(task,q)=>task+'|'+q+'|'+cards.map(c=>c.id).join(',');
+function curKey(){return useTab==='iv'?(QS[ivQ]?aiKey('interview',QS[ivQ].q):''):(es.res?aiKey('essay',es.res.q):'')}
+function ensureAI(task,q,comp){const k=aiKey(task,q);if(AI[k])return AI[k];
+ if(cfg().mode==='none')return AI[k]={state:'rule',why:"AI 추천은 지금 '연결 안 함' 상태예요. 규칙으로 고른 결과를 보여 드려요."};
+ const req=buildReq(task,q,comp);AI[k]={state:'busy'};
+ callAI(req).then(a=>{AI[k]={state:'ai',data:checkAns(a,req)}}).catch(e=>{AI[k]={state:'fail',why:failWhy(e)}}).finally(()=>{if(curKey()===k&&location.hash.startsWith('#use'))render(1)});
+ return AI[k]}
+function aiBox(k,a,picks,c){
+ if(a.state==='rule')return `<div class="aibox"><span class="tag tb">규칙 추천</span> <span class="meta">${a.why}</span></div>`;
+ if(a.state==='busy')return `<div class="aibox busy" role="status"><span class="tag tb">AI 추천</span> AI가 꺼낼 카드를 고르고 있어요. 그동안 규칙으로 고른 결과를 먼저 보여 드려요.</div>`;
+ if(a.state==='fail')return `<div class="aibox" role="status"><span class="tag to">규칙 추천</span> ${a.why} <button class="linkbtn" data-airetry="${esc(k)}">AI에게 다시 묻기</button></div>`;
+ return `<div class="aibox ai"><span class="tag tg">AI 추천</span> ${esc(a.data.message||'')}
+  ${picks.map((x,i)=>{const cc=cards.find(y=>y.id===x.id);return `<button class="aipick" data-aisel="${esc(k)}" data-id="${x.id}" aria-pressed="${!!c&&c.id===x.id}"><b>꺼낼 카드 ${i+1} · ${esc(cc.title)}</b><span>${esc(x.reason)}</span></button>`}).join('')}</div>`}
+function result(task,q,ruleComp){const k=aiKey(task,q),a=ensureAI(task,q,ruleComp);
+ let comp=ruleComp,c=pick(ruleComp),link=c&&c.link,tip=c&&c.tip,picks=[],msg='';
+ if(a.state==='ai'){comp=a.data.comp;picks=a.data.picks;msg=a.data.message;const sel=picks.find(x=>x.id===aiSel[k])||picks[0];
+  c=sel?cards.find(x=>x.id===sel.id):null;link=(sel&&sel.link)||(c&&c.link);tip=(sel&&sel.tip)||(c&&c.tip)}
+ const head=aiBox(k,a,picks,c);
+ if(!c)return head+`<div class="msg m3">${task==='interview'?'이 질문에 꺼낼 카드가 아직 없어요.':`이 문항은 ${josa(comp,'을','를')} 물어요. 이어지는 카드가 아직 없어 '보완 필요'로 표시해 둘게요.`} ${a.state==='ai'&&msg?esc(msg):`${comp} 맞춤 질문으로 한 장 만들어 볼까요?`}</div><a class="btn b1" href="#interview/${encodeURIComponent(comp)}">이 역량 카드 만들기</a>`;
+ const tipH=tip?`<div class="msg m3">보완 팁 · ${esc(tip)}</div>`:'';
+ if(task==='interview')return head+`<div class="box"><div class="meta">이 질문은 ${josa(comp,'을','를')} 봐요.</div><h3 style="margin:4px 0">꺼낼 카드: ${esc(c.title)}</h3>
+ <div class="msg m2"><b>직무와 잇는 한 줄</b><br>${esc(link)}</div>
  <p class="lbl">1분 답변 <span class="meta">카드 내용으로만 만들었어요</span></p><div class="answer" id="ans">${esc(c.s)}. ${esc(c.a)}. 그 결과 ${esc(c.r)}.</div>
- <p class="lbl">꼬리질문</p><ul class="follow">${c.follow.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
- <button class="btn b1" data-done="답변을 복사했어요." data-copy="${esc(c.s+'. '+c.a+'. 그 결과 '+c.r+'.')}">답변 복사하기</button></div>`
- :`<div class="msg m3">이 질문에 꺼낼 카드가 아직 없어요. ${q.c} 맞춤 질문으로 한 장 만들어 볼까요?</div><a class="btn b1" href="#interview/${encodeURIComponent(q.c)}">이 역량 카드 만들기</a>`}</div></div>`}
+ <p class="lbl">꼬리질문</p><ul class="follow">${c.follow.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${tipH}
+ <button class="btn b1" data-done="답변을 복사했어요." data-copy="${esc(c.s+'. '+c.a+'. 그 결과 '+c.r+'.')}">답변 복사하기</button></div>`;
+ const draft=`${c.s}. 저는 ${c.a}. 그 결과 ${c.r}. 이 경험을 살려 맡은 일을 더 낫게 바꾸겠습니다.`;
+ return head+`<div class="box"><div class="meta">이 문항은 ${josa(comp,'을','를')} 물어요.</div><h3 style="margin:4px 0">맞는 카드: ${esc(c.title)}</h3>
+ <div class="msg m2"><b>직무와 잇는 한 줄</b><br>${esc(link)}</div><p class="lbl">초안 <span class="meta">카드에 없는 내용은 넣지 않았어요</span></p><div class="answer" id="ans">${esc(draft)}</div>${tipH}
+ <button class="btn b1" data-done="초안을 복사했어요." data-copy="${esc(draft)}">초안 복사하기</button></div>`}
+function ivPrep(){const q=QS[ivQ],uc=cards.find(x=>x.id===useCard);return `${uc?`<div class="msg m1">'${esc(uc.title)}' 카드로 답할 수 있는 질문에 표시했어요.</div>`:''}<div class="two"><div class="qlist">${QS.map((x,i)=>`<button class="qbtn" data-q="${i}" aria-pressed="${ivQ===i}">${esc(x.q)}${uc&&uc.comps.includes(x.c)?'<br><span class="tag tg">이 카드로 답할 수 있어요</span>':''}</button>`).join('')}</div>
+ <div>${!q?'<div class="box meta">질문을 고르면 묻는 역량과 꺼낼 카드를 보여 드려요.</div>':result('interview',q.q,q.c)}</div></div>`}
 const KW=[[/갈등|협업|팀워크|함께/,'대인관계능력'],[/개선|문제|해결|바꾼/,'문제해결능력'],[/소통|설명|설득|전달/,'의사소통능력'],[/시간|일정|자원|마감/,'자원관리능력'],[/윤리|원칙|정직|책임/,'직업윤리']];
 function essay(){const r=es.res;return `<div class="two"><div class="box"><b>자소서 문항</b><textarea class="big" id="esIn" placeholder="예: 기존 방식을 개선해 성과를 낸 경험을 적어 주세요">${esc(es.text)}</textarea>
  <div class="row" style="margin-top:10px"><button class="btn b1" id="esGo">문항 분석하기</button></div><p class="hint" id="esHint" role="status"></p></div>
- <div>${!r?'<div class="box meta">문항을 붙여 넣으면 묻는 역량과 맞는 카드, 직무와 잇는 한 줄을 보여 드려요.</div>':r.c?`<div class="box"><div class="meta">이 문항은 ${josa(r.comp,'을','를')} 물어요.</div><h3 style="margin:4px 0">맞는 카드: ${esc(r.c.title)}</h3>
- <div class="msg m2"><b>직무와 잇는 한 줄</b><br>${esc(r.c.link)}</div><p class="lbl">초안 <span class="meta">카드에 없는 내용은 넣지 않았어요</span></p><div class="answer" id="ans">${esc(r.c.s)}. 저는 ${esc(r.c.a)}. 그 결과 ${esc(r.c.r)}. 이 경험을 살려 맡은 일을 더 낫게 바꾸겠습니다.</div>
- <button class="btn b1" data-done="초안을 복사했어요." data-copy="${esc(r.c.s+'. 저는 '+r.c.a+'. 그 결과 '+r.c.r+'. 이 경험을 살려 맡은 일을 더 낫게 바꾸겠습니다.')}">초안 복사하기</button></div>`
- :`<div class="msg m3">이 문항은 ${josa(r.comp,'을','를')} 물어요. 이어지는 카드가 아직 없어 '보완 필요'로 표시해 둘게요.</div><a class="btn b1" href="#interview/${encodeURIComponent(r.comp)}">이 역량 카드 만들기</a>`}</div></div>`}
+ <div>${!r?'<div class="box meta">문항을 붙여 넣으면 묻는 역량과 맞는 카드, 직무와 잇는 한 줄을 보여 드려요.</div>':result('essay',r.q,r.comp)}</div></div>`}
 function route(){const [p,a]=(location.hash||'#home').slice(1).split('/');const arg=a?decodeURIComponent(a):'';
  if(p==='cards')open=arg||null;
  if(p==='use'&&arg){useCard=arg;useTab='iv';const c=cards.find(x=>x.id===arg);const i=c?QS.findIndex(x=>c.comps.includes(x.c)):-1;if(i>=0)ivQ=i}
@@ -195,7 +252,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   iv={sit:'',comp:'',log:[],stage:0};toast('카드 한 장을 쌓았어요. 면접과 자소서에서 바로 꺼내 쓸 수 있어요.');location.hash='#cards'}
  else if(d.ut){useTab=d.ut;render(1)}
  else if(d.q){ivQ=+d.q;render(1);if(!pvOpen())$('.two>div:last-child').scrollIntoView({behavior:'smooth'})}
- else if(t.id==='esGo'){es.text=$('#esIn').value.trim();if(!es.text){$('#esHint').textContent='문항을 붙여 넣어 주세요.';$('#esIn').focus();return}const k=KW.find(([re])=>re.test(es.text));const comp=k?k[1]:'문제해결능력';es.res={comp,c:pick(comp)};render(1)}
+ else if(t.id==='esGo'){es.text=$('#esIn').value.trim();if(!es.text){$('#esHint').textContent='문항을 붙여 넣어 주세요.';$('#esIn').focus();return}const k=KW.find(([re])=>re.test(es.text));const comp=k?k[1]:'문제해결능력';es.res={comp,q:es.text};render(1)}
+ else if(d.airetry){delete AI[d.airetry];render(1)}
+ else if(d.aisel){aiSel[d.aisel]=d.id;render(1)}
  else if(d.copy){const ok=()=>toast(t.dataset.done||'복사했어요.'),no=()=>{const a=$('#ans');if(a){const r=document.createRange();r.selectNodeContents(a);getSelection().removeAllRanges();getSelection().addRange(r)}toast('복사하지 못했어요. 선택된 글을 길게 눌러 복사해 주세요.')};
   navigator.clipboard?navigator.clipboard.writeText(d.copy).then(ok,no):no()}
 });
