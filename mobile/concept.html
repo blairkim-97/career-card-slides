@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꺼내 쓰는 경험 카드 · 콘셉트 보드</title>
+<style>
+:root{--navy:#1d3a8a;--navy-d:#152b68;--green:#1f7a4d;--green-l:#e9f6ef;--sand:#f4f6fa;--tint:#e8eefc;--sun:#b8430b;--sun-l:#fff3ea;--sun-t:#9a3a0a;--ink:#141a26;--mut:#5b6476;--line:#e2e6ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--sand);color:var(--ink);word-break:keep-all;line-height:1.6}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 56px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px}
+.kick{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--green)}
+h1{font-size:34px;margin:4px 0 8px;color:var(--navy)}
+.one{font-size:18px;margin:0 0 14px}
+.kw{display:flex;gap:8px;flex-wrap:wrap}.kw span{background:var(--green-l);color:var(--green);font-weight:700;border-radius:99px;padding:6px 14px}
+.deck{position:relative;height:170px}.deck .c{position:absolute;left:8%;right:8%;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(20,30,60,.08);padding:14px 16px}
+.deck .c1{top:0;transform:rotate(-4deg);opacity:.6}.deck .c2{top:14px;transform:rotate(2deg);opacity:.8}.deck .c3{top:30px}
+.deck .c3 .ic{display:flex;gap:10px;margin:10px 0 0}.deck .c3 .ic div{flex:1;text-align:center;font-size:12px;color:var(--mut)}.deck .c3 img{width:44px;height:44px;display:block;margin:0 auto 4px}
+h2{font-size:20px;margin:32px 0 12px}
+.grid{display:grid;gap:14px}
+.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sw{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.sw .chip{height:96px}.sw div.t{padding:10px 14px}.sw b{display:block}.sw small{color:var(--mut)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel h3{margin:0 0 12px;font-size:15px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;border:0;cursor:pointer}
+.btn.pri{background:var(--navy);color:#fff}.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.btn.txt{background:none;color:var(--navy);text-decoration:underline;min-height:44px;padding:0 8px}
+.btn.done{background:var(--green);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h4{margin:0;font-size:17px}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--green-l);color:var(--green);white-space:nowrap}
+.tiers{display:grid;gap:6px;margin:12px 0}
+.tiers div{display:grid;grid-template-columns:64px 1fr;font-size:14px}
+.tiers b{color:var(--navy)}
+.tip{background:var(--sun-l);color:var(--sun-t);border-radius:10px;padding:10px 12px;font-size:14px}
+.stamp{display:flex;gap:12px;align-items:center;background:var(--green-l);border-radius:14px;padding:12px}
+
+.msg{border-left:4px solid var(--navy);background:#fff;border-radius:0 12px 12px 0;padding:12px 14px;margin:0 0 10px}
+.msg.err{border-color:var(--sun)}
+.msg small{display:block;color:var(--mut);font-size:12px;font-weight:700}
+ul.no{margin:0;padding-left:18px}ul.no li{margin:4px 0}
+.note{font-size:13px;color:var(--mut);margin-top:24px}
+@media(max-width:760px){.hero,.c2,.c3{grid-template-columns:1fr}.c4{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+
+<section class="hero">
+ <div>
+  <div class="kick">커리어 카드 콘셉트</div>
+  <h1>꺼내 쓰는 경험 카드</h1>
+  <p class="one">흩어진 경험을 카드로 한 장씩 쌓아 두면, 면접과 자소서 앞에서 근거와 함께 바로 꺼내 쓸 수 있어요.</p>
+  <div class="kw"><span>차분한</span><span>든든한</span><span>또렷한</span></div>
+  <p style="color:var(--mut);margin:14px 0 0;font-size:14px">핵심 페르소나 서윤(경험 있는 취업 준비생) · 점검용 지우(경험 없는 첫 취업 준비생)</p>
+ </div>
+ <div class="deck" aria-hidden="true"><div class="c c1">&nbsp;</div><div class="c c2">&nbsp;</div>
+  <div class="c c3"><b>카페 신메뉴 레시피를 한 장으로 정리</b><div class="ic"><div><img src="images/tier-ach.png" alt="">업적</div><div><img src="images/tier-comp.png" alt="">역량</div><div><img src="images/tier-fit.png" alt="">조직적합도</div></div></div></div>
+</section>
+
+<h2>색 4가지</h2>
+<div class="grid c4">
+ <div class="sw"><div class="chip" style="background:#1d3a8a"></div><div class="t"><b>남색 #1D3A8A</b><small>주 버튼, 제목 · 믿음</small></div></div>
+ <div class="sw"><div class="chip" style="background:#e8eefc"></div><div class="t"><b>연한 파랑 #E8EEFC</b><small>바탕 강조, 선택한 것 · 차분함</small></div></div>
+ <div class="sw"><div class="chip" style="background:#1f7a4d"></div><div class="t"><b>초록 #1F7A4D</b><small>채운 칸, 근거 있음 · 든든함</small></div></div>
+ <div class="sw"><div class="chip" style="background:#b8430b"></div><div class="t"><b>주황 #B8430B</b><small>보완 팁, 빈 역량 (바탕은 #FFF3EA)</small></div></div>
+</div>
+
+<h2>버튼</h2>
+<div class="panel">
+ <div class="row">
+  <button class="btn pri">카드로 저장하기</button>
+  <button class="btn sec">질문 바꾸기</button>
+  <button class="btn done">저장했어요</button>
+  <button class="btn txt">나중에 할게요</button>
+ </div>
+ <p style="color:var(--mut);font-size:14px;margin:12px 0 0">주 버튼(남색)은 한 화면에 하나만. 높이 48px 이상, 글자 16px 굵게.</p>
+</div>
+
+<h2>카드</h2>
+<div class="grid c2">
+ <div class="card">
+  <div class="top"><h4>카페 신메뉴 레시피를 한 장으로 정리</h4><span class="tag">예시 카드</span></div>
+  <div class="tiers">
+   <div><b>업적</b><span>새 아르바이트생 교육 3일 → 2일 (예시 숫자)</span></div>
+   <div><b>역량</b><span>의사소통능력, 문제해결능력</span></div>
+   <div><b>조직적합도</b><span>고객 중심: 같은 맛을 내게 함</span></div>
+  </div>
+  <div class="tip">교육이 빨라진 만큼 매장에 생긴 여유를 한 줄 더하면 이야기가 단단해져요.</div>
+ </div>
+ <div class="grid" style="align-content:start">
+  <div class="stamp"><div><b>쌓은 카드 2장 · 채운 역량 3 / 5</b><div style="font-size:14px;color:var(--mut)">아직 카드가 없는 역량: 자원관리능력, 조직이해능력</div></div></div>
+  <div class="card" style="padding:14px"><b style="font-size:15px">꺼낼 때도 같은 카드 모양</b><p style="margin:4px 0 0;font-size:14px;color:var(--mut)">면접 질문 아래에 꺼낼 카드 한 장과 고른 이유, 직무와 잇는 한 줄이 붙어요.</p></div>
+ </div>
+</div>
+
+<h2>안내 문구</h2>
+<div class="grid c3">
+ <div><div class="msg"><small>처음 시작할 때</small>작은 경험도 첫걸음이 돼요. 기억나는 만큼만 한 줄 적어 볼까요?</div>
+  <div class="msg"><small>카드를 저장했을 때</small>카드 한 장을 쌓았어요. 면접 질문 앞에서 꺼내 쓸 수 있어요.</div></div>
+ <div><div class="msg"><small>꺼낼 카드가 없을 때</small>이 질문에 맞는 카드가 아직 없어요. 인터뷰로 한 장 만들면 바로 이어서 준비할 수 있어요.</div>
+  <div class="msg"><small>보완 팁</small>전과 후를 나눠 적으면 내 몫이 더 또렷하게 보여요.</div></div>
+ <div><div class="msg err"><small>빈칸으로 넘어가려 할 때</small>한 줄만 적어 주면 다음 질문으로 넘어갈게요.</div>
+  <div class="msg err"><small>복사에 실패했을 때</small>복사하지 못했어요. 글을 길게 눌러 직접 복사해 주세요.</div></div>
+</div>
+
+<h2>피해야 할 것</h2>
+<div class="panel"><ul class="no">
+ <li>점수·등급·순위처럼 보이는 진행 표시 ("레벨 3", "상위 10%")</li>
+ <li>사용자의 결과를 단정하거나 숫자를 지어내기 (예시 숫자는 "예시"로 표시)</li>
+ <li>커리어와 상관없는 캐릭터·지역 이야기·장식 그림</li>
+ <li>진한 그라데이션, 네온색, 이모지, 감탄사</li>
+ <li>한 화면에 주 버튼 둘 이상</li>
+</ul></div>
+
+<p class="note">아이콘: 지금 앱의 3단 지표 아이콘. 자세한 내용은 <a href="docs/콘셉트.md">docs/콘셉트.md</a>.</p>
+</main></body></html>
