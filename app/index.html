@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d3a8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/app-icon-192.png">
+<link rel="apple-touch-icon" href="img/app-icon-180.png">
+<meta name="apple-mobile-web-app-title" content="커리어 카드">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>커리어 카드</title>
 <meta name="claude:search" content="경험을 업적, 역량, 조직적합도 세 단계 지표로 정리해 카드로 모아 두는 커리어 관리 웹앱입니다. 홈에서 NCS 직업기초능력별 카드 수와 빈 역량을 보고, 카드 보관함에서 경험 카드를 만들고 고르고 필터링합니다. AI 인터뷰에서 경험을 줄글로 적으면 AI가 상황·행동·결과와 성과 지표를 정리하고 추가 질문으로 카드를 완성합니다. 활용하기에서 채용 공고와 핵심가치를 넣으면 공고 요구와 내 카드를 대조하고 지원동기 초안을 써 주며, 자소서 문항이나 면접 질문을 넣으면 AI가 질문 의도와 요구 역량을 분석해 맞는 카드를 근거와 함께 추천하고, 자소서 초안이나 1분 답변과 예상 꼬리질문을 만들어 줍니다. 흰 바탕에 남색 포인트의 깔끔한 업무 도구 화면이며, 경력 포트폴리오, 성과 기록장, 이력서 관리 도구와 비슷합니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -491,7 +497,14 @@ const SAMPLES=[
  comp:[{n:'자원관리능력',s:'인적자원관리능력',ev:'참가자 명단과 일정을 한 표로 관리'},{n:'대인관계능력',s:'팀워크능력',ev:'담당 직원과 역할을 나눠 준비'}],
  att:['적극성'],skills:'행사 운영 지원',fit:[{k:'미션·비전',t:'구성원 역량 강화 교육 운영을 지원'}],
  pub:'행사 신청 절차를 온라인으로 정리해 참가자 약 120명의 명단 관리를 도우며 팀워크능력을 발휘했습니다.',
- pri:'행사 신청 프로세스를 온라인으로 전환해 120명 규모 행사의 운영 효율을 높였습니다.',tip:'정리 전후로 명단 확인에 걸린 시간을 떠올려 보면 시간 지표를 더할 수 있어요.'}];
+ pri:'행사 신청 프로세스를 온라인으로 전환해 120명 규모 행사의 운영 효율을 높였습니다.',tip:'정리 전후로 명단 확인에 걸린 시간을 떠올려 보면 시간 지표를 더할 수 있어요.'},
+{title:'조별 과제에서 역할 갈등을 조율해 기한 안에 제출',org:'',orgType:'기타',orgEtc:'학교 수업·프로젝트',job:'',emp:'',period:'2024.09 – 2024.12',
+ situation:'4명이 함께 하는 전공 조별 과제에서 자료 조사만 하고 정리를 미루는 사람이 생겨, 제출 2주 전까지 보고서 절반이 비어 있었다.',action:'조원마다 하고 싶은 일과 가능한 시간을 묻고, 남은 일을 표로 나눠 주 2회 짧게 진행 상황을 공유했다. 말없이 빠지던 조원과는 따로 이야기해 발표 자료를 맡겼다.',result:'기한 안에 보고서와 발표를 모두 냈고, 조원 모두가 자기 몫을 마쳤다.',
+ ach:[{a:'조직·사람',f:'규모',t:'조원 4명 역할 재분배',e:false},{a:'품질·리스크',f:'시간',t:'제출 2주 전 절반 미완성 → 기한 안 제출',e:false}],con:'주도',
+ comp:[{n:'대인관계능력',s:'갈등관리능력',ev:'빠지던 조원과 따로 이야기해 맡을 일을 함께 정함'},{n:'의사소통능력',s:'경청능력',ev:'조원마다 하고 싶은 일과 가능한 시간을 먼저 물음'},{n:'자원관리능력',s:'시간관리능력',ev:'남은 일을 표로 나눠 주 2회 진행 상황 공유'},{n:'직업윤리',s:'근로윤리',ev:'맡은 정리 작업을 기한까지 책임지고 마침'}],
+ att:['주도성'],skills:'일정표 작성, 발표 자료 정리',fit:[],
+ pub:'조원 4명의 역할을 다시 나누고 주 2회 진행 상황을 공유해, 절반이 비어 있던 보고서를 기한 안에 제출하며 갈등관리능력을 발휘했습니다.',
+ pri:'멈춰 있던 팀 과제에서 역할을 다시 나누고 진행 상황을 공유하는 방식을 만들어, 기한 안에 결과물을 냈습니다.',tip:'일한 경험이 없어도 이런 경험이 카드가 돼요. 다시 나눈 뒤 하루에 쓴 시간처럼 기억나는 숫자를 하나 더하면 업적이 또렷해져요.'}];
 
 let cards=[],qs=null,mode='public',store=null,useTab='iv',live=false,storeKind='',me=null,myRole='user',saved=[],recF='all';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -883,7 +896,7 @@ function renderHome(){
     b.innerHTML=`<div class="empty"><div><h2>말하듯 적으면, 경험 카드가 완성돼요</h2>
       <p>있었던 일을 편하게 적으면 AI가 몇 가지 묻고 세 단계로 정리해요. 한 번 만든 카드는 지원할 때마다 꺼내 써요.</p>
       <div class="row"><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 시작하기</a>
-      <button class="btn ghost" id="seed">시연용 예시 카드 3장 넣기</button></div>
+      <button class="btn ghost" id="seed">시연용 예시 카드 4장 넣기</button></div>
       <p class="note" style="margin-top:12px">예시 카드는 언제든 보관함에서 지울 수 있어요.</p></div>
       <div class="stack3" aria-hidden="true"><div></div><div></div><div><div class="ln" style="width:70%;height:14px"></div><div class="ln nv"></div><div class="ln"></div><div class="ln" style="width:60%"></div><div class="row" style="margin-top:14px"><span class="chip">문제해결능력</span><span class="chip">의사소통능력</span></div></div></div>${t3HTML(false)}</div>${stepsHTML()}
       <section class="feat" aria-labelledby="featH"><div class="feat-head"><span class="feat-tag">새 기능</span><h2 id="featH">무엇을 쓸지 모르겠다면, 경험 떠올리기 도우미</h2><p>버튼 몇 번만 누르면 AI가 먼저 떠올려 볼 질문을 골라 줘요.</p></div>
@@ -1369,7 +1382,7 @@ function addCopyAll(){
 new MutationObserver(()=>addCopyAll()).observe($('#useBody'),{childList:true,subtree:true});
 /* 화면별 도움말: 탭 제목 아래 「이럴 땐?」 버튼 → 자주 막히는 질문 3~4개. 답은 미리 쓴 글이라 AI 없이도 보이고, 틀린 정보를 만들지 않는다 */
 const HELP={
-  home:[['무엇부터 하면 돼요?','「AI 인터뷰로 시작하기」를 눌러 경험 하나를 편하게 적어 보세요. 먼저 둘러보고 싶다면 「시연용 예시 카드 3장 넣기」로 완성된 카드를 볼 수 있어요.'],
+  home:[['무엇부터 하면 돼요?','「AI 인터뷰로 시작하기」를 눌러 경험 하나를 편하게 적어 보세요. 먼저 둘러보고 싶다면 「시연용 예시 카드 4장 넣기」로 완성된 카드를 볼 수 있어요.'],
     ['업적·역량·조직적합도는 뭐예요?','카드 한 장에 담기는 세 칸이에요. 업적은 숫자로 남는 성과, 역량은 어떤 능력을 보여 주는지, 조직적합도는 회사의 가치와 내가 맞는지예요.'],
     ['휴대폰에서도 똑같이 쓸 수 있어요?','네. 휴대폰에서는 메뉴가 화면 아래로 내려가고 기능은 똑같아요. 로그인하고 쓰면 PC에서 만든 카드를 휴대폰에서도 볼 수 있어요.'],
     ['카드는 어디에 저장돼요?','로그인하고 쓰면 서버에 저장돼서 다른 기기에서도 「내 기록」으로 다시 볼 수 있어요. 로그인 없이 쓰면 어디에도 남지 않고, 새로고침하면 사라져요.']],
@@ -1902,14 +1915,20 @@ function resHTML(r,kind,lim){
 const RKW=[['의사소통능력',/소통|설명|전달|발표|보고|문서|글|경청|설득|말하기/],['문제해결능력',/문제|해결|개선|어려|위기|실패|원인|극복/],['대인관계능력',/협업|협력|팀|갈등|동료|리더|고객|민원|배려|함께/],
  ['자원관리능력',/일정|시간|예산|자원|우선순위|마감|효율|관리/],['직업윤리',/윤리|원칙|규정|정직|책임|성실|약속|준법|공정/],['자기개발능력',/성장|배우|학습|노력|강점|약점|자기개발|자기 개발/],
  ['수리능력',/숫자|데이터|분석|통계|계산|수치/],['정보능력',/정보|컴퓨터|엑셀|디지털|도구|프로그램/],['조직이해능력',/조직|회사|기관|문화|인재상|비전|업무 이해/],['기술능력',/기술|장비|설비|기계|안전/]].filter(([n])=>NCS.some(x=>x.n===n));
+/* 기본 면접 질문 10개는 묻는 역량을 미리 정해 두어, 낱말로 짐작하지 않아요 */
+const QCOMP={'우리 기관(회사)에 지원한 이유는 무엇인가요':[['조직이해능력','업무이해능력']],'입사 후 이루고 싶은 목표는 무엇인가요':[['자기개발능력','경력개발능력'],['조직이해능력','업무이해능력']],
+ '가장 큰 성과를 낸 경험을 말해 주세요':[['문제해결능력','문제처리능력'],['자원관리능력','']],'실패했던 경험과 극복 과정을 말해 주세요':[['문제해결능력','문제처리능력'],['자기개발능력','자기관리능력']],
+ '갈등을 해결한 경험이 있나요':[['대인관계능력','갈등관리능력'],['의사소통능력','경청능력']],'팀으로 협업해 목표를 이룬 경험을 말해 주세요':[['대인관계능력','팀워크능력'],['의사소통능력','의사표현능력']],
+ '문제를 스스로 찾아 개선한 경험이 있나요':[['문제해결능력','사고력'],['문제해결능력','문제처리능력']],'어려운 고객이나 민원인을 응대한 경험이 있나요':[['대인관계능력','고객서비스능력'],['의사소통능력','경청능력']],
+ '원칙과 효율 사이에서 고민한 경험이 있나요':[['직업윤리','공동체윤리'],['자원관리능력','시간관리능력']]};
 function ruleMatch(q,why,used=[]){
-  const hit=RKW.filter(([,re])=>re.test(q)).slice(0,3),want=hit.map(([n])=>n);
-  const sc=c=>{const cs=(c.comp||[]).map(x=>x.n);return want.reduce((a,n)=>a+(cs.includes(n)?3:0),0)+((c.ach||[]).length?1:0)+((c.ach||[]).some(a=>/\d/.test(a.t||''))?0.5:0)-(used.includes(c.id)?1.5:0)};
+  const fixed=QCOMP[q.trim()],hit=fixed?[]:RKW.filter(([,re])=>re.test(q)).slice(0,3),want=fixed?[...new Set(fixed.map(x=>x[0]))]:hit.map(([n])=>n),wantS=fixed?fixed.map(x=>x[1]).filter(Boolean):[];
+  const sc=c=>{const cs=(c.comp||[]).map(x=>x.n);return want.reduce((a,n)=>a+(cs.includes(n)?3:0),0)+(c.comp||[]).filter(x=>wantS.includes(x.s)).length+((c.ach||[]).length?1:0)+((c.ach||[]).some(a=>/\d/.test(a.t||''))?0.5:0)-(used.includes(c.id)?1.5:0)};
   const ranked=cards.map(c=>({c,s:sc(c),m:want.filter(n=>(c.comp||[]).some(x=>x.n===n))})).sort((a,b)=>b.s-a.s).filter(x=>want.length?x.m.length:x.s>0).slice(0,2);
-  const picks=ranked.map(({c,m})=>{const k=(c.comp||[]).find(x=>x.n===m[0])||(c.comp||[])[0]||{};
+  const picks=ranked.map(({c,m})=>{const k=(c.comp||[]).find(x=>wantS.includes(x.s))||(c.comp||[]).find(x=>x.n===m[0])||(c.comp||[])[0]||{};
     return{id:c.id,n:k.n||'',s:k.s||'',level:m.length?'잘 맞음':'보완 필요',bridge:'',why:m.length?m.map(n=>{const e=(c.comp||[]).find(x=>x.n===n);return `질문의 ${pName(n)} → ${e&&e.ev?e.ev:'카드에 이 역량이 있어요'}`}).slice(0,3):['질문에서 찾은 역량 낱말이 없어, 업적이 적힌 카드를 먼저 골랐어요']}});
-  return{rule:true,why:why||'',intent:want.length?`질문에 있는 낱말로 보면 ${want.map(pName).join(', ')}을(를) 확인하려는 질문으로 보여요.`:'',
-    comps:hit.map(([n,re])=>({n,s:'',why:`질문에 '${(q.match(re)||[''])[0]}' 같은 말이 있어요`})),picks,answer:'',follow:[],
+  return{rule:true,why:why||'',intent:fixed?`자주 나오는 질문이라 묻는 역량을 미리 정해 두었어요. ${want.map(pName).join(', ')}을(를) 확인하려는 질문이에요.`:want.length?`질문에 있는 낱말로 보면 ${want.map(pName).join(', ')}을(를) 확인하려는 질문으로 보여요.`:'',
+    comps:fixed?fixed.map(([n,x])=>({n,s:x,why:'이 질문에서 보통 확인하는 역량이에요'})):hit.map(([n,re])=>({n,s:'',why:`질문에 '${(q.match(re)||[''])[0]}' 같은 말이 있어요`})),picks,answer:'',follow:[],
     gap:want.length&&!picks.length?`${want.map(pName).join(', ')}을(를) 보여 줄 카드가 아직 없어요. AI 인터뷰에서 그런 경험을 떠올려 카드로 만들어 보세요.`:'',
     tip:picks.length?'1순위 카드의 상황 → 행동 → 결과 순서로 말해 보세요. AI를 쓸 수 있을 때 「다시 준비하기」를 누르면 1분 답변 초안과 꼬리질문도 준비해 드려요.':'',job:curJob()};
 }
