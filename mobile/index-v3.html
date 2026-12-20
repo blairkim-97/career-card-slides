@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>커리어 카드 · 꺼내 쓰는 경험 카드</title>
+<meta name="theme-color" content="#1d3a8a">
+<style>
+:root{--navy:#1d3a8a;--navy-d:#152b68;--tint:#e8eefc;--green:#1f7a4d;--green-l:#e9f6ef;--sand:#f4f6fa;--sun:#b8430b;--sun-l:#fff3ea;--sun-t:#9a3a0a;--ink:#141a26;--mut:#5b6476;--line:#e2e6ee;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#dfe4ee;word-break:keep-all;line-height:1.55;font-size:16px}
+.phone{position:relative;width:390px;height:844px;margin:24px auto;background:var(--sand);border-radius:40px;overflow:hidden;box-shadow:0 20px 60px rgba(20,30,60,.25);display:flex;flex-direction:column}
+@media(max-width:440px){body{background:var(--sand)}.phone{width:100%;height:100dvh;margin:0;border-radius:0;box-shadow:none}}
+.bar{flex:none;height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--sand)}
+.bar .logo{font-weight:800;color:var(--navy);font-size:17px}
+.bar .back{border:0;background:none;font:inherit;color:var(--navy);font-weight:700;min-height:48px;min-width:64px;padding:0 8px 0 0;text-align:left;cursor:pointer}
+.scr{flex:1;overflow-y:auto;padding:4px 20px 24px}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;padding:6px 0 8px;color:var(--mut);text-decoration:none;font-size:13px}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a.on{color:var(--navy);font-weight:700}
+h1{font-size:22px;margin:8px 0 4px;line-height:1.35}
+.sub{color:var(--mut);margin:0 0 16px;font-size:15px}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;border:0;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--navy);color:#fff}.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.txt{background:none;color:var(--navy);min-height:48px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+img.broken{visibility:hidden}
+.btn+.btn{margin-top:10px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px}
+.steps{display:grid;gap:8px;margin:0 0 16px}
+.step{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.step .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--green-l);color:var(--green);font-weight:800;display:grid;place-items:center}
+.step.done .n{background:var(--green);color:#fff}
+.step b{display:block;font-size:15px}.step span{font-size:13px;color:var(--mut)}
+.prog2{display:flex;gap:12px;align-items:center;background:var(--tint);border-radius:14px;padding:12px 14px;margin:0 0 16px;text-decoration:none;color:inherit}
+.prog2 .num{flex:none;min-width:52px;text-align:center;font-size:24px;font-weight:800;color:var(--navy);line-height:1.1}
+.prog2 .num small{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.prog2 b{display:block}.prog2 span{font-size:13px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{min-height:48px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:0 16px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.qbtn{display:flex;align-items:center;width:100%;min-height:52px;text-align:left;margin:0 0 8px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.qbtn[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 4px 0 0 var(--navy);font-weight:700}
+.chip[aria-pressed=true]{border-color:var(--navy);background:var(--navy);color:#fff}
+.lab{font-weight:700;margin:0 0 8px;font-size:15px}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px}
+.q .k{font-size:13px;font-weight:700;color:var(--green)}
+.q p{margin:4px 0 8px}
+.clue{font-size:13px;color:var(--mut);margin:0 0 10px}
+.chat{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}
+.ai,.me{max-width:86%;padding:10px 14px;border-radius:16px;font-size:15px}
+.ai{background:#fff;border:1px solid var(--line);border-top-left-radius:4px}
+.me{align-self:flex-end;background:var(--navy);color:#fff;border-top-right-radius:4px}
+.prog{display:flex;gap:6px;margin:0 0 12px}
+.prog span{flex:1;text-align:center;font-size:13px;padding:4px 0;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--mut)}
+.prog span.on{background:var(--green);border-color:var(--green);color:#fff}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--navy);outline-offset:1px}
+.err{color:var(--sun-t);font-size:14px;margin:6px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px;display:block;text-decoration:none;color:inherit}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card h3{margin:0;font-size:17px;line-height:1.4}
+.tag{flex:none;font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--green-l);color:var(--green)}
+.tag.sun{background:var(--sun-l);color:var(--sun-t)}
+.tiers{display:grid;gap:6px;margin:10px 0 0}
+.tiers div{display:grid;grid-template-columns:76px 1fr;font-size:14px;gap:6px}
+.tiers b{color:var(--navy)}
+.tip{background:var(--sun-l);color:var(--sun-t);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0 0}
+.empty{background:var(--sun-l);border-radius:14px;padding:14px;margin:0 0 12px;font-size:14px}
+.empty b{color:var(--sun-t)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 16px}
+.seg a{text-align:center;padding:10px 0;border-radius:9px;text-decoration:none;color:var(--mut);font-weight:700;font-size:15px}
+.seg a.on{background:var(--navy);color:#fff}
+.res h4{margin:14px 0 6px;font-size:15px;color:var(--navy)}
+.res p,.res li{font-size:15px}
+.res ul{margin:0;padding-left:20px}
+.bone{margin:0;padding-left:20px}.bone li{margin:0 0 6px;font-size:15px}.bone b{color:var(--green);margin-right:4px}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.demo{font-size:13px;color:var(--mut);text-align:center;margin:16px 0 0}
+</style></head>
+<body>
+<div class="phone" id="phone">
+ <header class="bar" id="bar"></header>
+ <main class="scr" id="scr" tabindex="-1"></main>
+ <nav class="tabs" id="tabs" aria-label="메뉴"></nav>
+ <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+'use strict';
+// ---------- 데이터 ----------
+const SAMPLE=[
+ {id:'s1',sample:true,title:'카페 신메뉴 레시피를 한 장으로 정리',where:'카페 아르바이트 · 2년',
+  sit:'신메뉴가 나올 때마다 아르바이트생마다 만드는 법이 달라 손님 문의가 잦았다.',act:'메뉴별 레시피와 자주 틀리는 순서를 한 장 그림표로 만들어 계산대 옆에 붙였다.',res:'새 아르바이트생이 혼자 만들 수 있게 되기까지 걸리는 시간이 줄었다.',
+  ach:'새 아르바이트생 교육 3일 → 2일 (예시 숫자, 추정)',comp:['의사소통능력','문제해결능력'],fit:'고객 중심: 누가 만들어도 같은 맛',
+  tip:'교육이 빨라진 만큼 매장에 생긴 여유를 한 줄 더하면 이야기가 단단해져요.'},
+ {id:'s2',sample:true,title:'공공기관 인턴, 민원 안내문 다시 쓰기',where:'공공기관 체험형 인턴 · 3개월',
+  sit:'같은 내용을 묻는 전화가 하루에도 여러 번 와서 담당자가 업무를 자주 멈췄다.',act:'자주 묻는 질문 8개를 골라 안내문을 쉬운 말로 다시 쓰고 누리집 공지에 올리자고 제안했다.',res:'같은 내용을 묻는 전화가 줄었다.',
+  ach:'같은 문의 전화 하루 10건 → 6건 (예시 숫자, 추정)',comp:['대인관계능력','의사소통능력'],fit:'공공성: 누구나 쉽게 이해하는 안내',
+  tip:'안내문을 쓸 때 누구의 의견을 들었는지 적으면 대인관계능력이 더 잘 보여요.'}
+];
+const COMPS=['의사소통능력','문제해결능력','대인관계능력','자원관리능력','조직이해능력'];
+const HELP_Q={
+ '아르바이트':[{c:'문제해결능력',q:'손님이나 동료가 자주 헷갈려하던 일을 정리해 본 적이 있다면, 어떻게 바꿨나요?',clue:'무엇이 헷갈렸나 · 무엇을 바꿨나 · 바꾼 뒤 달라진 점'},{c:'대인관계능력',q:'곤란한 손님을 응대했던 장면이 있었다면, 그때 어떻게 말했나요?',clue:'손님의 요청 · 내가 한 말 · 마무리'}],
+ '인턴':[{c:'의사소통능력',q:'인턴 때 문서나 안내문을 고쳐 쓴 일이 있었다면, 무엇을 바꿨나요?',clue:'원래 문서 · 고친 부분 · 읽는 사람의 반응'},{c:'조직이해능력',q:'담당자의 일을 덜어 준 작은 일이 있었다면 무엇이었나요?',clue:'담당자가 바빴던 일 · 내가 맡은 부분'}],
+ '수업 팀 과제':[{c:'대인관계능력',q:'팀 과제에서 의견이 갈렸던 순간이 있었다면, 어떻게 정리했나요?',clue:'갈린 의견 · 내가 한 제안 · 결론'}],
+ '동아리·봉사':[{c:'자원관리능력',q:'행사나 모임을 준비하며 일정이나 돈을 나눠 맡은 적이 있다면 이야기해 주세요.',clue:'준비한 것 · 맡은 몫 · 결과'}],
+ '시험 준비':[{c:'자원관리능력',q:'시험 준비 계획을 세우고 지켜 본 경험이 있다면, 어떻게 시간을 나눴나요?',clue:'목표 · 하루 계획 · 바꾼 점'}]
+};
+const IV_Q=[
+ {q:'1분 자기소개를 해 주세요',c:['의사소통능력'],f:['그 경험에서 가장 크게 배운 점은 무엇인가요?','우리 기관에서 그 경험을 어떻게 살릴 건가요?']},
+ {q:'어려운 손님(민원인)을 응대한 경험이 있나요',c:['대인관계능력','의사소통능력'],f:['그때 가장 힘들었던 말은 무엇이었나요?','다시 그 상황이 오면 무엇을 다르게 하겠어요?']},
+ {q:'일하는 방식을 바꿔 본 적이 있나요',c:['문제해결능력'],f:['바꾸자고 했을 때 반대는 없었나요?','바꾼 효과는 어떻게 확인했나요?']},
+ {q:'정해진 시간 안에 여러 일을 맡았을 때 어떻게 했나요',c:['자원관리능력'],f:['우선순위는 무엇으로 정했나요?','놓친 일은 없었나요?']}
+];
+const ES_RULES=[[/고객|민원|소통|설명|안내/,'의사소통능력'],[/갈등|협력|팀|동료|함께/,'대인관계능력'],[/문제|개선|어려움|해결|바꾼/,'문제해결능력'],[/시간|일정|자원|계획/,'자원관리능력'],[/조직|기관|회사|직무/,'조직이해능력']];
+
+// ---------- 상태 ----------
+const st={used:false,cards:[],sit:'학생·첫 취업 준비',acts:[],helpQ:null,chat:[],turn:0,draft:null,ivSel:null,es:{q:'',res:null,err:''},job:'',needComp:null,cardFilter:'전체'};
+try{const s=JSON.parse(localStorage.getItem('cc_mobile')||'null');if(s&&Array.isArray(s.cards)){st.cards=s.cards;st.used=!!s.used}}catch(e){}
+const persist=()=>{try{localStorage.setItem('cc_mobile',JSON.stringify({cards:st.cards,used:st.used}))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+// ---------- 화면 ----------
+const ICON={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ iv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+ cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>',
+ use:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/></svg>'};
+function tabs(cur){
+ $('#tabs').innerHTML=[['home','홈','#home'],['iv','인터뷰','#helper'],['cards','보관함','#cards'],['use','활용하기','#use/iv']]
+  .map(([k,l,h])=>`<a href="${h}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ICON[k]}${l}</a>`).join('');
+}
+function bar(back){ $('#bar').innerHTML=back?`<button class="back" onclick="history.back()">‹ 뒤로</button>`:`<span class="logo">커리어 카드</span>`; }
+
+function vHome(){
+ const n=st.cards.length, k=new Set(st.cards.flatMap(c=>c.comp)).size;
+ return `<h1>${n?`카드 ${n}장을 쌓았어요`:'오늘은 카드 한 장부터 쌓아 볼까요'}</h1>
+ <p class="sub">${!n?'떠올리고, 쌓고, 꺼내 쓰는 세 걸음이에요.':st.used?'세 걸음을 모두 걸었어요. 새 경험이 생기면 한 장 더 쌓아 두세요.':'다음은 면접 질문에 맞춰 꺼내 볼 차례예요.'}</p>
+ <div class="steps">
+  <div class="step ${n?'done':''}"><span class="n">1</span><div><b>떠올리기</b><span>AI 질문으로 경험 꺼내기</span></div></div>
+  <div class="step ${n?'done':''}"><span class="n">2</span><div><b>쌓기</b><span>카드로 남기기</span></div></div>
+  <div class="step ${st.used?'done':''}"><span class="n">3</span><div><b>꺼내 쓰기</b><span>면접과 자소서에 쓰기</span></div></div>
+ </div>
+ <a class="prog2" href="#cards"><span class="num">${n}<small>장</small></span>
+  <div><b>${n?`채운 역량 ${k} / ${COMPS.length}`:'아직 쌓은 카드가 없어요'}</b><span>${n?'점수가 아니라 꺼낼 수 있는 범위예요.':'첫 카드를 쌓으면 꺼낼 수 있는 역량이 보여요.'}</span></div></a>
+ ${n?`<a class="btn pri" href="#use/iv">면접 준비하기</a><a class="btn sec" href="#helper">카드 한 장 더 쌓기</a>`
+   :`<a class="btn pri" href="#helper">경험 떠올리러 가기</a><button class="btn sec" onclick="seed()">예시 카드로 둘러보기</button>`}
+ <p class="note" style="margin-top:14px">작은 경험도 첫걸음이 돼요. 기억나는 만큼만 적어도 괜찮아요.</p>`;
+}
+function seed(){SAMPLE.forEach(s=>{if(!st.cards.some(c=>c.id===s.id))st.cards.push({...s})});persist();toast('예시 카드 2장을 넣었어요. 서윤의 카드예요.');render()}
+
+function needQs(c){return Object.entries(HELP_Q).flatMap(([a,l])=>l.map((x,i)=>({...x,a,i}))).filter(x=>x.c===c)}
+function goNeed(c){st.needComp=c;location.hash='#helper'}
+function vHelper(){
+ const acts=Object.keys(HELP_Q);
+ if(st.needComp){const l=needQs(st.needComp);
+  return `<h1>${esc(st.needComp)} 카드를 채워요</h1><p class="sub">이 역량을 묻는 질문에 꺼낼 카드가 없어서, 바로 떠올릴 질문을 골라 왔어요.</p>
+  ${l.map(x=>`<div class="q"><span class="k">${esc(x.a)} · ${esc(x.c)}</span><p>${esc(x.q)}</p><p class="clue">떠올릴 단서: ${esc(x.clue)}</p><button class="btn sec" onclick="startChat('${x.a}',${x.i})">이 질문으로 시작하기</button></div>`).join('')}
+  <button class="btn txt" onclick="st.needComp=null;render()">다른 활동에서 고를게요</button>`}
+ return `<h1>어떤 경험부터 꺼내 볼까요</h1><p class="sub">지금 상황과 해 본 활동을 고르면 맞춤 질문을 골라 드려요.</p>
+ <p class="lab">지금 상황</p><div class="chips">${['학생·첫 취업 준비','재직 중','이직·다시 구직'].map(s=>`<button class="chip" aria-pressed="${st.sit===s}" onclick="st.sit='${s}';render()">${s}</button>`).join('')}</div>
+ <p class="lab">해 본 활동 (여러 개)</p><div class="chips">${acts.map(a=>`<button class="chip" aria-pressed="${st.acts.includes(a)}" onclick="togAct('${a}')">${a}</button>`).join('')}</div>
+ ${st.acts.length?`<p class="lab">이 질문부터 떠올려 보세요</p>${st.acts.flatMap(a=>HELP_Q[a].map((x,i)=>({...x,a,i}))).slice(0,3).map(x=>`<div class="q"><span class="k">${esc(x.a)} · ${esc(x.c)}</span><p>${esc(x.q)}</p><p class="clue">떠올릴 단서: ${esc(x.clue)}</p><button class="btn sec" onclick="startChat('${x.a}',${x.i})">이 질문으로 시작하기</button></div>`).join('')}`
+   :`<p class="note">활동을 하나만 골라 주면 질문을 골라 드릴게요.</p>`}
+ ${st.sit==='학생·첫 취업 준비'?'<p class="note">아르바이트나 팀 과제가 없어도 괜찮아요. 시험 준비나 혼자 세운 목표도 카드가 돼요.</p>':''}`;
+}
+function togAct(a){const i=st.acts.indexOf(a);i<0?st.acts.push(a):st.acts.splice(i,1);render()}
+const TURNS=['그 장면을 한두 줄로 들려주세요. 언제, 어디서였는지만 있어도 충분해요.','그때 직접 한 일을 적어 주세요. 내가 맡은 부분이 어디까지였는지도요.','바꾸기 전과 뒤에 달라진 점이 있었다면 알려 주세요. 정확한 숫자가 아니어도 "대략"으로 적어도 돼요.'];
+function startChat(a,i){st.needComp=null;st.helpQ={...HELP_Q[a][i],a};st.chat=[{ai:st.helpQ.q},{ai:TURNS[0]}];st.turn=0;st.draft=null;location.hash='#chat'}
+function vChat(){
+ if(!st.helpQ)return vHelper();
+ const filled=[st.turn>=1,st.turn>=2,st.turn>=3];
+ return `<h1>카드 빈칸을 함께 채워요</h1>
+ <div class="prog"><span class="${filled[0]?'on':''}">상황</span><span class="${filled[1]?'on':''}">한 일</span><span class="${filled[2]?'on':''}">달라진 점</span></div>
+ <div class="chat">${st.chat.map(m=>m.ai?`<div class="ai">${esc(m.ai)}</div>`:`<div class="me">${esc(m.me)}</div>`).join('')}</div>
+ ${st.turn<3?`<label class="lab" for="ans">내 답</label><textarea id="ans" rows="3" placeholder="기억나는 만큼 적어 주세요"></textarea><p class="err" id="ansErr" hidden>한 줄만 적어 주면 다음 질문으로 넘어갈게요.</p>
+  <button class="btn pri" style="margin-top:10px" onclick="send()">보내기</button>`
+  :`<button class="btn pri" onclick="makeDraft()">이대로 카드 만들기</button>`}`;
+}
+function send(){const v=$('#ans').value.trim();if(!v){$('#ansErr').hidden=false;$('#ans').focus();return}
+ st.chat.push({me:v});st.turn++;if(st.turn<3)st.chat.push({ai:TURNS[st.turn]});else st.chat.push({ai:'고마워요. 카드로 정리할 준비가 됐어요.'});render()}
+function makeDraft(){const a=st.chat.filter(m=>m.me).map(m=>m.me);
+ st.draft={id:'c'+Date.now(),title:a[1].slice(0,28)+(a[1].length>28?'…':''),where:st.helpQ.a,sit:a[0],act:a[1],res:a[2],ach:a[2]+' (직접 적은 내용)',comp:[st.helpQ.c],fit:'아직 비어 있어요. 지원할 곳의 핵심가치를 넣으면 채워요.',tip:'전과 후를 나눠 적으면 내 몫이 더 또렷하게 보여요.'};
+ location.hash='#preview'}
+function cardBody(c){return `<div class="tiers"><div><b>업적</b><span>${esc(c.ach)}</span></div><div><b>역량</b><span>${esc(c.comp.join(', '))}</span></div><div><b>조직적합도</b><span>${esc(c.fit)}</span></div></div>`}
+function vPreview(){const c=st.draft;if(!c)return vHelper();
+ return `<h1>이렇게 카드로 정리했어요</h1><p class="sub">업적은 무엇을 이뤘나, 역량은 어떻게 해냈나(NCS), 조직적합도는 이 조직과 맞나예요.</p>
+ <label class="lab" for="ttl">카드 제목</label><input type="text" id="ttl" value="${esc(c.title)}" maxlength="40">
+ <p class="note" style="margin:6px 0 12px">무엇을 했는지 한눈에 보이게 고쳐 주세요. 예: 카페 신메뉴 레시피를 한 장으로 정리</p>
+ <div class="card"><div class="top"><span class="tag">${esc(c.where)}</span></div>${cardBody(c)}<div class="tip">${esc(c.tip)}</div></div>
+ <button class="btn pri" onclick="saveDraft()">카드로 저장하기</button><button class="btn sec" onclick="location.hash='#chat'">한 가지 더 답하기</button>`}
+function saveDraft(){const t=$('#ttl').value.trim();if(t)st.draft.title=t;st.cards.push(st.draft);persist();st.draft=null;st.helpQ=null;
+ toast('카드 한 장을 쌓았어요. 면접 질문 앞에서 꺼내 쓸 수 있어요.');location.hash='#cards'}
+
+function vCards(){
+ const have=new Set(st.cards.flatMap(c=>c.comp));const emptyC=COMPS.filter(c=>!have.has(c));
+ const list=st.cardFilter==='전체'?st.cards:st.cards.filter(c=>c.comp.includes(st.cardFilter));
+ if(!st.cards.length)return `<h1>쌓아 둔 카드</h1><div class="box" style="text-align:center"><p>아직 쌓은 카드가 없어요. 경험 하나를 떠올리면 첫 카드가 돼요.</p><a class="btn pri" href="#helper">경험 떠올리러 가기</a><button class="btn txt" onclick="seed()">예시 카드로 둘러보기</button></div>`;
+ return `<h1>쌓아 둔 카드</h1><p class="sub">역량별로 골라 보고, 비어 있는 역량은 인터뷰로 채워요.</p>
+ <div class="chips">${['전체',...have].map(c=>`<button class="chip" aria-pressed="${st.cardFilter===c}" onclick="st.cardFilter='${c}';render()">${c}</button>`).join('')}</div>
+ ${emptyC.length?`<div class="empty"><b>아직 카드가 없는 역량:</b> ${esc(emptyC.join(', '))}<br>이 역량을 묻는 질문이 나오면 꺼낼 카드가 없어요.</div>`:''}
+ ${list.map(c=>`<a class="card" href="#card/${c.id}"><div class="top"><h3>${esc(c.title)}</h3>${c.sample?'<span class="tag sun">예시 카드</span>':''}</div>${cardBody(c)}</a>`).join('')}
+`;
+}
+function vCard(id){const c=st.cards.find(x=>x.id===id);if(!c)return `<h1>카드를 찾지 못했어요</h1><p class="sub">지워졌거나 이 기기에 없는 카드예요. 보관함에서 다시 골라 주세요.</p><a class="btn pri" href="#cards">보관함으로 가기</a>`;
+ return `<h1>${esc(c.title)}</h1><p class="sub">${esc(c.where)}${c.sample?' · 예시 카드':''}</p>
+ <div class="box"><p class="lab">상황</p><p style="margin:0 0 10px">${esc(c.sit)}</p><p class="lab">한 일</p><p style="margin:0 0 10px">${esc(c.act)}</p><p class="lab">결과</p><p style="margin:0">${esc(c.res)}</p></div>
+ <div class="card">${cardBody(c)}<div class="tip">${esc(c.tip)}</div></div>
+ <a class="btn pri" href="#use/iv">이 카드로 면접 준비하기</a>`}
+
+const end=t=>{t=String(t||'').trim().replace(/[.。]$/,'');return t};
+function jobBox(){return `<label class="lab" for="job">지원 직무 (선택)</label><input type="text" id="job" placeholder="예: 고객 지원 행정" value="${esc(st.job)}" onchange="st.job=this.value.trim();if(location.hash!=='#use/es')render()"><p class="note" style="margin:6px 0 16px">적으면 면접과 자소서 결과에 직무와 잇는 한 줄이 붙어요.</p>`}
+function linkLine(c,comp){return st.job?`「${c.title}」에서 보여 준 ${comp}은 ${st.job} 직무에서 같은 힘이 필요한 순간의 근거가 돼요.`:`「${c.title}」에서 보여 준 ${comp}을 이 질문의 답으로 꺼낼 수 있어요.`}
+function pick(comps){let best=null,sc=0;for(const c of st.cards){const s=c.comp.filter(x=>comps.includes(x)).length;if(s>sc){sc=s;best=c}}return best}
+function vIv(){
+ const seg=`<div class="seg"><a href="#use/iv" class="on">면접 준비</a><a href="#use/es">자소서</a></div>`;
+ const sel=st.ivSel!=null?IV_Q[st.ivSel]:null;
+ let res='';
+ if(sel){const c=pick(sel.c);
+  res=c?`<div class="box res"><h4>이 질문이 보는 것</h4><p>${esc(sel.c.join(', '))}을 봐요.</p>
+   <h4>꺼낼 카드</h4><p><b>${esc(c.title)}</b><br><span class="note">고른 이유: ${esc(c.comp.filter(x=>sel.c.includes(x)).join(', '))} 칸에 근거가 있어요.</span></p>
+   <h4>${st.job?'직무와 잇는 한 줄':'질문과 잇는 한 줄'}</h4><p>${esc(linkLine(c,sel.c.find(x=>c.comp.includes(x))))}</p>
+   <h4>1분 답변 뼈대</h4><ol class="bone"><li><b>상황</b> ${esc(c.where)} — ${esc(end(c.sit))}.</li><li><b>한 일</b> ${esc(end(c.act))}.</li><li><b>결과</b> ${esc(end(c.res))}.</li><li><b>마무리</b> 이 경험에서 기른 ${esc(sel.c.find(x=>c.comp.includes(x)))}으로${st.job?' '+esc(st.job)+' 업무에서도':''} 같은 문제를 먼저 살피겠습니다.</li></ol>
+   <p class="note">카드에 적은 내용만 이어 붙인 뼈대예요. 내 말로 다듬어 말해 보세요.</p>
+   <h4>이어서 나올 수 있는 질문</h4><ul>${sel.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <button class="btn pri" onclick="copyT('1분 답변을 복사했어요.')">답변 복사하기</button>`
+  :`<div class="empty">이 질문이 보는 <b>${esc(sel.c[0])}</b> 카드가 아직 없어요. 인터뷰로 한 장 만들면 바로 이어서 준비할 수 있어요.</div><button class="btn pri" onclick="goNeed('${sel.c[0]}')">${esc(sel.c[0])}으로 인터뷰하기</button>`}
+ return `<h1>면접 질문에 꺼낼 카드를 골라요</h1><p class="sub">질문을 고르면 묻는 역량과 꺼낼 카드, 1분 답변을 보여 드려요.</p>${seg}
+ ${jobBox()}${IV_Q.map((x,i)=>`<button class="qbtn" aria-pressed="${st.ivSel===i}" onclick="st.ivSel=${i};st.used=true;persist();render()">${esc(x.q)}</button>`).join('')}
+ ${res}`;
+}
+function vEs(){
+ const seg=`<div class="seg"><a href="#use/iv">면접 준비</a><a href="#use/es" class="on">자소서</a></div>`;
+ const r=st.es.res;
+ return `<h1>자소서 문항에 맞는 카드를 찾아요</h1><p class="sub">문항을 넣으면 묻는 역량을 풀고, 맞는 카드와 직무와 잇는 한 줄을 보여 드려요.</p>${seg}${jobBox()}
+ <label class="lab" for="esq">자소서 문항</label><textarea id="esq" rows="3" placeholder="자소서 문항을 붙여 넣어 주세요">${esc(st.es.q)}</textarea>
+ 
+ ${st.es.err?`<p class="err">${esc(st.es.err)}</p>`:''}
+ <button class="btn pri" style="margin-top:12px" onclick="findEs()">맞는 카드 찾기</button>
+ ${r?(r.card?`<div class="box res" style="margin-top:16px"><h4>이 문항이 묻는 것</h4><p>${esc(r.comps.join(', '))}을 보여 줄 경험을 물어요.</p>
+   <h4>추천 카드</h4><p><b>${esc(r.card.title)}</b></p>
+   <h4>${st.job?'직무와 잇는 한 줄':'질문과 잇는 한 줄'}</h4><p>${esc(linkLine(r.card,r.comps.find(x=>r.card.comp.includes(x))||r.comps[0]))}</p>
+   ${r.comps.filter(x=>r.card.comp.includes(x)).length<r.comps.length?`<p class="note"><b>보완 필요:</b> ${esc(r.comps.filter(x=>!r.card.comp.includes(x)).join(', '))}은 이 카드에 근거가 없어요. 지어내지 말고 인터뷰로 비슷한 장면을 하나 더 꺼내 보세요.</p>`:''}
+</div>
+   <button class="btn pri" onclick="copyT('초안을 복사했어요.')">초안 복사하기</button>`
+  :`<div class="empty" style="margin-top:16px">이 문항이 묻는 <b>${esc(r.comps[0])}</b> 카드가 아직 없어요. 인터뷰로 한 장 만들면 바로 이어서 쓸 수 있어요.</div><button class="btn pri" onclick="goNeed('${r.comps[0]}')">${esc(r.comps[0])}으로 인터뷰하기</button>`):''}`;
+}
+function findEs(){st.es.q=$('#esq').value.trim();st.es.res=null;st.es.err='';
+ if(!st.es.q){st.es.err='문항을 넣어 주면 맞는 카드를 찾아 드릴게요.';render();return}
+ const comps=[...new Set(ES_RULES.filter(([re])=>re.test(st.es.q)).map(([,c])=>c))];if(!comps.length)comps.push('의사소통능력');
+ st.es.res={comps,card:pick(comps)};st.used=true;persist();render()}
+function copyT(msg){const el=document.querySelector('.res');const t=el?el.innerText:'';
+ const fail=()=>toast('복사하지 못했어요. 글을 길게 눌러 직접 복사해 주세요.');
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>toast(msg),fail);else fail()}
+
+
+// ---------- 이동 ----------
+function render(){
+ const h=location.hash.slice(1)||'home';const [p,a]=h.split('/');
+ let html,tab,back=false;
+ switch(p){
+  case 'helper':html=vHelper();tab='iv';break;
+  case 'chat':html=vChat();tab='iv';back=true;break;
+  case 'preview':html=vPreview();tab='iv';back=true;break;
+  case 'cards':html=vCards();tab='cards';break;
+  case 'card':html=vCard(a);tab='cards';back=true;break;
+  case 'use':html=a==='es'?vEs():vIv();tab='use';break;
+  default:html=vHome();tab='home';
+ }
+ bar(back);tabs(tab);$('#scr').innerHTML=html+'<p class="demo">시안 화면이에요. AI 대신 미리 정한 규칙으로 보여 줘요.</p>';
+}
+let lastHash=location.hash;
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.classList.add('broken')},true);
+addEventListener('hashchange',()=>{render();$('#scr').scrollTop=0;$('#scr').focus({preventScroll:true});lastHash=location.hash});
+render();
+</script>
+</body></html>
