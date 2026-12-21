@@ -2072,6 +2072,20 @@ function edHTML(e){
     ${r.tip?`<div class="tip"><b>보완 팁</b> ${esc(r.tip)}</div>`:''}
   </div>`;
 }
+/* 자소서 다시 분석하기: 같은 문항을 지금 카드·목표 지원처로 새로 분석해 그 자리에 바꿔 넣어요 */
+const staleNote=at=>at&&cards.some(c=>(c.updatedAt||c.createdAt||0)>at)?'<p class="note" style="margin:10px 0 0">이 결과를 만든 뒤에 새로 만들거나 고친 카드가 있어요. 다시 하면 최신 카드로 반영돼요.</p>':'';
+async function esRedo(id){
+  const x=essays.find(e=>e.id===id);if(!x||useBusy)return;
+  useBusy=true;useErr='';renderUse();
+  try{let n;
+    if(x.ed){n={...x,ed:cleanEd(await aiJSON(edPrompt(x.q,x.lim,x.my||''))),mode,at:Date.now()}}
+    else{const used=[...new Set(essays.filter(e=>e.id!==id).map(e=>e.r&&e.r.picks[0]&&e.r.picks[0].id).filter(Boolean))];
+      let r;try{r=cleanMatch(await aiJSON(matchPrompt(x.q,'essay',x.lim,used)))}catch(e2){r=ruleMatch(x.q,aiErr(e2),used)}
+      n={...x,r,mode,at:Date.now()}}
+    await store.putE(n);esSel=n.id;toast('지금 카드와 목표로 다시 분석했어요');
+  }catch(err){useErr=aiErr(err)}
+  useBusy=false;renderUse();toOut();
+}
 async function edGo(){
   const q=($('#esQ').value||'').trim(),my=($('#esMy').value||'').trim();esQ=q;esLim=$('#esLim').value;esMy=my;
   if(q.length<5){$('#esQ').focus();return}
@@ -2468,7 +2482,7 @@ function renderUse(){
       ${ctHTML(l)}
       <p class="note" style="margin-top:10px">${qs?'내 목록으로 저장돼 있어요.':'기본 질문이에요. 고치거나 준비하면 내 목록으로 저장돼요.'} 질문을 고치면 그 질문의 준비 결과는 지워져요.</p>${useQHTML()}</div>
       <div class="out">${seg}${tgtHTML()}${cur?`<h2 class="qt">${esc(cur.t)}</h2>`:''}${noCards}${state}${cur&&cur.prep&&!useBusy?dupHTML(l,cur):''}
-      ${cur&&!useBusy?(cur.prep?resHTML(cur.prep,'iv')+`<button class="btn ghost" data-qprep style="margin-top:16px"${cards.length?'':' disabled'}>다시 준비하기</button>`
+      ${cur&&!useBusy?(cur.prep?resHTML(cur.prep,'iv')+staleNote(cur.prep.at)+`<button class="btn ghost" data-qprep style="margin-top:16px"${cards.length?'':' disabled'}>다시 준비하기</button>`
         :`<p class="sub" style="margin-top:8px">질문의 의도를 분석하고, 꺼낼 카드와 매칭 근거, 서론·본론·결론으로 짧게 줄인 답변, 예상 꼬리질문을 준비해요.</p><button class="btn" data-qprep${cards.length?'':' disabled'}>이 질문 준비하기</button>`):''}
       ${cur&&cards.length?pracHTML(cur):''}</div></div>`;
     const pa=$('#pracA');if(pa&&cur)pa.oninput=e=>{pracA[cur.id]=e.target.value;$('#pracLen').textContent=`${e.target.value.length}자 · 약 ${secs(e.target.value)}초 (서론·본론·결론 150~250자, 30~40초쯤)`};
@@ -2495,7 +2509,8 @@ function renderUse(){
       ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}">${x.ed?'[첨삭] ':''}${esc(x.q)}</button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
     </div>
     <div class="out">${seg}${tgtHTML()}${noCards}${state}
-      ${cur&&!useBusy?`<h2 class="qt">${cur.ed?'<span class="badge mid sm2" style="vertical-align:middle">첨삭</span> ':''}${esc(cur.q)}</h2>${dup}${cur.ed?edHTML(cur):resHTML(cur.r,'essay',cur.lim)}`
+      ${cur&&!useBusy?`<h2 class="qt">${cur.ed?'<span class="badge mid sm2" style="vertical-align:middle">첨삭</span> ':''}${esc(cur.q)}</h2>${dup}${cur.ed?edHTML(cur):resHTML(cur.r,'essay',cur.lim)}${staleNote(cur.at)}
+        <div class="row" style="margin-top:16px;gap:10px;align-items:center"><button class="btn ghost" data-esredo="${esc(cur.id)}"${cards.length||cur.ed?'':' disabled'}>${cur.ed?'다시 첨삭받기':'다시 분석하기'}</button><span class="note">카드를 고쳤거나 목표 지원처를 바꿨다면 눌러 주세요. 같은 문항을 지금 상태로 새로 ${cur.ed?'첨삭':'분석'}해요.</span></div>`
         :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li>문항이 묻는 역량과 의도를 분석해요</li><li>어필할 역량 관점과 카드를 추천하고, 왜 그 카드인지 근거를 보여 줘요</li><li>추천 카드로 글자 수에 맞춘 자소서 초안을 써요</li><li>같은 카드를 여러 문항에 쓰면 중복 알림과 다른 카드를 제안해요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
     $('#esQ').oninput=e=>{esQ=e.target.value};$('#esLim').oninput=e=>{esLim=e.target.value};
     const em=$('#esMy');if(em)em.oninput=e=>{esMy=e.target.value;$('#esMyLen').textContent=e.target.value.length+'자'};
@@ -2601,6 +2616,7 @@ document.addEventListener('click',async e=>{
   if(d.qsel){if(!useBusy){useSel=d.qsel;useErr='';renderUse();toOut()}return}
   if('qprep' in d){prepQ();return}
   if('esgo' in d){esGo();return}
+  if(d.esredo){esRedo(d.esredo);return}
   if('edgo' in d){edGo();return}
   if(d.esmode){esMode=d.esmode;renderUse();return}
   if('kpgo' in d){kpGo();return}
