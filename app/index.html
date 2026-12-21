@@ -327,6 +327,9 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
 .ctab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.ctab th,.ctab td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.ctab th{font-size:13px;color:var(--mut)}
 .rtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--navy);margin-right:6px}
 .gopt img{width:48px;height:48px;display:block;margin-bottom:6px}
+.sth img,.wimg,.gopt img,.warnbox .wimg{border-radius:12px;background:light-dark(transparent,#dfe7fb)}
+:root[data-theme=dark] .subtabs button img,:root[data-theme=dark] .seg button:not([aria-pressed=true]) img{filter:brightness(0) invert(.85)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .subtabs button img,:root:not([data-theme=light]) .seg button:not([aria-pressed=true]) img{filter:brightness(0) invert(.85)}}
 @media(max-width:767px){
  .top nav{position:fixed;left:0;right:0;bottom:0;margin:0;width:auto;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;z-index:10;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px #1d3a8a12}
  .top nav a{color:var(--mut);opacity:1;border-radius:0;flex-direction:column;justify-content:center;gap:2px;min-height:60px;padding:6px 0;font-size:12px;white-space:nowrap;position:relative}
@@ -923,7 +926,7 @@ function renderHome(){
       <div class="bars">${cc.map(x=>`<div class="bar ${x.c?'':'zero'}"><span class="nm">${esc(x.n)}</span><div class="tr"><div class="fl" style="width:${x.c/max*100}%"></div></div><span class="ct">${x.c?x.c:`<a class="fill" href="#interview" data-rcopen data-rcfill="${esc(x.n)}">채우기</a>`}</span></div>`).join('')}</div></div>
     <div>${zero.length?`<div class="warnbox"><img class="wimg" src="img/card-doc.png" alt=""><h3>빈 역량 ${zero.length}개</h3><p>${zero.map(x=>esc(x.n)).join(', ')}을(를) 물으면 꺼낼 카드가 없어요.</p><a class="btn" data-rcopen href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 채우러 가기</a></div>`:''}
       <div class="panel"><div class="row spread"><h2>최근 카드</h2><a href="#cards" style="color:var(--navy);font-weight:700">보관함 →</a></div>
-      <div style="display:grid;gap:10px;margin-top:12px">${recent.map(c=>`<button class="card" data-open="${esc(c.id)}" style="min-height:0"><h3>${esc(c.title)}</h3><span class="meta">${esc([c.org,role(c)].filter(Boolean).join(' · '))}</span></button>`).join('')}</div></div></div>
+      <div style="display:grid;gap:10px;margin-top:12px">${recent.map(c=>`<button class="card" data-open="${esc(c.id)}" style="min-height:0"><h3>${esc(c.title)}</h3><span class="meta">${esc([c.org||typeL(c),role(c)].filter(Boolean).join(' · '))}</span></button>`).join('')}</div></div></div>
   </div>${stepsHTML()}`;
 }
 function toast(t,ic){const e=$('#toast');if(!e)return;e.innerHTML=(ic?`<img src="img/${ic}.png" alt="">`:'')+`<span>${esc(t)}</span>`;e.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ic?3200:2200)}
@@ -1903,7 +1906,7 @@ function resHTML(r,kind,lim){
     ${r.comps.length?`<div><h3>요구 역량</h3><ul class="plain">${r.comps.map(v=>`<li><b>${esc(pName(v.n))}</b>${v.s?' › '+esc(v.s):''}<span class="ev">${esc(v.why)}</span></li>`).join('')}</ul></div>`:''}
     <div><h3>추천 카드</h3>${r.picks.map((p,i)=>{const c=cards.find(x=>x.id===p.id);return c?`<div class="pick">
         <div class="row spread"><b>${i+1}. ${esc(c.title)}</b><span class="badge${p.level==='보완 필요'?' wb':''}">${esc(p.level)}</span></div>
-        <span class="meta">${esc([c.org,role(c)].filter(Boolean).join(' · '))}${p.n?` · 어필할 관점: ${esc(pName(p.n))}${p.s?' › '+esc(p.s):''}`:''}</span>
+        <span class="meta">${esc([c.org||typeL(c),role(c)].filter(Boolean).join(' · '))}${p.n?` · 어필할 관점: ${esc(pName(p.n))}${p.s?' › '+esc(p.s):''}`:''}</span>
         ${p.bridge?`<p class="bridge"><b>${r.job?esc(r.job)+' 직무와':'질문과'} 잇는 한 줄</b>${esc(p.bridge)}</p>`:''}
         ${p.why.length?`<ul class="why">${p.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
         <button class="btn plain sm" data-open="${esc(c.id)}">카드 보기</button></div>`:`<p class="note">추천했던 카드가 보관함에 없어요. 다시 준비해 주세요.</p>`}).join('')||'<p class="note">이 질문에 맞는 카드를 찾지 못했어요.</p>'}</div>
