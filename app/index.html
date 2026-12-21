@@ -327,6 +327,7 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
 .ctab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.ctab th,.ctab td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.ctab th{font-size:13px;color:var(--mut)}
 .rtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--navy);margin-right:6px}
 .gopt img{width:48px;height:48px;display:block;margin-bottom:6px}
+.tgtrow{margin:10px 0 0;gap:8px;align-items:center}.tgtrow select{flex:1;min-width:0;max-width:340px}.rtag.tg{display:inline-block;margin:0 6px 4px 0}
 .sth img,.wimg,.gopt img,.warnbox .wimg{border-radius:12px;background:light-dark(transparent,#dfe7fb)}
 :root[data-theme=dark] .subtabs button img,:root[data-theme=dark] .seg button:not([aria-pressed=true]) img{filter:brightness(0) invert(.85)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .subtabs button img,:root:not([data-theme=light]) .seg button:not([aria-pressed=true]) img{filter:brightness(0) invert(.85)}}
@@ -1844,7 +1845,25 @@ function cardBrief(c,o={}){
 - 인터뷰 답변: ${qa.slice(0,6).map(x=>`${clip(x.q,50)} → ${clip(x.a,160)}`).join(' / ')}`:''}`;
 }
 /* 경험과 직무를 잇는 한 줄(설문 주관식에서 가장 많았던 불편): 지원 준비에 적은 직무를 가져와 추천 카드마다 bridge 한 문장 */
-function curJob(){const v=vals.find(x=>x.id===vaSel)||[...vals].sort((a,b)=>(b.at||0)-(a.at||0)).find(x=>x.job);return v&&v.job?String(v.job).trim().slice(0,40):''}
+/* 목표 지원처: 지원 준비에 넣은 곳 하나를 골라 두면, 면접·자소서 추천이 그 곳의 핵심가치·공고 요구에 맞춰져요 */
+let tgtId=LS.get('cc-tgt','auto');
+function tgt(){if(tgtId==='none'||!vals.length)return null;return vals.find(x=>x.id===tgtId)||[...vals].sort((a,b)=>(b.at||0)-(a.at||0))[0]}
+const tgtName=v=>v?([v.org,v.job].filter(Boolean).join(' · ')||clip(String(v.txt||'').split('\n')[0],24)):'';
+function curJob(){const v=tgt();return v&&v.job?String(v.job).trim().slice(0,40):''}
+function tgtBlock(){const v=tgt();if(!v)return '';const r=v.r||{},rq=v.rq||{};
+  const vs=(r.values||[]).map(x=>`- ${x.v}${x.d?': '+x.d:''}`).join('\n'),qs2=(rq.reqs||[]).map(x=>`- ${x.r}${x.n?` (${x.n}${x.s?'›'+x.s:''})`:''}`).join('\n'),ln=(r.links||[]).map(l=>`- [id:${l.id}] ${l.v}: ${l.t}`).join('\n');
+  return `[목표 지원처] ${v.org||'(이름 안 적음)'}${v.job?` / 직무: ${v.job}`:''}
+${vs?`핵심가치·인재상:\n${vs}\n`:''}${qs2?`공고 요구사항:\n${qs2}\n`:''}${ln?`지원 준비에서 이어 둔 카드${v.rule?' (낱말로만 찾은 연결이라 참고만 한다)':''}:\n${ln}\n`:''}붙여 넣은 공고·기관 소개(일부): ${clip(v.txt,1500)}
+
+`}
+const tgtRule=()=>tgt()?`
+14. 목표 지원처가 있다([목표 지원처]). intent에는 질문이 묻는 것과 함께, 이 지원처가 핵심가치·공고 요구 중 무엇을 보려 할지 한 문장을 덧붙인다. comps는 질문이 묻는 역량을 먼저 두고, 공고 요구와 겹치는 역량을 우선한다. picks는 그 지원처의 핵심가치나 공고 요구를 보여 주는 카드를 우선하고, why 첫 줄에 어떤 가치·요구와 이어지는지 쓴다("[목표] 핵심가치 '고객 중심' → …"). answer의 마지막 한두 문장은 그 지원처의 가치나 직무에서 어떻게 기여할지로 맺는다. 붙여 넣은 글에 없는 기관 정보(사업, 실적, 순위)는 쓰지 않는다. follow 가운데 하나는 그 지원처의 가치나 직무와 이어지는 꼬리질문으로 한다.`:'';
+function tgtHTML(){const v=tgt();
+  if(!vals.length)return `<p class="note tgtrow">목표 지원처가 없어요. <button class="btn plain sm" data-u="val">지원 준비</button>에 지원하려는 곳·직무·공고를 넣으면, 그 곳의 핵심가치와 공고 요구에 맞춰 카드와 답변을 골라 드려요.</p>`;
+  return `<div class="row tgtrow"><label for="tgtSel" class="note" style="margin:0">목표 지원처</label><select id="tgtSel" data-tgt aria-label="목표 지원처"><option value="none"${v?'':' selected'}>목표 없이 (내 카드만으로)</option>${[...vals].sort((a,b)=>(b.at||0)-(a.at||0)).map(x=>`<option value="${esc(x.id)}"${v&&v.id===x.id?' selected':''}>${esc(tgtName(x))}</option>`).join('')}</select></div>`}
+const tgtRef=()=>{const v=tgt();return v?{id:v.id,name:tgtName(v)}:null};
+function tgtNote(r){const v=tgt(),a=r.tgt&&r.tgt.id||'',b=v?v.id:'';
+  return (r.tgt?`<span class="rtag tg">목표: ${esc(r.tgt.name)}</span>`:'')+(a!==b?`<p class="note" style="margin:6px 0 0">${r.tgt?'지금 고른 목표와 다른 기준으로 준비한 결과예요.':'목표 지원처 없이 준비한 결과예요.'} 다시 준비하면 ${v?`'${esc(tgtName(v))}'에 맞춰`:'내 카드만으로'} 준비해요.</p>`:'')}
 function matchPrompt(q,kind,lim,used){
   const job=curJob();
   const ans=kind==='essay'
@@ -1866,7 +1885,7 @@ function matchPrompt(q,kind,lim,used){
 10. 블라인드 채용 기준: 출신 학교·전공명, 가족 관계, 나이·생년, 성별, 출신 지역, 사진·신체 정보는 answer와 follow에 넣지 않는다. 카드에 그런 정보가 있어도 '대학 시절', '학교 프로젝트'처럼 드러나지 않게 바꾼다. 동료·고객 등 다른 사람의 실명과 연락처, 회사 내부 기밀·고객 정보는 'OO'로 바꾼다.
 11. 과장 금지: 사용자가 말하지 않은 '최초', '유일', '획기적', '전사적', '혁신을 이끌었다', '크게', '완벽하게' 같은 강조 표현을 붙이지 않는다. 성과의 크기는 카드에 적힌 숫자와 사실로만 보여 준다.
 12. 앞뒤가 맞지 않는 사실: 한 카드 안에서 상황·행동·결과와 업적의 숫자나 사실이 서로 다르면 한쪽을 골라 조용히 쓰지 않는다. answer에는 확실한 사실만 쓰고, tip의 맨 앞에 '[확인 필요] …어느 쪽이 맞는지 카드에서 확인해 주세요.'처럼 알려 준다. 이때는 9번의 시각 팁보다 이것을 먼저 쓴다.${used&&used.length?`
-13. 다른 자소서 문항에서 이미 1순위로 쓴 카드 id: ${used.join(', ')}. 비슷하게 잘 맞는 다른 카드가 있으면 그 카드를 1순위로 둔다.`:''}
+13. 다른 자소서 문항에서 이미 1순위로 쓴 카드 id: ${used.join(', ')}. 비슷하게 잘 맞는 다른 카드가 있으면 그 카드를 1순위로 둔다.`:''}${tgtRule()}
 
 NCS 목록
 ${NCS.map(x=>`- ${x.n}: ${x.s.join(', ')}`).join('\n')}
@@ -1874,7 +1893,7 @@ ${NCS.map(x=>`- ${x.n}: ${x.s.join(', ')}`).join('\n')}
 [질문]
 ${q}
 
-${qualBlock()}[경험 카드 ${cards.length}장]
+${tgtBlock()}${qualBlock()}[경험 카드 ${cards.length}장]
 ${ORIG}
 
 ${cards.map(cardBrief).join('\n\n')}
@@ -1896,11 +1915,12 @@ function cleanMatch(r){
     comps:arr(r.comps).map(v=>{const k=vw(v&&v.n,v&&v.s);return k?{...k,why:s(v.why)}:null}).filter(Boolean).slice(0,3),
     picks,answer:picks.length?s(r.answer):'',
     follow:arr(r.follow).map(f=>({q:s(f&&f.q),tip:s(f&&f.tip)})).filter(f=>f.q).slice(0,3),
-    gap:s(r.gap),tip:s(r.tip),job:curJob()};
+    gap:s(r.gap),tip:s(r.tip),job:curJob(),tgt:tgtRef()};
 }
 function resHTML(r,kind,lim){
   const len=r.answer.length,over=lim&&len>lim,c0=r.rule&&r.picks[0]&&cards.find(x=>x.id===r.picks[0].id);
   return `<div class="res">
+    ${tgtNote(r)}
     <p style="margin:0">${r.rule?`<span class="rtag">규칙 추천</span><span class="note">${r.why?esc(r.why)+' ':''}질문의 낱말과 카드의 역량을 맞춰 골랐어요. 글은 지어내지 않고 카드에 적힌 내용만 보여 드려요.</span>`:`<span class="rtag">AI 추천</span><span class="note">카드에 적힌 사실만 썼어요. 내기 전에 한 번 더 확인해 주세요.</span>`}</p>
     ${r.intent?`<div><h3>질문 의도</h3><p>${esc(r.intent)}</p></div>`:''}
     ${r.comps.length?`<div><h3>요구 역량</h3><ul class="plain">${r.comps.map(v=>`<li><b>${esc(pName(v.n))}</b>${v.s?' › '+esc(v.s):''}<span class="ev">${esc(v.why)}</span></li>`).join('')}</ul></div>`:''}
@@ -1921,7 +1941,7 @@ function resHTML(r,kind,lim){
 /* 규칙 추천: AI를 쓸 수 없거나 답하지 못하면, 질문의 낱말과 카드의 역량을 맞춰 골라요. 글은 지어내지 않고 카드에 적힌 내용만 보여요 */
 const RKW=[['의사소통능력',/소통|설명|전달|발표|보고|문서|글|경청|설득|말하기/],['문제해결능력',/문제|해결|개선|어려|위기|실패|원인|극복/],['대인관계능력',/협업|협력|팀|갈등|동료|리더|고객|민원|배려|함께/],
  ['자원관리능력',/일정|시간|예산|자원|우선순위|마감|효율|관리/],['직업윤리',/윤리|원칙|규정|정직|책임|성실|약속|준법|공정/],['자기개발능력',/성장|배우|학습|노력|강점|약점|자기개발|자기 개발/],
- ['수리능력',/숫자|데이터|분석|통계|계산|수치/],['정보능력',/정보|컴퓨터|엑셀|디지털|도구|프로그램/],['조직이해능력',/조직|회사|기관|문화|인재상|비전|업무 이해/],['기술능력',/기술|장비|설비|기계|안전/]].filter(([n])=>NCS.some(x=>x.n===n));
+ ['수리능력',/숫자|데이터|분석|통계|계산|수치/],['정보능력',/정보|컴퓨터|엑셀|디지털|도구|프로그램/],['조직이해능력',/조직|회사|기관|문화|인재상|비전|업무 이해/],['기술능력',/기술(?![해하])|장비|설비|기계|안전/]].filter(([n])=>NCS.some(x=>x.n===n));
 /* 기본 면접 질문 10개는 묻는 역량을 미리 정해 두어, 낱말로 짐작하지 않아요 */
 const QCOMP={'우리 기관(회사)에 지원한 이유는 무엇인가요':[['조직이해능력','업무이해능력']],'입사 후 이루고 싶은 목표는 무엇인가요':[['자기개발능력','경력개발능력'],['조직이해능력','업무이해능력']],
  '가장 큰 성과를 낸 경험을 말해 주세요':[['문제해결능력','문제처리능력'],['자원관리능력','']],'실패했던 경험과 극복 과정을 말해 주세요':[['문제해결능력','문제처리능력'],['자기개발능력','자기관리능력']],
@@ -1941,15 +1961,17 @@ const QCOMP={'우리 기관(회사)에 지원한 이유는 무엇인가요':[['�
  '업무 방식이 본인과 반대인 상사를 만난다면 어떻게 하겠습니까':[['대인관계능력', '팀워크능력'], ['의사소통능력', '경청능력']],
  '기억에 남는 봉사활동이 있나요':[['직업윤리', '공동체윤리'], ['대인관계능력', '팀워크능력']]};
 function ruleMatch(q,why,used=[]){
+  const T=tgt(),tN=T?[...new Set(((T.rq&&T.rq.reqs)||[]).map(x=>x.n).filter(Boolean))]:[],tC={};
+  if(T){((T.r&&T.r.links)||[]).forEach(l=>{tC[l.id]=tC[l.id]||`[목표] 핵심가치 '${l.v}' → ${l.t}`});((T.rq&&T.rq.reqs)||[]).forEach(x=>(x.cards||[]).forEach(c=>{tC[c.id]=tC[c.id]||`[목표] 공고 요구 '${clip(x.r,30)}'와 이어져요`}))}
   const fixed=QCOMP[q.trim()],hit=fixed?[]:RKW.filter(([,re])=>re.test(q)).slice(0,3),want=fixed?[...new Set(fixed.map(x=>x[0]))]:hit.map(([n])=>n),wantS=fixed?fixed.map(x=>x[1]).filter(Boolean):[];
-  const sc=c=>{const cs=(c.comp||[]).map(x=>x.n);return want.reduce((a,n)=>a+(cs.includes(n)?3:0),0)+(c.comp||[]).filter(x=>wantS.includes(x.s)).length+((c.ach||[]).length?1:0)+((c.ach||[]).some(a=>/\d/.test(a.t||''))?0.5:0)-(used.includes(c.id)?1.5:0)+(/학창|학교|동아리|봉사|과제/.test(q)&&c.orgType==='기타'?2:0)};
+  const sc=c=>{const cs=(c.comp||[]).map(x=>x.n);return want.reduce((a,n)=>a+(cs.includes(n)?3:0),0)+(c.comp||[]).filter(x=>wantS.includes(x.s)).length+((c.ach||[]).length?1:0)+((c.ach||[]).some(a=>/\d/.test(a.t||''))?0.5:0)-(used.includes(c.id)?1.5:0)+(tC[c.id]?2:0)+((c.comp||[]).some(x=>tN.includes(x.n))?1:0)+(/학창|학교|동아리|봉사|과제/.test(q)&&c.orgType==='기타'?2:0)};
   const ranked=cards.map(c=>({c,s:sc(c),m:want.filter(n=>(c.comp||[]).some(x=>x.n===n))})).sort((a,b)=>b.s-a.s).filter(x=>want.length?x.m.length:x.s>0).slice(0,2);
   const picks=ranked.map(({c,m})=>{const k=(c.comp||[]).find(x=>wantS.includes(x.s))||(c.comp||[]).find(x=>x.n===m[0])||(c.comp||[])[0]||{};
-    return{id:c.id,n:k.n||'',s:k.s||'',level:m.length?'잘 맞음':'보완 필요',bridge:'',why:m.length?m.map(n=>{const e=(c.comp||[]).find(x=>x.n===n);return `질문의 ${pName(n)} → ${e&&e.ev?e.ev:'카드에 이 역량이 있어요'}`}).slice(0,3):['질문에서 찾은 역량 낱말이 없어, 업적이 적힌 카드를 먼저 골랐어요']}});
-  return{rule:true,why:why||'',intent:fixed?`자주 나오는 질문이라 묻는 역량을 미리 정해 두었어요. ${want.map(pName).join(', ')}을(를) 확인하려는 질문이에요.`:want.length?`질문에 있는 낱말로 보면 ${want.map(pName).join(', ')}을(를) 확인하려는 질문으로 보여요.`:'',
+    return{id:c.id,n:k.n||'',s:k.s||'',level:m.length?'잘 맞음':'보완 필요',bridge:'',why:(tC[c.id]?[tC[c.id]]:[]).concat(m.length?m.map(n=>{const e=(c.comp||[]).find(x=>x.n===n);return `질문의 ${pName(n)} → ${e&&e.ev?e.ev:'카드에 이 역량이 있어요'}`}).slice(0,2):['질문에서 찾은 역량 낱말이 없어, 업적이 적힌 카드를 먼저 골랐어요'])}});
+  return{rule:true,why:why||'',intent:(fixed?`자주 나오는 질문이라 묻는 역량을 미리 정해 두었어요. ${want.map(pName).join(', ')}을(를) 확인하려는 질문이에요.`:want.length?`질문에 있는 낱말로 보면 ${want.map(pName).join(', ')}을(를) 확인하려는 질문으로 보여요.`:'')+(T?` 목표 지원처 '${tgtName(T)}'${tN.length?`의 공고는 ${tN.map(pName).join(', ')}을(를) 요구하고, `:'에 '}이어지는 카드를 먼저 골랐어요.`:''),
     comps:fixed?fixed.map(([n,x])=>({n,s:x,why:'이 질문에서 보통 확인하는 역량이에요'})):hit.map(([n,re])=>({n,s:'',why:`질문에 '${(q.match(re)||[''])[0]}' 같은 말이 있어요`})),picks,answer:'',follow:[],
     gap:want.length&&!picks.length?`${want.map(pName).join(', ')}을(를) 보여 줄 카드가 아직 없어요. AI 인터뷰에서 그런 경험을 떠올려 카드로 만들어 보세요.`:'',
-    tip:picks.length?'1순위 카드의 상황 → 행동 → 결과 순서로 말해 보세요. AI를 쓸 수 있을 때 「다시 준비하기」를 누르면 1분 답변 초안과 꼬리질문도 준비해 드려요.':'',job:curJob()};
+    tip:picks.length?'1순위 카드의 상황 → 행동 → 결과 순서로 말해 보세요.'+(T?` 마지막에 '${tgtName(T)}'의 가치나 직무에서 어떻게 기여할지 한 문장을 덧붙이세요.`:'')+' AI를 쓸 수 있을 때 「다시 준비하기」를 누르면 1분 답변 초안과 꼬리질문도 준비해 드려요.':'',job:curJob(),tgt:tgtRef()};
 }
 async function prepQ(){
   const cur=qlist().find(q=>q.id===useSel);if(!cur||useBusy)return;
@@ -2000,7 +2022,7 @@ ${lim?`(글자 수 제한: 공백 포함 ${lim}자)`:''}
 [지원자가 쓴 자기소개서]
 ${my}
 
-${qualBlock(' 글에 적힌 자격이 목록에 있는 것과 다르면 fix에 사실 확인으로 알린다.')}
+${tgtBlock()?tgtBlock()+'목표 지원처가 있으면 글이 그 지원처의 핵심가치·공고 요구와 이어지는지도 보고, 이어지지 않으면 fix(문항 의도)나 tip으로 알린다. 붙여 넣은 글에 없는 기관 정보는 쓰지 않는다.\n\n':''}${qualBlock(' 글에 적힌 자격이 목록에 있는 것과 다르면 fix에 사실 확인으로 알린다.')}
 [경험 카드 ${cards.length}장]
 ${ORIG}
 
@@ -2162,6 +2184,7 @@ ${qualsText()}
 
 `:'';
 const useQHTML=()=>quals.length?`<label class="qtoggle"><input type="checkbox" data-useqc${useQ?' checked':''}> 내 자격·어학·교육도 반영하기 <span class="note">(선택) 자격은 주로 서류 평가에서 보니, 쓰고 싶을 때만 켜세요</span></label>`:'';
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-tgt]')){tgtId=e.target.value;LS.set('cc-tgt',tgtId);renderUse()}});
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-useqc]')){useQ=e.target.checked;LS.set('cc-useq',useQ);document.querySelectorAll('[data-useqc]').forEach(x=>{x.checked=useQ})}});
 function renderQuals(){
   const box=$('#qualsBox');if(!box)return;
@@ -2281,15 +2304,33 @@ function valHTML(x){
   const byV=r.values.map(v=>({...v,ls:r.links.filter(l=>l.v===v.v)}));
   const canAdd=r.links.filter(l=>{const c=cl(l.id);return c&&!inCard(c,x.org,l)}).length;
   return `<div class="res">
-    <div><h3>뽑아낸 핵심가치·인재상</h3><p class="note" style="margin:0 0 6px">카드에 적힌 사실이 그 가치를 분명히 보여 줄 때만 연결했어요.</p>
+    <div><h3>뽑아낸 핵심가치·인재상</h3><p class="note" style="margin:0 0 6px">${x.rule?'카드에 그 가치와 같은 뜻의 낱말이 있을 때만 이었어요. 카드에 넣기 전에 한 번 더 확인해 주세요.':'카드에 적힌 사실이 그 가치를 분명히 보여 줄 때만 연결했어요.'}</p>
     ${byV.map(v=>`<div class="pick kp"><div class="row spread"><b>${esc(v.v)}</b><span class="badge mid sm2">${esc(v.k)}</span></div>${v.d?`<span class="meta">${esc(v.d)}</span>`:''}
-      ${v.ls.length?`<ul class="kcards">${v.ls.map(l=>{const c=cl(l.id);if(!c)return '';const i=r.links.indexOf(l),done=inCard(c,x.org,l);return `<li><div class="row spread"><span>${esc(c.title)}</span><span class="badge sm2${l.level==='보완 필요'?' wb':''}">${esc(l.level)}</span></div><span class="ev">${esc(l.t)}</span>${l.add?`<span class="kgap">${esc(l.add)}</span>`:''}<div class="row"><button class="btn plain sm" data-open="${esc(c.id)}">카드 보기</button><button class="btn plain sm" data-vadd="${i}"${done?' disabled':''}>${done?'카드에 넣었어요':'카드 조직적합도에 넣기'}</button></div></li>`}).join('')}</ul>`
+      ${v.ls.length?`<ul class="kcards">${v.ls.map(l=>{const c=cl(l.id);if(!c)return '';const i=r.links.indexOf(l),done=inCard(c,x.org,l);return `<li><div class="row spread"><span>${esc(c.title)}</span><span class="badge sm2${l.level==='보완 필요'?' wb':''}">${esc(l.level)}</span></div><span class="ev">${esc(l.t)}</span>${l.add?`<span class="kgap">${esc(l.add)}</span>`:''}<div class="row"><button class="btn plain sm" data-open="${esc(c.id)}">카드 보기</button>${x.rule?'':`<button class="btn plain sm" data-vadd="${i}"${done?' disabled':''}>${done?'카드에 넣었어요':'카드 조직적합도에 넣기'}</button>`}</div></li>`}).join('')}</ul>`
         :`<p class="kgap">이 가치와 연결되는 카드가 아직 없어요.${(r.missing.find(m=>m.v===v.v)||{}).q?' '+esc(r.missing.find(m=>m.v===v.v).q):''}</p>`}</div>`).join('')||'<p class="note">붙여 넣은 글에서 핵심가치·인재상을 찾지 못했어요. 기관 홈페이지의 미션·핵심가치·인재상을 함께 붙여 넣으면 연결 문장과 지원동기 초안도 만들어 드려요.</p>'}
-    ${canAdd>1?`<button class="btn" data-vaddall>연결 ${canAdd}개 모두 카드에 넣기</button>`:''}</div>
+    ${canAdd>1&&!x.rule?`<button class="btn" data-vaddall>연결 ${canAdd}개 모두 카드에 넣기</button>`:''}</div>
     ${r.motive?`<div><div class="row spread"><h3>지원동기 초안</h3><span class="note">${r.motive.length}자</span></div><div class="ans">${esc(r.motive)}</div><p class="note" style="margin:6px 0 0">[ ] 안은 직접 채워 주세요. AI는 관심 계기를 지어내지 않아요.</p><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
     ${r.missing.length?`<div class="warnbox" style="margin:0"><h3>카드가 없는 가치 ${r.missing.length}개</h3><p>${r.missing.map(m=>esc(m.v)).join(', ')}을(를) 보여 줄 경험을 AI 인터뷰로 카드로 만들어 보세요.</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 카드 만들기</a></div>`:''}
     ${r.tip?`<div class="tip"><b>보완 팁</b> ${esc(r.tip)}</div>`:''}
   </div>`;
+}
+/* 규칙 분석: AI를 쓸 수 없을 때, 붙여 넣은 글에서 핵심가치 이름과 요구 문장을 낱말로 찾아요. 글은 지어내지 않아요 */
+function ruleVa(txt){
+  const cardTxt=c=>[c.title,c.situation,c.action,c.result,(c.att||[]).join(' '),(c.fit||[]).map(f=>f.t).join(' '),(c.comp||[]).map(x=>x.n+' '+x.s+' '+(x.ev||'')).join(' ')].join(' ');
+  const values=[],seenV=new Set();
+  String(txt).replace(/(핵심\s*가치|인재상|미션|비전)\s*[\]】:：)\-]?\s*([^\n]+)/g,(m0,k,line)=>{line.replace(/^[\s:：\]]+/,'').split(/[,，·\/|]|\s및\s/).map(x=>x.replace(/[\[\]()'"“”]/g,'').trim()).filter(x=>x.length>=2&&x.length<=24).forEach(x=>{if(!seenV.has(x)&&values.length<6){seenV.add(x);values.push({v:x,d:'',k:/미션|비전/.test(k)?'미션·비전':/청렴|윤리/.test(x)?'청렴·윤리':'핵심가치·인재상'})}});return m0});
+  const SYN=[[/고객|민원|국민/,['고객','민원','응대']],[/협력|협업|화합|함께|팀/,['협력','협업','팀워크','함께','조율']],[/소통|공감/,['소통','의사소통','경청','공유']],[/청렴|윤리|정직|공정|원칙/,['청렴','윤리','원칙','규정','공정']],
+    [/혁신|개선|창의|변화/,['혁신','개선','자동화','표준화','새로']],[/전문|성장|도전|학습/,['전문','성장','배우','도전','자기개발']],[/책임|신뢰|성실/,['책임','신뢰','성실','기한','약속']],[/안전/,['안전']]];
+  const links=[];values.forEach(v=>{const ws=[v.v.replace(/\s/g,'').slice(0,4),...SYN.filter(([re])=>re.test(v.v)).flatMap(([,w])=>w)].filter(w=>w.length>=2);
+    cards.map(c=>({c,w:ws.find(w=>cardTxt(c).replace(/\s/g,'').includes(w))})).filter(x=>x.w).slice(0,2).forEach(({c,w})=>links.length<10&&links.push({id:c.id,v:v.v,t:`카드에 '${w}' 관련 내용이 있어요`,level:'보완 필요',add:'AI를 쓸 수 있을 때 다시 분석하면 연결 문장을 다듬어 드려요.'}))});
+  const linked=new Set(links.map(l=>l.v));
+  const segs=String(txt).split(/\n|•|;|\s\/\s/).filter(x=>!/핵심\s*가치|인재상|미션|비전/.test(x)).map(x=>x.replace(/^\s*\[[^\]]*\]\s*/,'').replace(/^[-*\d.)\s]+/,'').trim()).filter(x=>x.length>=4&&x.length<=90);
+  const reqs=[];segs.forEach(sg=>{if(reqs.length>=8)return;const hit=RKW.find(([,re])=>re.test(sg)),ql=/자격|우대|면허|어학|토익|자격증|기사/.test(sg);if(!hit&&!ql&&!/요건|업무|담당|직무|필수/.test(sg))return;
+    const n=hit?hit[0]:'',kind=ql?'자격·우대':n?'직업기초능력':'직무수행능력';
+    const cs=n?cards.filter(c=>(c.comp||[]).some(x=>x.n===n)).slice(0,2).map(c=>{const e=(c.comp||[]).find(x=>x.n===n);return{id:c.id,why:e&&e.ev?e.ev:''}}):[];
+    const q=ql?quals.find(x=>x.name&&sg.includes(x.name)):null;
+    reqs.push({r:sg,kind,n,s:'',st:cs.length||q?'일부 충족':ql?'직접 확인':'근거 없음',qual:q?q.name:'',why:'',cards:cs})});
+  return{r:{values,links,missing:values.filter(v=>!linked.has(v.v)).map(v=>({v:v.v,q:''})),motive:'',tip:''},rq:{reqs,gap:'',tip:''}};
 }
 async function vaGo(){
   const t=($('#vaIn').value||'').trim();vaIn=t;vaOrg=($('#vaOrg').value||'').trim();vaJob=($('#vaJob').value||'').trim();
@@ -2298,11 +2339,12 @@ async function vaGo(){
   useBusy=true;useErr='';renderUse();
   try{
     const [a,b]=await Promise.allSettled([aiJSON(valPrompt(t,vaOrg)),aiJSON(rsPrompt(t,vaOrg,vaJob))]);
-    if(a.status==='rejected'&&b.status==='rejected')throw a.reason;
+    if(a.status==='rejected'&&b.status==='rejected'){const R=ruleVa(t);const v={id:uid(),org:vaOrg,job:vaJob,txt:t,r:R.r,rq:R.rq,rule:aiErr(a.reason),mode,at:Date.now()};
+      await store.putV(v);vaSel=v.id;tgtId=v.id;LS.set('cc-tgt',tgtId);vaView=!R.r.values.length&&R.rq.reqs.length?'req':'val';vaIn='';vaOrg='';vaJob='';useBusy=false;renderUse();toOut();return}
     const r=a.status==='fulfilled'?cleanVal(a.value):{values:[],links:[],missing:[],motive:'',tip:'',fail:true};
     const rq=b.status==='fulfilled'?cleanRs(b.value):{reqs:[],gap:'',tip:'',fail:true};
     const v={id:uid(),org:vaOrg,job:vaJob,txt:t,r,rq,mode,at:Date.now()};
-    await store.putV(v);vaSel=v.id;vaView=!r.values.length&&rq.reqs.length?'req':'val';vaIn='';vaOrg='';vaJob='';
+    await store.putV(v);vaSel=v.id;tgtId=v.id;LS.set('cc-tgt',tgtId);vaView=!r.values.length&&rq.reqs.length?'req':'val';vaIn='';vaOrg='';vaJob='';
   }catch(err){useErr=aiErr(err)}
   useBusy=false;renderUse();toOut();
 }
@@ -2415,7 +2457,7 @@ function renderUse(){
       <form class="row" id="qadd" style="flex-wrap:nowrap"><input id="qnew" placeholder="질문 추가" aria-label="새 질문"><button class="btn">추가</button></form>
       ${ctHTML(l)}
       <p class="note" style="margin-top:10px">${qs?'내 목록으로 저장돼 있어요.':'기본 질문이에요. 고치거나 준비하면 내 목록으로 저장돼요.'} 질문을 고치면 그 질문의 준비 결과는 지워져요.</p>${useQHTML()}</div>
-      <div class="out">${seg}${cur?`<h2 class="qt">${esc(cur.t)}</h2>`:''}${noCards}${state}${cur&&cur.prep&&!useBusy?dupHTML(l,cur):''}
+      <div class="out">${seg}${tgtHTML()}${cur?`<h2 class="qt">${esc(cur.t)}</h2>`:''}${noCards}${state}${cur&&cur.prep&&!useBusy?dupHTML(l,cur):''}
       ${cur&&!useBusy?(cur.prep?resHTML(cur.prep,'iv')+`<button class="btn ghost" data-qprep style="margin-top:16px"${cards.length?'':' disabled'}>다시 준비하기</button>`
         :`<p class="sub" style="margin-top:8px">질문의 의도를 분석하고, 꺼낼 카드와 매칭 근거, 1분 답변, 예상 꼬리질문을 준비해요.</p><button class="btn" data-qprep${cards.length?'':' disabled'}>이 질문 준비하기</button>`):''}
       ${cur&&cards.length?pracHTML(cur):''}</div></div>`;
@@ -2442,7 +2484,7 @@ function renderUse(){
       <p class="note">${esMode==='edit'?'문항 의도와 내 카드의 사실에 비추어 문장별로 첨삭하고, 내 문체를 살려 고친 글을 드려요. 카드와 다른 사실, 빠진 숫자, 블라인드 정보도 짚어요.':'문항이 묻는 역량을 분석하고, 맞는 카드와 근거, 자소서 초안을 만들어요.'}</p>
       ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}">${x.ed?'[첨삭] ':''}${esc(x.q)}</button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
     </div>
-    <div class="out">${seg}${noCards}${state}
+    <div class="out">${seg}${tgtHTML()}${noCards}${state}
       ${cur&&!useBusy?`<h2 class="qt">${cur.ed?'<span class="badge mid sm2" style="vertical-align:middle">첨삭</span> ':''}${esc(cur.q)}</h2>${dup}${cur.ed?edHTML(cur):resHTML(cur.r,'essay',cur.lim)}`
         :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li>문항이 묻는 역량과 의도를 분석해요</li><li>어필할 역량 관점과 카드를 추천하고, 왜 그 카드인지 근거를 보여 줘요</li><li>추천 카드로 글자 수에 맞춘 자소서 초안을 써요</li><li>같은 카드를 여러 문항에 쓰면 중복 알림과 다른 카드를 제안해요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
     $('#esQ').oninput=e=>{esQ=e.target.value};$('#esLim').oninput=e=>{esLim=e.target.value};
@@ -2462,7 +2504,7 @@ function renderUse(){
       ${vals.length?`<h3 style="font-size:15px;margin-top:18px">준비한 곳 ${vals.length}곳</h3><ul class="eslist">${vals.map(x=>`<li class="${x.id===vaSel?'sel':''}"><button data-vasel="${esc(x.id)}" aria-pressed="${x.id===vaSel}">${esc([x.org,x.job].filter(Boolean).join(' · ')||x.txt.split('\n')[0].slice(0,30))}</button><button class="icon" data-vadel="${esc(x.id)}" aria-label="이 준비 기록 삭제">✕</button></li>`).join('')}</ul>`:''}
     </div>
     <div class="out">${seg}${noCards}${state}
-      ${cur&&!useBusy?`<h2 class="qt">${esc([cur.org,cur.job].filter(Boolean).join(' · ')||'지원 준비')}</h2>
+      ${cur&&!useBusy?`<h2 class="qt">${esc([cur.org,cur.job].filter(Boolean).join(' · ')||'지원 준비')}</h2>${cur.rule?`<p style="margin:6px 0 0"><span class="rtag">규칙 분석</span><span class="note">${esc(cur.rule)} 붙여 넣은 글의 낱말로 핵심가치와 요구 문장을 찾아 카드와 맞춰 봤어요. 지원동기 초안은 AI를 쓸 수 있을 때 만들어요.</span></p>`:''}<p class="note" style="margin:6px 0 0">${tgt()&&tgt().id===cur.id?'면접 준비·자소서가 이 곳을 목표로 준비돼요.':`<button class="btn plain sm" data-tgtset="${esc(cur.id)}">이 곳을 목표로 면접·자소서 준비하기</button>`}</p>
         ${cur.rq?`<div class="seg" role="group" aria-label="지원 준비 결과" style="margin:10px 0 0"><button data-vaview="val" aria-pressed="${vaView==='val'}">핵심가치 · 지원동기${cur.r.values.length?` ${cur.r.values.length}`:''}</button><button data-vaview="req" aria-pressed="${vaView==='req'}">공고 요구 대조${cur.rq.reqs.length?` ${cur.rq.reqs.length}`:''}</button></div>`:''}
         ${cur.rq&&vaView==='req'?(cur.rq.fail?'<p class="note" style="margin-top:12px">공고 대조를 하지 못했어요. 다시 분석해 주세요.</p>':reqHTML(cur.rq)):(cur.r.fail?'<p class="note" style="margin-top:12px">핵심가치 연결을 하지 못했어요. 다시 분석해 주세요.</p>':valHTML(cur))}`
         :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li><b>공고 요구 대조</b>: 공고에서 요구사항(직업기초능력 · 직무수행능력 · 자격·우대)을 뽑고, 요구마다 보여 줄 카드와 근거를 충족 · 일부 충족 · 근거 없음으로 알려 줘요</li><li>카드 보관함에 적어 둔 자격·어학·교육이 있으면 공고의 자격 요구와 맞춰 봐요</li><li><b>핵심가치 연결</b>: 핵심가치·인재상마다 그 가치를 보여 주는 카드와 연결 문장을 찾아요. 근거가 없으면 억지로 잇지 않아요</li><li>연결된 경험으로 지원동기 초안을 써요</li><li>공고나 가치에 비해 부족한 경험을 알려 주고, 떠올려 볼 질문을 드려요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
@@ -2542,6 +2584,7 @@ document.addEventListener('click',async e=>{
   if('rm' in d){t.closest('.r').remove();return}
   if(t.closest('#f-att')){t.classList.toggle('on');t.setAttribute('aria-pressed',t.classList.contains('on'));return}
   if(d.u){useTab=d.u;renderUse();return}
+  if(d.tgtset){tgtId=d.tgtset;LS.set('cc-tgt',tgtId);toast('면접·자소서 목표를 바꿨어요');renderUse();return}
   if(d.qdel){saveQs(qlist().filter(q=>q.id!==d.qdel));return}
   if(d.qswap){const q=qlist().find(x=>x.id===d.qswap);if(!q||!q.prep||!q.prep.picks[1])return;const p=q.prep.picks,np={...q.prep,picks:[p[1],p[0],...p.slice(2)],answer:'',follow:[],tip:'카드를 바꿨어요. 「다시 준비하기」를 누르면 이 카드로 1분 답변을 새로 써요.'};await saveQs(qlist().map(x=>x.id===q.id?{...x,prep:np}:x));toast('2순위 카드로 바꿨어요.');return}
   if(d.qsel){if(!useBusy){useSel=d.qsel;useErr='';renderUse();toOut()}return}
