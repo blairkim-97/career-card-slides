@@ -346,6 +346,7 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
  .airow{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#useBody .out,#useBody .out .qt{scroll-margin-top:76px}
 </style>
 </head>
 <body>
@@ -1124,7 +1125,7 @@ function openForm(c={}){
       <div><label for="f-emp">고용 형태 <span class="note">(선택)</span></label>${sel(EMPS,c.emp,'선택').replace('<select>','<select id="f-emp">')}<input id="f-emp-etc" class="etc" value="${esc(c.empEtc)}" placeholder="예: 프리랜서, 해당 없음" aria-label="기타 고용 형태 직접 입력"${c.emp==='기타'?'':' hidden'}></div>
       <div><label for="f-period">기간 <span class="note">(선택)</span></label><input id="f-period" value="${esc(c.period)}" placeholder="2024.03 – 2024.12"></div>
     </div>
-    ${c._moved?'<p class="msg sys" style="margin:0">인터뷰 칸에 적은 글을 옮겨 왔어요. 문장 순서대로 상황·행동·결과에 나눠 넣었으니, 맞지 않는 곳만 고쳐 주세요. 원래 글은 아래 「처음 적은 이야기」에 그대로 있어요.</p>':''}
+    ${c._moved?'<p class="msg sys" style="margin:0">인터뷰 칸에 적은 글을 옮겨 왔어요. 문장 순서와 「결국·덕분에」 같은 말을 보고 상황·행동·결과에 나눠 넣었으니, 맞지 않는 곳만 고쳐 주세요. 원래 글은 아래 「처음 적은 이야기」에 그대로 있어요.</p>':''}
     <div class="f4 f3">
       <div><label for="f-sit">상황</label><textarea id="f-sit">${esc(c.situation)}</textarea></div>
       <div><label for="f-act">행동</label><textarea id="f-act">${esc(c.action)}</textarea></div>
@@ -1437,8 +1438,16 @@ function ivToForm(){
   if(!body)return memo?{memo}:{};
   const ss=(body.match(/[^.!?。\n]+[.!?。]?/g)||[]).map(x=>x.trim()).filter(Boolean);
   const c={memo,story:body,_moved:true};
-  if(ss.length>=3){c.situation=ss[0];c.action=ss.slice(1,-1).join(' ');c.result=ss[ss.length-1]}
-  else if(ss.length===2){c.situation=ss[0];c.action=ss[1]}
+  /* 첫 문장이 '…해서, …했어요'처럼 상황과 행동을 함께 담으면 쉼표에서 나눠요 */
+  if(ss.length<=2){const m=ss[0].match(/^(.{6,}?(?:어서|아서|해서|였어서|는데|었는데|았는데|였는데|지만|라서|이라서|니까)),\s*(.{6,})$/);if(m)ss.splice(0,1,m[1],m[2])}
+  /* 끝 문장이 결과를 말하면(결국·그 결과·덕분에·줄었어요·끝냈어요 등) 결과 칸으로 보내요 */
+  const RES=/^(결국|그 결과|결과적으로|덕분에|그 덕분에|마침내|최종적으로|그 뒤로|그 후로|이후)|줄었|늘었|올랐|높아졌|낮아졌|빨라졌|달성|완료|끝냈|마쳤|받았|선정|수상|합격|해결됐|해결되었|칭찬/;
+  let k=ss.length;while(k>1&&RES.test(ss[k-1]))k--;
+  if(k===ss.length&&ss.length>=3)k=ss.length-1;
+  /* '그래서·그때·제가'처럼 행동이 시작되는 문장 앞까지는 상황으로 둬요 */
+  let a=1;const ACT=/^(그래서|그러자|그때|이에|그래서 저는|저는|제가|직접|먼저)/;for(let i=1;i<k;i++){if(ACT.test(ss[i])){a=i;break}}
+  if(a>=k)a=Math.min(1,k);
+  if(ss.length>=2){c.situation=ss.slice(0,a).join(' ');c.action=ss.slice(a,k).join(' ');c.result=ss.slice(k).join(' ')}
   return c;
 }
 function ivStart(){
@@ -1937,6 +1946,9 @@ function resHTML(r,kind,lim){
   return `<div class="res">
     ${tgtNote(r)}
     <p style="margin:0">${r.rule?`<span class="rtag">규칙 추천</span><span class="note">${r.why?esc(r.why)+' ':''}질문의 낱말과 카드의 역량을 맞춰 골랐어요. 글은 지어내지 않고 카드에 적힌 내용만 보여 드려요.</span>`:`<span class="rtag">AI 추천</span><span class="note">카드에 적힌 사실만 썼어요. 내기 전에 한 번 더 확인해 주세요.</span>`}</p>
+    ${r.answer?`<div><div class="row spread"><h3>${kind==='essay'?'자소서 초안':'짧은 답변 <span class="note">서론 · 본론 · 결론</span>'}</h3><span class="note"${over?' style="color:var(--warn);font-weight:700"':''}>${kind==='essay'?'':`약 ${secs(r.answer)}초 · `}공백 포함 ${len}자 · 공백 제외 ${r.answer.replace(/\s/g,'').length}자${lim?` / 제한 ${lim}자 · ${over?`${len-lim}자 넘어요`:`${lim-len}자 남아요`}`:''}</span></div>
+      <div class="ans">${esc(r.answer)}</div><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
+    ${c0?`<div><h3>답변 뼈대 <span class="note">(1순위 카드 그대로)</span></h3><ol class="fol"><li><b>상황</b><span class="ev">${esc(c0.situation||'—')}</span></li><li><b>행동</b><span class="ev">${esc(c0.action||'—')}</span></li><li><b>결과</b><span class="ev">${esc(c0.result||'—')}</span></li><li><b>마음 · 배운 점</b><span class="ev">${esc(c0.heart||'카드에 아직 없어요. 그때 든 생각을 한 줄 덧붙이면 답이 내 이야기가 돼요.')}</span></li></ol></div>`:''}
     ${r.intent?`<div><h3>질문 의도</h3><p>${esc(r.intent)}</p></div>`:''}
     ${r.comps.length?`<div><h3>요구 역량</h3><ul class="plain">${r.comps.map(v=>`<li><b>${esc(pName(v.n))}</b>${v.s?' › '+esc(v.s):''}<span class="ev">${esc(v.why)}</span></li>`).join('')}</ul></div>`:''}
     <div><h3>추천 카드</h3>${r.picks.map((p,i)=>{const c=cards.find(x=>x.id===p.id);return c?`<div class="pick">
@@ -1946,9 +1958,6 @@ function resHTML(r,kind,lim){
         ${p.why.length?`<ul class="why">${p.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
         <button class="btn plain sm" data-open="${esc(c.id)}">카드 보기</button></div>`:`<p class="note">추천했던 카드가 보관함에 없어요. 다시 준비해 주세요.</p>`}).join('')||'<p class="note">이 질문에 맞는 카드를 찾지 못했어요.</p>'}</div>
     ${r.gap?`<div class="warnbox" style="margin:0"><h3>채우면 좋은 경험</h3><p>${esc(r.gap)}</p><a class="btn" href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 카드 만들기</a></div>`:''}
-    ${r.answer?`<div><div class="row spread"><h3>${kind==='essay'?'자소서 초안':'짧은 답변 <span class="note">서론 · 본론 · 결론</span>'}</h3><span class="note"${over?' style="color:var(--warn);font-weight:700"':''}>${kind==='essay'?'':`약 ${secs(r.answer)}초 · `}공백 포함 ${len}자 · 공백 제외 ${r.answer.replace(/\s/g,'').length}자${lim?` / 제한 ${lim}자 · ${over?`${len-lim}자 넘어요`:`${lim-len}자 남아요`}`:''}</span></div>
-      <div class="ans">${esc(r.answer)}</div><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
-    ${c0?`<div><h3>답변 뼈대 <span class="note">(1순위 카드 그대로)</span></h3><ol class="fol"><li><b>상황</b><span class="ev">${esc(c0.situation||'—')}</span></li><li><b>행동</b><span class="ev">${esc(c0.action||'—')}</span></li><li><b>결과</b><span class="ev">${esc(c0.result||'—')}</span></li><li><b>마음 · 배운 점</b><span class="ev">${esc(c0.heart||'카드에 아직 없어요. 그때 든 생각을 한 줄 덧붙이면 답이 내 이야기가 돼요.')}</span></li></ol></div>`:''}
     ${r.follow.length?`<div><h3>예상 꼬리질문</h3><ol class="fol">${r.follow.map(f=>`<li><b>${esc(f.q)}</b>${f.tip?`<span class="ev">${esc(f.tip)}</span>`:''}</li>`).join('')}</ol></div>`:''}
     ${r.tip?`<div class="tip"><b>보완 팁</b> ${esc(r.tip)}</div>`:''}
   </div>`;
@@ -2434,11 +2443,39 @@ function cleanKpi(r){
   const ex=arr(r.extra).map(x=>({id:cid(x&&x.id),why:s(x&&x.why)})).filter(x=>x.id&&!inK.has(x.id)).slice(0,3);
   return{summary:s(r.summary),kpis:kp,extra:ex,report:s(r.report),tip:s(r.tip)};
 }
+/* 규칙 추천(KPI): AI를 쓸 수 없으면 KPI 글의 낱말과 카드 내용을 맞춰 이어 줘요. 달성 여부는 판단하지 않고, 보고서도 카드에 적힌 내용만 모아요 */
+function ruleKpi(g,why){
+  const lines=g.split(/\n/).map(x=>x.replace(/^\s*([-*•·]|\d+[.)])\s*/,'').trim()).filter(x=>x.length>=2).slice(0,8);
+  const STOP=/^(목표|달성|성과|관련|이상|이하|개선|향상|증가|감소|강화|관리|운영|업무|대비|기준|연간|분기|월간|올해|하기|만들기|줄이기|늘리기|시간|비용|건수|비율|단축|준수|유지|확대|절감|신규)$/;
+  const toks=t=>[...new Set((t.match(/[가-힣A-Za-z0-9]{2,}/g)||[]).map(w=>w.replace(/(을|를|이|가|은|는|의|에|로|으로|과|와|하기|기)$/,'')).filter(w=>w.length>=2&&!STOP.test(w)))];
+  const txt=c=>[c.title,c.situation,c.action,c.result,(c.ach||[]).map(a=>a.t).join(' ')].join(' ');
+  const conOf=c=>({'단독':'직접 달성','주도':'주도적 기여','참여':'일부 기여'})[c.con]||'간접 기여';
+  const numA=c=>(c.ach||[]).find(a=>/\d/.test(a.t||''));
+  const used=new Set();
+  const kpis=lines.map(l=>{
+    const tm=l.match(/목표\s*[:：]?\s*([^)\]，,]+)/),target=tm?tm[1].trim():'';
+    const name=l.replace(/[(\[][^)\]]*[)\]]/g,'').replace(/목표\s*[:：]?.*$/,'').trim()||l;
+    const ws=toks(name);
+    const rk=cards.map(c=>{const t=txt(c);const m=ws.filter(w=>t.includes(w)||(w.length>=3&&t.includes(w.slice(0,2))));return{c,m}}).filter(x=>x.m.length).sort((a,b)=>b.m.length-a.m.length).slice(0,2);
+    rk.forEach(x=>used.add(x.c.id));
+    const a=target?rk.map(x=>numA(x.c)).find(Boolean):null;
+    return{name,target,actual:a?a.t:'',src:a?'카드':'',status:'판단 어려움',
+      calc:a?'규칙 추천은 달성 여부를 계산하지 않아요. 카드의 숫자와 목표를 나란히 놓고 직접 비교해 주세요.':'',
+      cards:rk.map(({c,m})=>({id:c.id,con:conOf(c),why:`KPI의 '${m.slice(0,2).join("', '")}'이(가) 카드에 있어요${numA(c)?` · 업적: ${numA(c).t}`:''}${c.con?` · 기여도: ${c.con}`:''}`})),
+      gap:!rk.length?'이 KPI와 이어지는 경험을 AI 인터뷰나 직접 입력으로 카드에 남겨 두세요.':!a?'목표 대비 실적 숫자를 카드 업적 칸에 적어 두면 비교할 수 있어요.':''}});
+  const extra=cards.filter(c=>!used.has(c.id)&&numA(c)).slice(0,3).map(c=>({id:c.id,why:`업적: ${numA(c).t}`}));
+  const hit=kpis.filter(k=>k.cards.length).length;
+  const report=kpis.filter(k=>k.cards.length).map(k=>{const c=cards.find(x=>x.id===k.cards[0].id);return `■ ${k.name}${k.target?` (목표 ${k.target})`:''}\n- ${c.title}${c.result?`: ${c.result}`:''}${numA(c)?`\n- 업적: ${numA(c).t}`:''}`}).join('\n\n');
+  return{rule:true,why:why||'',summary:`KPI ${kpis.length}개 중 ${hit}개에 이어지는 카드를 찾았어요. 달성 여부는 '판단 어려움'으로 두었으니, 목표와 실적 숫자를 직접 비교해 주세요.`,
+    kpis,extra,report:report?report+'\n\n(카드에 적힌 내용만 모았어요. 숫자와 문장을 확인하고 다듬어 쓰세요.)':'',
+    tip:'claude.ai에서 열면 AI가 목표와 실적을 계산해 달성 여부와 기여 정도를 근거와 함께 알려 주고, 보고서 문장도 다듬어 드려요.'};
+}
 const stB=st=>`<span class="badge${st==='미달'||st==='판단 어려움'?' wb':st==='부분 달성'?' mid':''}">${esc(st)}</span>`;
 function kpiHTML(r){
   const cnt=KST.map(st=>[st,r.kpis.filter(k=>k.status===st).length]).filter(x=>x[1]);
   const cl=id=>cards.find(x=>x.id===id);
   return `<div class="res">
+    ${r.rule?`<p style="margin:0"><span class="rtag">규칙 추천</span><span class="note">${r.why?esc(r.why)+' ':''}KPI의 낱말과 카드 내용을 맞춰 이었어요. 지어내지 않고 카드에 적힌 내용만 보여 드려요.</span></p>`:''}
     ${r.summary?`<div><h3>한눈에 보기</h3><p>${esc(r.summary)}</p>${cnt.length?`<div class="chips" style="margin-top:8px">${cnt.map(([st,n])=>`<span class="chip">${esc(st)} ${n}</span>`).join('')}</div>`:''}</div>`:''}
     <div><h3>KPI별 달성 여부와 내 기여</h3>${r.kpis.map((k,i)=>`<div class="pick kp">
       <div class="row spread"><b>${i+1}. ${esc(k.name)}</b>${stB(k.status)}</div>
@@ -2457,13 +2494,13 @@ async function kpGo(){
   if(useBusy)return;
   useBusy=true;useErr='';renderUse();
   try{
-    const r=cleanKpi(await aiJSON(kpiPrompt(g,kpPer)));
+    let r;try{r=cleanKpi(await aiJSON(kpiPrompt(g,kpPer)))}catch(e2){r=ruleKpi(g,aiErr(e2))}
     const k={id:uid(),goals:g,per:kpPer,r,mode,at:Date.now()};
     await store.putK(k);kpSel=k.id;kpIn='';kpPer='';
   }catch(err){useErr=aiErr(err)}
   useBusy=false;renderUse();toOut();
 }
-const toOut=()=>{if(matchMedia('(max-width:860px)').matches)$('#useBody .out')?.scrollIntoView({behavior:'smooth',block:'start'})};
+const toOut=()=>{if(matchMedia('(max-width:860px)').matches)($('#useBody .out .qt')||$('#useBody .out'))?.scrollIntoView({block:'start'})};
 const top1=q=>q.prep&&q.prep.picks&&q.prep.picks[0]&&q.prep.picks[0].id;
 function ctHTML(l){const rows=l.filter(top1);if(!rows.length)return'';const cnt={};rows.forEach(q=>cnt[top1(q)]=(cnt[top1(q)]||0)+1);
   return `<div style="margin-top:14px"><h3 style="font-size:15px">질문-카드 연결표</h3><p class="note" style="margin:4px 0 0">준비한 질문마다 1순위로 꺼낼 카드예요. 같은 카드가 겹치면 표시해요.</p>
