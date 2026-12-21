@@ -388,3 +388,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tier[class*=k-]{background:var(--kb)}
 .rcq .btn.plain{background:transparent;border:1px solid var(--line)}
 @media(max-width:600px){.rcqq{margin-left:0}}
+/* 핵심 카드 */
+.corebox{background:var(--tint);border-radius:12px;padding:16px;margin:16px 0 0}.corebox .row{gap:8px;flex-wrap:wrap}
+.corefit{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}.corefit li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pinsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}.pinsel select{max-width:100%;min-width:0}
+.corebox{scroll-margin-top:88px}.corefit .btn{white-space:normal;text-align:left;max-width:100%;height:auto;line-height:1.4}

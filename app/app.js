@@ -579,7 +579,7 @@ function openCard(id){
     ${rfBox(c.id)}
     ${c.tip?`<div class="tip"><b>보완 팁</b> ${esc(c.tip)}</div>`:''}
   </div>
-  <div class="df" id="dfoot"><button class="btn plain sm dtext" data-del="${esc(c.id)}">카드 삭제</button><button class="btn" data-edit="${esc(c.id)}">수정</button></div>`;
+  <div class="df" id="dfoot"><button class="btn plain sm dtext" data-del="${esc(c.id)}">카드 삭제</button><button class="btn plain" data-core="${esc(c.id)}">이 카드로 면접 준비</button><button class="btn" data-edit="${esc(c.id)}">수정</button></div>`;
   dlg.scrollTop=0;if(!dlg.open)dlg.showModal();
 }
 
@@ -1415,6 +1415,7 @@ $('#ivReset').onclick=()=>{if(iv.busy)return;iv=ivNew();renderIv()};
 /* ---------- 활용하기 ---------- */
 const USE={
 };
+let coreId=null;
 let useSel=null,useBusy=false,useErr='',esSel=null,esQ='',esLim='',essays=[],kpis=[],kpSel=null,kpIn='',kpPer='',vals=[],vaSel=null,vaIn='',vaOrg='',vaJob='',vaView='val',rss=[],rsSel=null,rsIn='',rsOrg='',rsJob='',pracQ={},pracA={},pracView={},esMode='new',esMy='',quals=[],qOpen=false,qMore=false,qEdit=null;
 const DV=2;
 function qlist(){if(!(qs&&qs.length))return DEFQ.map((t,i)=>({id:'q'+i,t,o:i}));if(qs.some(q=>q.dv>=DV))return qs;
@@ -1612,7 +1613,10 @@ function ruleMatch(q,why,used=[],kind='iv'){
 async function prepQ(){
   const cur=qlist().find(q=>q.id===useSel);if(!cur||useBusy)return;
   useBusy=true;useErr='';renderUse();
-  let r;try{r=cleanMatch(await aiJSON(matchPrompt(cur.t,'iv')))}catch(e){r=ruleMatch(cur.t,aiErr(e),qlist().filter(x=>x.id!==cur.id).map(top1).filter(Boolean))}
+  const pin=pinOf(cur),all=cards,only=()=>{if(pin)cards=all.filter(c=>c.id===pin)};
+  let p;only();try{p=matchPrompt(cur.t,'iv')+(pin?'\n\n추가 규칙: 이 카드는 사용자가 이 질문에 쓰겠다고 직접 고른 카드다. 질문과 덜 맞더라도 picks에는 이 카드 하나만 넣고 level은 맞는 정도대로 쓴다. answer는 이 카드의 사실로만 쓰고, 질문과 이어지는 점을 bridge와 tip에 적는다.':'')}finally{cards=all}
+  let r;try{r=cleanMatch(await aiJSON(p))}catch(e){only();try{r=ruleMatch(cur.t,aiErr(e),qlist().filter(x=>x.id!==cur.id).map(top1).filter(Boolean))}finally{cards=all}}
+  if(pin)r=pinFix(r,pin,cur.t);
   r.mode=mode;r.at=Date.now();
   try{await saveQs(qlist().map(q=>q.id===cur.id?{...q,prep:r}:q))}catch(e){useErr='결과를 저장하지 못했어요. 다시 시도해 주세요.'}
   useBusy=false;renderUse();toOut();
@@ -2138,6 +2142,22 @@ function flashDraw(){
     <div class="fl-nav"><button class="btn ghost" data-fl="-1">← 이전</button><button class="btn" data-fl="1">다음 →</button></div>`;
   dl.querySelector('.fl-main').scrollTop=0;
 }
+function qWant(t){const f=QCOMP[(t||'').trim()];return f?[...new Set(f.map(x=>x[0]))]:RKW.filter(([,re])=>re.test(t||'')).slice(0,3).map(([n])=>n)}
+function pinOf(q){const ok=id=>id&&cards.some(c=>c.id===id);return ok(q&&q.pin)?q.pin:ok(coreId)?coreId:''}
+function coreHTML(l){const c=coreId&&cards.find(x=>x.id===coreId);if(!c)return'';const cs=(c.comp||[]).map(x=>x.n);
+  const fit=l.map(q=>({q,m:qWant(q.t).filter(n=>cs.includes(n))})).filter(x=>x.m.length).slice(0,5);
+  return `<div class="corebox"><div class="row spread"><span><b>핵심 카드</b> ${esc(c.title)}</span><button class="btn plain sm" data-coreoff>핵심 카드 풀기</button></div>
+    <p class="note">질문을 준비하면 이 카드 하나로 답변을 만들어요. 모든 카드를 다 대비하기 어려울 때, 가장 자신 있는 경험부터 다듬어 보세요.</p>
+    ${fit.length?`<p class="note" style="margin-top:8px"><b>이 카드로 답하기 좋은 질문</b> (카드의 역량을 묻는 질문)</p><ul class="corefit">${fit.map(({q,m})=>`<li><button class="btn plain sm" data-qsel="${esc(q.id)}">${esc(clip(q.t,30))}</button><span class="note">${esc(m.map(pName).join(', '))}</span></li>`).join('')}</ul>`
+      :`<p class="note" style="margin-top:8px">목록에서 이 카드의 역량을 묻는 질문을 찾지 못했어요. 그래도 어느 질문이든 이 카드로 준비할 수 있어요.</p>`}</div>`}
+function pinHTML(cur){if(cards.length<2)return'';const pid=cur.pin&&cards.some(c=>c.id===cur.pin)?cur.pin:'';
+  return `<label class="pinsel"><span class="note">이 질문에 꺼낼 카드</span><select data-qpin="${esc(cur.id)}"><option value="">${coreId&&cards.some(c=>c.id===coreId)?'핵심 카드 따르기':'앱이 질문에 맞게 고르기'}</option>${cards.map(c=>`<option value="${esc(c.id)}"${c.id===pid?' selected':''}>${esc(clip(c.title,28))}</option>`).join('')}</select></label>`}
+function pinFix(r,id,t){const c=cards.find(x=>x.id===id);if(!c)return r;
+  const hit=(r.picks||[]).find(p=>p.id===id);
+  if(hit){r.picks=[hit]}else{const m=qWant(t).filter(n=>(c.comp||[]).some(x=>x.n===n)),k=(c.comp||[]).find(x=>x.n===m[0])||(c.comp||[])[0]||{};
+    r.picks=[{id,n:k.n||'',s:k.s||'',level:m.length?'잘 맞음':'보완 필요',bridge:'',why:[m.length?`질문의 ${pName(m[0])} → ${k.ev||'카드에 이 역량이 있어요'}`:'직접 고른 카드예요. 질문이 묻는 역량과 바로 겹치지 않으니, 카드의 결과를 질문에 이어 말해 보세요.']}];
+    r.answer='';r.follow=[]}
+  r.gap='';r.pinned=id;return r}
 function dupHTML(l,cur){const id=top1(cur);if(!id)return'';const o=l.filter(q=>q.id!==cur.id&&top1(q)===id),c=cards.find(x=>x.id===id);if(!o.length||!c)return'';
   return `<div class="tip" style="margin-top:16px"><b>중복 알림</b> '${esc(c.title)}' 카드를 다른 질문(${o.map(q=>`'${esc(clip(q.t,24))}'`).join(', ')})에도 1순위로 꺼내요. 질문마다 다른 경험을 보여 주면 더 좋아요.${cur.prep.picks[1]?`<div style="margin-top:8px"><button class="btn plain sm" data-qswap="${esc(cur.id)}">2순위 카드로 바꾸기</button></div>`:''}</div>`}
 function renderUse(){
@@ -2157,11 +2177,13 @@ function renderUse(){
       <form class="row" id="qadd" style="flex-wrap:nowrap"><input id="qnew" placeholder="질문 추가" aria-label="새 질문"><button class="btn">추가</button></form>
       ${ctHTML(l)}
       <p class="note" style="margin-top:12px">${qs?'내 목록으로 저장돼 있어요.':'기본 질문이에요. 고치거나 준비하면 내 목록으로 저장돼요.'} 질문을 고치면 그 질문의 준비 결과는 지워져요.</p>${useQHTML()}</div>
-      <div class="out">${seg}${tgtHTML()}${cur?`<h2 class="qt">${esc(cur.t)}</h2>`:''}${noCards}${state}${cur&&cur.prep&&!useBusy?dupHTML(l,cur):''}
+      <div class="out">${seg}${tgtHTML()}${coreHTML(l)}${cur?`<h2 class="qt">${esc(cur.t)}</h2>`:''}${noCards}${state}${cur&&cur.prep&&!useBusy?dupHTML(l,cur):''}
+      ${cur&&!useBusy&&cards.length?pinHTML(cur):''}${cur&&!useBusy&&cur.prep&&cur.prep.pinned&&cards.find(c=>c.id===cur.prep.pinned)?`<p class="note" style="margin-top:8px">이 답변은 '${esc(cards.find(c=>c.id===cur.prep.pinned).title)}' 카드 하나로 준비했어요.</p>`:''}
       ${cur&&!useBusy?(cur.prep?resHTML(cur.prep,'iv')+staleNote(cur.prep.at)+`<button class="btn ghost" data-qprep style="margin-top:16px"${cards.length?'':' disabled'}>다시 준비하기</button>`
         :`<p class="sub" style="margin-top:8px">질문의 의도를 분석하고, 꺼낼 카드와 매칭 근거, 서론·본론·결론으로 짧게 줄인 답변, 예상 꼬리질문을 준비해요.</p><button class="btn" data-qprep${cards.length?'':' disabled'}>이 질문 준비하기</button>`):''}
       ${cur&&cards.length?pracHTML(cur):''}</div></div>`;
     const pa=$('#pracA');if(pa&&cur)pa.oninput=e=>{pracA[cur.id]=e.target.value;$('#pracLen').textContent=`${e.target.value.length}자 · 약 ${secs(e.target.value)}초 (서론·본론·결론 150~250자, 30~40초쯤)`};
+    $$('[data-qpin]',b).forEach(s=>s.onchange=async()=>{const v=s.value;try{await saveQs(qlist().map(q=>{if(q.id!==s.dataset.qpin)return q;const{pin,...rest}=q;return v?{...rest,pin:v}:rest}))}catch(e){return}if(cards.length)prepQ()});
     $('#qadd').onsubmit=e=>{e.preventDefault();const t=$('#qnew').value.trim();if(!t)return;const id=uid();useSel=id;saveQs([...qlist(),{id,t}])};
     $$('[data-q]',b).forEach(i=>{
       i.onchange=()=>{const t=i.value.trim();if(!t)return;qEdit=null;saveQs(qlist().map(q=>{if(q.id!==i.dataset.q||q.t===t)return q;const{prep,prac,...rest}=q;delete pracQ[q.id];return{...rest,t}}))};
@@ -2271,6 +2293,8 @@ document.addEventListener('click',async e=>{
   if(d.open){openCard(d.open);return}
   if('close' in d){dlg.close();return}
   if(d.edit){openForm(cards.find(x=>x.id===d.edit));return}
+  if(d.core){coreId=d.core;dlg.close();useTab='iv';location.hash='#use';renderUse();setTimeout(()=>{const b=$('.corebox');if(b)b.scrollIntoView({block:'start'})},60);toast('핵심 카드로 골랐어요. 질문마다 이 카드로 준비해요.');return}
+  if(d.coreoff!==undefined){coreId=null;renderUse();toast('핵심 카드를 풀었어요. 다시 앱이 질문에 맞는 카드를 골라요.');return}
   if(d.heartfill){const c=cards.find(x=>x.id===d.heartfill);if(!c)return;openForm(c);setTimeout(()=>{const h=$('#f-heart');if(h){h.scrollIntoView({block:'center'});h.focus()}},80);return}
   if(d.rfundo){$('#ffoot').innerHTML=`<span style="margin-right:auto">업적, 역량, 조직적합도, 대표 문장, 보완 팁을 AI가 정리하기 전 내용으로 되돌릴까요? 상황·행동·결과는 그대로예요.</span><button type="button" class="btn plain" data-edit="${esc(d.rfundo)}">취소</button><button type="button" class="btn" data-rfundook="${esc(d.rfundo)}">되돌리기</button>`;return}
   if(d.rfundook){const c=cards.find(x=>x.id===d.rfundook);if(c&&c.rfPrev){const o={...c,...c.rfPrev};delete o.rfPrev;rf={id:null,state:'',prev:null,err:''};await save(o);openForm(o)}return}
