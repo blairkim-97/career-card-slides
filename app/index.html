@@ -251,7 +251,9 @@ nav a[hidden]{display:none}
 .qlist li.sel button.n{background:var(--navy);color:var(--on)}
 .qlist li.sel input{border-color:var(--navy)}
 .out .seg button{min-height:36px;padding:6px 12px}
-.qt{font-size:19px;margin:16px 0 0;letter-spacing:-.01em}
+.qt{font-size:19px;margin:16px 0 0;letter-spacing:-.01em;line-height:1.45}
+.qlab{margin:16px 0 4px;font-size:13px;font-weight:700;color:var(--navy)}.qt.qbody{margin:0;font-size:17px;font-weight:600;line-height:1.6;border-left:3px solid var(--navy);padding:2px 0 2px 12px}
+.qmust{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}.qmust span{padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
 .res{display:grid;gap:18px;margin-top:16px}
 .res h3{font-size:14px;color:var(--mut);margin-bottom:6px}
 .res p{margin:0}
@@ -272,8 +274,8 @@ ul.plain,ol.plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;justify-self:start}
 .eslist{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
 .eslist li{display:flex;gap:6px}
-.eslist li>button:first-child{flex:1;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.eslist li.sel>button:first-child{border-color:var(--navy);background:var(--tint);font-weight:700}
+.eslist li>button:first-child{flex:1;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:44px;display:grid;gap:2px;line-height:1.45}.eslist .eqm{font-size:13px;font-weight:700;color:var(--navy)}.eslist .eqt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400}
+.eslist li.sel>button:first-child{border-color:var(--navy);background:var(--tint)}.eslist li.sel .eqt{font-weight:600}
 dialog{border:0;border-radius:12px;padding:0;width:min(860px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}
 dialog::backdrop{background:#0b1220aa}
 .dh{position:sticky;top:0;background:var(--bg);padding:18px 22px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:1}
@@ -1948,6 +1950,23 @@ function cleanMatch(r){
     follow:arr(r.follow).map(f=>({q:s(f&&f.q),tip:s(f&&f.tip)})).filter(f=>f.q).slice(0,3),
     gap:s(r.gap),tip:s(r.tip),job:curJob(),tgt:tgtRef()};
 }
+/* 자소서 문항: 괄호 속 조건(…을 포함하여 작성)은 '꼭 넣을 것'으로 따로 보여 줘요 */
+function qSplit(q){
+  const must=[];let main=q;
+  main=main.replace(/[(（]([^()（）]{2,80})[)）]/g,(m,t)=>{
+    if(/^\s*\d+\s*자[^가-힣]*(이내|내외|이하)?\s*$/.test(t))return '';
+    if(/포함|작성|기술|서술|중심으로/.test(t)||/[,·、]/.test(t)){
+      const body=t.replace(/(을|를)?\s*(반드시\s*)?(포함하여|포함해|포함한|중심으로)?\s*(작성|기술|서술)(하십시오|해\s*주십시오|해\s*주세요|하여\s*주십시오)?\.?\s*$/,'').replace(/\s*(중심으로|위주로)$/,'').replace(/(을|를)?\s*포함(하여|해|한)?$/,'').replace(/(을|를)\s*$/,'');
+      const it=body.split(/\s*[,·、]\s*|\s+및\s+/).map(x=>x.replace(/^(본인의?\s*)?/,m2=>m2).trim()).filter(x=>x&&x.length<=20);
+      if(it.length){must.push(...it);return ''}
+    }
+    return m});
+  return{main:main.replace(/\s{2,}/g,' ').trim(),must:[...new Set(must)].slice(0,6)};
+}
+function qHead(cur){
+  const {main,must}=qSplit(cur.q||'');
+  return `<p class="qlab">${cur.ed?'<span class="badge mid sm2">첨삭</span> ':''}자소서 문항${cur.lim?` · ${esc(String(cur.lim))}자 이내`:''}</p><h2 class="qt qbody">${esc(main||cur.q)}</h2>${must.length?`<p class="qmust">꼭 넣을 것 ${must.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`:''}`;
+}
 function resHTML(r,kind,lim){
   const len=r.answer.length,over=lim&&len>lim,c0=r.rule&&r.picks[0]&&cards.find(x=>x.id===r.picks[0].id);
   return `<div class="res">
@@ -2555,10 +2574,10 @@ function renderUse(){
       <div class="esrow"><input id="esLim" type="number" min="100" step="50" inputmode="numeric" placeholder="글자 수 제한 (선택, 예: 700)" aria-label="글자 수 제한" value="${esc(esLim)}">${esMode==='edit'?`<button class="btn" data-edgo${!useBusy?'':' disabled'}>첨삭받기</button>`:`<button class="btn" data-esgo${cards.length&&!useBusy?'':' disabled'}>문항 분석하기</button>`}</div>
       ${useQHTML()}
       <p class="note">${esMode==='edit'?'문항 의도와 내 카드의 사실에 비추어 문장별로 첨삭하고, 내 문체를 살려 고친 글을 드려요. 카드와 다른 사실, 빠진 숫자, 블라인드 정보도 짚어요.':'문항이 묻는 역량을 분석하고, 맞는 카드와 근거, 자소서 초안을 만들어요.'}</p>
-      ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}">${x.ed?'[첨삭] ':''}${esc(x.q)}</button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
+      ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}"><span class="eqm">문항 ${essays.length-essays.indexOf(x)}${x.lim?` · ${esc(String(x.lim))}자`:''}${x.ed?' · 첨삭':''}</span><span class="eqt">${esc(x.q)}</span></button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
     </div>
     <div class="out">${seg}${tgtHTML()}${noCards}${state}
-      ${cur&&!useBusy?`<h2 class="qt">${cur.ed?'<span class="badge mid sm2" style="vertical-align:middle">첨삭</span> ':''}${esc(cur.q)}</h2>${dup}${cur.ed?edHTML(cur):resHTML(cur.r,'essay',cur.lim)}${staleNote(cur.at)}
+      ${cur&&!useBusy?qHead(cur)+`${dup}${cur.ed?edHTML(cur):resHTML(cur.r,'essay',cur.lim)}${staleNote(cur.at)}
         <div class="row" style="margin-top:16px;gap:10px;align-items:center"><button class="btn ghost" data-esredo="${esc(cur.id)}"${cards.length||cur.ed?'':' disabled'}>${cur.ed?'다시 첨삭받기':'다시 분석하기'}</button><span class="note">카드를 고쳤거나 목표 지원처를 바꿨다면 눌러 주세요. 같은 문항을 지금 상태로 새로 ${cur.ed?'첨삭':'분석'}해요.</span></div>`
         :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li>문항이 묻는 역량과 의도를 분석해요</li><li>어필할 역량 관점과 카드를 추천하고, 왜 그 카드인지 근거를 보여 줘요</li><li>추천 카드로 글자 수에 맞춘 자소서 초안을 써요</li><li>같은 카드를 여러 문항에 쓰면 중복 알림과 다른 카드를 제안해요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
     $('#esQ').oninput=e=>{esQ=e.target.value};$('#esLim').oninput=e=>{esLim=e.target.value};
