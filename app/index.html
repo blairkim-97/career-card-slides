@@ -14,7 +14,7 @@
 <meta name="claude:search" content="경험을 업적, 역량, 조직적합도 세 단계 지표로 정리해 카드로 모아 두는 커리어 관리 웹앱입니다. 홈에서 NCS 직업기초능력별 카드 수와 빈 역량을 보고, 카드 보관함에서 경험 카드를 만들고 고르고 필터링합니다. AI 인터뷰에서 경험을 줄글로 적으면 AI가 상황·행동·결과와 성과 지표를 정리하고 추가 질문으로 카드를 완성합니다. 활용하기에서 채용 공고와 핵심가치를 넣으면 공고 요구와 내 카드를 대조하고 지원동기 초안을 써 주며, 자소서 문항이나 면접 질문을 넣으면 AI가 질문 의도와 요구 역량을 분석해 맞는 카드를 근거와 함께 추천하고, 자소서 초안이나 짧은 면접 답변과 예상 꼬리질문을 만들어 줍니다. 흰 바탕에 남색 포인트의 깔끔한 업무 도구 화면이며, 경력 포트폴리오, 성과 기록장, 이력서 관리 도구와 비슷합니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/400.css">
-<link rel="stylesheet" href="app.css?v=20261221">
+<link rel="stylesheet" href="app.css?v=20261221d">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -63,7 +63,7 @@
   <section id="v-cards" hidden>
     <div class="head"><div><h1>카드 보관함</h1><p id="cardsSub"></p></div>
       <div class="row"><div class="seg" role="group" aria-label="표현 방식">
-        <button data-mode="public" aria-pressed="true"><img src="img/place-public.png" alt="">공공 표현</button><button data-mode="private" aria-pressed="false"><img src="img/place-private.png" alt="">사기업 표현</button></div>
+        <button data-mode="public" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>공공 표현</button><button data-mode="private" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-2v18M12 8h7v13M7.5 8h1M7.5 12h1M7.5 16h1M15 12h1M15 16h1M3 21h18"/></svg>사기업 표현</button></div>
         <button class="btn" data-new>새 카드</button></div></div>
     <div class="filters">
       <input id="fq" type="search" placeholder="제목, 회사, 내용 검색" aria-label="검색">
@@ -82,8 +82,8 @@
     <div class="head"><div><h1>활용하기</h1><p>쌓아 둔 카드를 면접, 자소서, 지원 서류, 연봉협상에 꺼내 씁니다.</p></div></div>
     <div class="subtabs" role="tablist" id="useTabs">
       <button role="tab" data-u="val" aria-selected="true">지원 준비 <span class="opt">(선택)</span></button>
-      <button role="tab" data-u="iv" aria-selected="false"><img src="img/interview.png" alt="">면접 준비</button>
-      <button role="tab" data-u="essay" aria-selected="false"><img src="img/essay.png" alt="">자소서</button>
+      <button role="tab" data-u="iv" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12v8H9l-4 3v-3H4zM18 9h2v8h-1v3l-3-3h-5v-2"/></svg>면접 준비</button>
+      <button role="tab" data-u="essay" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4"/></svg>자소서</button>
       <button role="tab" data-u="kpi" aria-selected="false">성과·연봉협상 (KPI)</button>
     </div>
     <div id="useBody"></div>
@@ -101,6 +101,6 @@
 
 <script src="cc-public.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=20261221"></script>
+<script src="app.js?v=20261221d"></script>
 </body>
 </html>
