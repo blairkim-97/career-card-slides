@@ -329,6 +329,7 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
 .gopt img{width:48px;height:48px;display:block;margin-bottom:6px}
 .subtabs .opt{font-weight:400;opacity:.75;font-size:.9em}.skipbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.skipbox p{margin:0 0 4px}.skipbox .row{gap:8px;margin-top:6px}
 .heart{background:var(--tint);border-radius:12px;padding:10px 14px;margin:10px 0}.heart p{margin:4px 0 0}
+.heartnudge{margin-bottom:16px}
 .tgtrow{margin:10px 0 0;gap:8px;align-items:center}.tgtrow select{flex:1;min-width:0;max-width:340px}.rtag.tg{display:inline-block;margin:0 6px 4px 0}
 .sth img,.wimg,.gopt img,.warnbox .wimg{border-radius:12px;background:light-dark(transparent,#dfe7fb)}
 :root[data-theme=dark] .subtabs button img,:root[data-theme=dark] .seg button:not([aria-pressed=true]) img{filter:brightness(0) invert(.85)}
@@ -929,6 +930,7 @@ function renderHome(){
     <div class="panel"><h2>역량 지도</h2><p class="sub">NCS 직업기초능력별로 꺼내 쓸 카드가 몇 장인지 보여 줘요.</p>
       <div class="bars">${cc.map(x=>`<div class="bar ${x.c?'':'zero'}"><span class="nm">${esc(x.n)}</span><div class="tr"><div class="fl" style="width:${x.c/max*100}%"></div></div><span class="ct">${x.c?x.c:`<a class="fill" href="#interview" data-rcopen data-rcfill="${esc(x.n)}">채우기</a>`}</span></div>`).join('')}</div></div>
     <div>${zero.length?`<div class="warnbox"><img class="wimg" src="img/card-doc.png" alt=""><h3>빈 역량 ${zero.length}개</h3><p>${zero.map(x=>esc(x.n)).join(', ')}을(를) 물으면 꺼낼 카드가 없어요.</p><a class="btn" data-rcopen href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 채우러 가기</a></div>`:''}
+      ${(()=>{const nh=cards.filter(c=>!(c.heart||'').trim());return nh.length?`<div class="panel heartnudge"><h2 style="font-size:17px">「그때 마음 · 배운 점」이 빈 카드 ${nh.length}장</h2><p class="sub" style="margin:4px 0 10px">왜 그 일을 붙잡았는지, 그때 어떤 마음이었는지 한 줄만 내 말로 적어 두면 면접 답변과 자소서가 내 이야기가 돼요. AI는 여기 없는 마음을 지어내지 않아요.</p><div class="row" style="gap:8px;flex-wrap:wrap">${nh.slice(0,3).map(c=>`<button class="btn plain sm" data-heartfill="${esc(c.id)}">${esc(clip(c.title,18))} 채우기</button>`).join('')}</div></div>`:''})()}
       <div class="panel"><div class="row spread"><h2>최근 카드</h2><a href="#cards" style="color:var(--navy);font-weight:700">보관함 →</a></div>
       <div style="display:grid;gap:10px;margin-top:12px">${recent.map(c=>`<button class="card" data-open="${esc(c.id)}" style="min-height:0"><h3>${esc(c.title)}</h3><span class="meta">${esc([c.org||typeL(c),role(c)].filter(Boolean).join(' · '))}</span></button>`).join('')}</div></div></div>
   </div>${stepsHTML()}`;
@@ -1869,7 +1871,10 @@ const tgtRule=()=>tgt()?`
 14. 목표 지원처가 있다([목표 지원처]). intent에는 질문이 묻는 것과 함께, 이 지원처가 핵심가치·공고 요구 중 무엇을 보려 할지 한 문장을 덧붙인다. comps는 질문이 묻는 역량을 먼저 두고, 공고 요구와 겹치는 역량을 우선한다. picks는 그 지원처의 핵심가치나 공고 요구를 보여 주는 카드를 우선하고, why 첫 줄에 어떤 가치·요구와 이어지는지 쓴다("[목표] 핵심가치 '고객 중심' → …"). answer의 마지막 한두 문장은 그 지원처의 가치나 직무에서 어떻게 기여할지로 맺는다. 붙여 넣은 글에 없는 기관 정보(사업, 실적, 순위)는 쓰지 않는다. follow 가운데 하나는 그 지원처의 가치나 직무와 이어지는 꼬리질문으로 한다.`:'';
 function tgtHTML(){const v=tgt();
   if(!vals.length)return `<p class="note tgtrow">목표 지원처가 없어요. <button class="btn plain sm" data-u="val">지원 준비</button>에 지원하려는 곳·직무·공고를 넣으면, 그 곳의 핵심가치와 공고 요구에 맞춰 카드와 답변을 골라 드려요.</p>`;
-  return `<div class="row tgtrow"><label for="tgtSel" class="note" style="margin:0">목표 지원처</label><select id="tgtSel" data-tgt aria-label="목표 지원처"><option value="none"${v?'':' selected'}>목표 없이 (내 카드만으로)</option>${[...vals].sort((a,b)=>(b.at||0)-(a.at||0)).map(x=>`<option value="${esc(x.id)}"${v&&v.id===x.id?' selected':''}>${esc(tgtName(x))}</option>`).join('')}</select></div>`}
+  return `<div class="row tgtrow"><label for="tgtSel" class="note" style="margin:0">목표 지원처</label><select id="tgtSel" data-tgt aria-label="목표 지원처"><option value="none"${v?'':' selected'}>목표 없이 (내 카드만으로)</option>${[...vals].sort((a,b)=>(b.at||0)-(a.at||0)).map(x=>`<option value="${esc(x.id)}"${v&&v.id===x.id?' selected':''}>${esc(tgtName(x))}</option>`).join('')}</select></div>${v&&v.mode?`<p class="note" style="margin:4px 0 0">이 곳은 ${v.mode==='public'?'공공기관 (NCS)':'사기업'}으로 분석했어요. 목표를 고르면 표현도 그에 맞춰져요.</p>`:''}`}
+/* 목표 지원처를 고르면, 그 곳을 분석할 때 고른 공공기관/사기업으로 맞춰요 */
+function tgtMode(){const v=tgt();if(v&&(v.mode==='public'||v.mode==='private')&&v.mode!==mode){setMode(v.mode);toast(`'${tgtName(v)}'에 맞춰 ${v.mode==='public'?'공공기관 (NCS)':'사기업'} 표현으로 바꿨어요`)}}
+const sameTgt=x=>((x&&x.r&&x.r.tgt&&x.r.tgt.id)||'')===((tgt()||{}).id||'');
 const tgtRef=()=>{const v=tgt();return v?{id:v.id,name:tgtName(v)}:null};
 function tgtNote(r){const v=tgt(),a=r.tgt&&r.tgt.id||'',b=v?v.id:'';
   return (r.tgt?`<span class="rtag tg">목표: ${esc(r.tgt.name)}</span>`:'')+(a!==b?`<p class="note" style="margin:6px 0 0">${r.tgt?'지금 고른 목표와 다른 기준으로 준비한 결과예요.':'목표 지원처 없이 준비한 결과예요.'} 다시 준비하면 ${v?`'${esc(tgtName(v))}'에 맞춰`:'내 카드만으로'} 준비해요.</p>`:'')}
@@ -1970,7 +1975,7 @@ const QCOMP={'우리 기관(회사)에 지원한 이유는 무엇인가요':[['�
  '입사 3개월 만에 상사 대신 중요한 프로젝트를 맡게 된다면 어떻게 하겠습니까':[['대인관계능력', '리더십능력'], ['자원관리능력', '시간관리능력']],
  '업무 방식이 본인과 반대인 상사를 만난다면 어떻게 하겠습니까':[['대인관계능력', '팀워크능력'], ['의사소통능력', '경청능력']],
  '기억에 남는 봉사활동이 있나요':[['직업윤리', '공동체윤리'], ['대인관계능력', '팀워크능력']]};
-function ruleMatch(q,why,used=[]){
+function ruleMatch(q,why,used=[],kind='iv'){
   const T=tgt(),tN=T?[...new Set(((T.rq&&T.rq.reqs)||[]).map(x=>x.n).filter(Boolean))]:[],tC={};
   if(T){((T.r&&T.r.links)||[]).forEach(l=>{tC[l.id]=tC[l.id]||`[목표] 핵심가치 '${l.v}' → ${l.t}`});((T.rq&&T.rq.reqs)||[]).forEach(x=>(x.cards||[]).forEach(c=>{tC[c.id]=tC[c.id]||`[목표] 공고 요구 '${clip(x.r,30)}'와 이어져요`}))}
   const fixed=QCOMP[q.trim()],hit=fixed?[]:RKW.filter(([,re])=>re.test(q)).slice(0,3),want=fixed?[...new Set(fixed.map(x=>x[0]))]:hit.map(([n])=>n),wantS=fixed?fixed.map(x=>x[1]).filter(Boolean):[];
@@ -1981,7 +1986,7 @@ function ruleMatch(q,why,used=[]){
   return{rule:true,why:why||'',intent:(fixed?`자주 나오는 질문이라 묻는 역량을 미리 정해 두었어요. ${want.map(pName).join(', ')}을(를) 확인하려는 질문이에요.`:want.length?`질문에 있는 낱말로 보면 ${want.map(pName).join(', ')}을(를) 확인하려는 질문으로 보여요.`:'')+(T?` 목표 지원처 '${tgtName(T)}'${tN.length?`의 공고는 ${tN.map(pName).join(', ')}을(를) 요구하고, `:'에 '}이어지는 카드를 먼저 골랐어요.`:''),
     comps:fixed?fixed.map(([n,x])=>({n,s:x,why:'이 질문에서 보통 확인하는 역량이에요'})):hit.map(([n,re])=>({n,s:'',why:`질문에 '${(q.match(re)||[''])[0]}' 같은 말이 있어요`})),picks,answer:'',follow:[],
     gap:want.length&&!picks.length?`${want.map(pName).join(', ')}을(를) 보여 줄 카드가 아직 없어요. AI 인터뷰에서 그런 경험을 떠올려 카드로 만들어 보세요.`:'',
-    tip:picks.length?'서론에서 답을 한 문장으로 먼저 말하고, 본론에서 1순위 카드의 상황 → 행동 → 결과를 1~2문장으로, 결론에서 배운 점이나 기여를 한 문장으로 맺어 보세요. 30~40초면 충분해요.'+(T?` 마지막에 '${tgtName(T)}'의 가치나 직무에서 어떻게 기여할지 한 문장을 덧붙이세요.`:'')+' AI를 쓸 수 있을 때 「다시 준비하기」를 누르면 짧은 답변 초안과 꼬리질문도 준비해 드려요.':'',job:curJob(),tgt:tgtRef()};
+    tip:picks.length?(kind==='essay'?'첫 줄에 [소제목]을 달고, 어필할 역량 → 1순위 카드의 상황 → 행동 → 결과(숫자) → 배운 점과 입사 후 기여 순서로 써 보세요.':'서론에서 답을 한 문장으로 먼저 말하고, 본론에서 1순위 카드의 상황 → 행동 → 결과를 1~2문장으로, 결론에서 배운 점이나 기여를 한 문장으로 맺어 보세요. 30~40초면 충분해요.')+(T?` 마지막에 '${tgtName(T)}'의 가치나 직무에서 어떻게 기여할지 한 문장을 덧붙이세요.`:'')+' AI를 쓸 수 있을 때 「다시 준비하기」를 누르면 짧은 답변 초안과 꼬리질문도 준비해 드려요.':'',job:curJob(),tgt:tgtRef()};
 }
 async function prepQ(){
   const cur=qlist().find(q=>q.id===useSel);if(!cur||useBusy)return;
@@ -1998,8 +2003,8 @@ async function esGo(){
   useBusy=true;useErr='';renderUse();
   try{
     const lim=Math.max(0,parseInt(esLim,10)||0);
-    const used=[...new Set(essays.map(x=>x.r&&x.r.picks[0]&&x.r.picks[0].id).filter(Boolean))];
-    let r;try{r=cleanMatch(await aiJSON(matchPrompt(q,'essay',lim,used)))}catch(e2){r=ruleMatch(q,aiErr(e2),used)}
+    const used=[...new Set(essays.filter(sameTgt).map(x=>x.r&&x.r.picks[0]&&x.r.picks[0].id).filter(Boolean))];
+    let r;try{r=cleanMatch(await aiJSON(matchPrompt(q,'essay',lim,used)))}catch(e2){r=ruleMatch(q,aiErr(e2),used,'essay')}
     const e={id:uid(),q,lim,r,mode,at:Date.now()};
     await store.putE(e);esSel=e.id;esQ='';esLim='';
   }catch(err){useErr=aiErr(err)}
@@ -2079,8 +2084,8 @@ async function esRedo(id){
   useBusy=true;useErr='';renderUse();
   try{let n;
     if(x.ed){n={...x,ed:cleanEd(await aiJSON(edPrompt(x.q,x.lim,x.my||''))),mode,at:Date.now()}}
-    else{const used=[...new Set(essays.filter(e=>e.id!==id).map(e=>e.r&&e.r.picks[0]&&e.r.picks[0].id).filter(Boolean))];
-      let r;try{r=cleanMatch(await aiJSON(matchPrompt(x.q,'essay',x.lim,used)))}catch(e2){r=ruleMatch(x.q,aiErr(e2),used)}
+    else{const used=[...new Set(essays.filter(e=>e.id!==id&&sameTgt(e)).map(e=>e.r&&e.r.picks[0]&&e.r.picks[0].id).filter(Boolean))];
+      let r;try{r=cleanMatch(await aiJSON(matchPrompt(x.q,'essay',x.lim,used)))}catch(e2){r=ruleMatch(x.q,aiErr(e2),used,'essay')}
       n={...x,r,mode,at:Date.now()}}
     await store.putE(n);esSel=n.id;toast('지금 카드와 목표로 다시 분석했어요');
   }catch(err){useErr=aiErr(err)}
@@ -2208,7 +2213,7 @@ ${qualsText()}
 
 `:'';
 const useQHTML=()=>quals.length?`<label class="qtoggle"><input type="checkbox" data-useqc${useQ?' checked':''}> 내 자격·어학·교육도 반영하기 <span class="note">(선택) 자격은 주로 서류 평가에서 보니, 쓰고 싶을 때만 켜세요</span></label>`:'';
-document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-tgt]')){tgtId=e.target.value;LS.set('cc-tgt',tgtId);renderUse()}});
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-tgt]')){tgtId=e.target.value;LS.set('cc-tgt',tgtId);renderUse();tgtMode()}});
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-useqc]')){useQ=e.target.checked;LS.set('cc-useq',useQ);document.querySelectorAll('[data-useqc]').forEach(x=>{x.checked=useQ})}});
 function renderQuals(){
   const box=$('#qualsBox');if(!box)return;
@@ -2496,9 +2501,9 @@ function renderUse(){
   if(useTab==='essay'){
     const cur=essays.find(x=>x.id===esSel);
     let dup='';
-    if(cur&&cur.r&&cur.r.picks[0]){const top=cur.r.picks[0].id,o=essays.filter(x=>x.id!==cur.id&&x.r&&x.r.picks[0]&&x.r.picks[0].id===top);
+    if(cur&&cur.r&&cur.r.picks[0]){const top=cur.r.picks[0].id,g=(cur.r.tgt&&cur.r.tgt.id)||'',gn=cur.r.tgt&&cur.r.tgt.name,o=essays.filter(x=>x.id!==cur.id&&x.r&&x.r.picks[0]&&x.r.picks[0].id===top&&((x.r.tgt&&x.r.tgt.id)||'')===g);
       const c=cards.find(x=>x.id===top);
-      if(o.length&&c)dup=`<div class="tip" style="margin-top:14px"><b>중복 알림</b> 1순위 카드 '${esc(c.title)}'을(를) 다른 문항(${o.map(x=>`'${esc(x.q.slice(0,24))}${x.q.length>24?'…':''}'`).join(', ')})에도 1순위로 추천했어요. 문항마다 다른 경험을 보여 주려면 2순위 카드를 써 보세요.</div>`}
+      if(o.length&&c)dup=`<div class="tip" style="margin-top:14px"><b>중복 알림</b> 1순위 카드 '${esc(c.title)}'을(를) 다른 문항(${o.map(x=>`'${esc(x.q.slice(0,24))}${x.q.length>24?'…':''}'`).join(', ')})에도 1순위로 추천했어요. ${gn?`같은 '${esc(gn)}' 지원서 안에서는`:'한 지원서 안에서는'} 문항마다 다른 경험을 보여 주는 게 좋아요. 2순위 카드를 써 보세요.</div>`}
     b.innerHTML=`<div class="use"><div class="panel">
       <div class="seg seg2" role="group" aria-label="자소서 도움 방식" style="margin-bottom:12px"><button data-esmode="new" aria-pressed="${esMode==='new'}">AI 초안 받기</button><button data-esmode="edit" aria-pressed="${esMode==='edit'}">내 글 첨삭</button></div>
       <label for="esQ">자소서 문항</label><textarea id="esQ" style="min-height:140px" placeholder="예: 공동의 목표를 위해 다른 사람과 협력했던 경험과 그 과정에서 본인의 역할을 기술해 주십시오.">${esc(esQ)}</textarea>
@@ -2590,6 +2595,7 @@ document.addEventListener('click',async e=>{
   if(d.open){openCard(d.open);return}
   if('close' in d){dlg.close();return}
   if(d.edit){openForm(cards.find(x=>x.id===d.edit));return}
+  if(d.heartfill){const c=cards.find(x=>x.id===d.heartfill);if(!c)return;openForm(c);setTimeout(()=>{const h=$('#f-heart');if(h){h.scrollIntoView({block:'center'});h.focus()}},80);return}
   if(d.rfundo){$('#ffoot').innerHTML=`<span style="margin-right:auto">업적, 역량, 조직적합도, 대표 문장, 보완 팁을 AI가 정리하기 전 내용으로 되돌릴까요? 상황·행동·결과는 그대로예요.</span><button type="button" class="btn plain" data-edit="${esc(d.rfundo)}">취소</button><button type="button" class="btn" data-rfundook="${esc(d.rfundo)}">되돌리기</button>`;return}
   if(d.rfundook){const c=cards.find(x=>x.id===d.rfundook);if(c&&c.rfPrev){const o={...c,...c.rfPrev};delete o.rfPrev;rf={id:null,state:'',prev:null,err:''};await save(o);openForm(o)}return}
   if('rfok' in d){const id=rf.id;rf={id:null,state:'',prev:null,err:''};openCard(id);return}
@@ -2610,7 +2616,7 @@ document.addEventListener('click',async e=>{
   if('rm' in d){t.closest('.r').remove();return}
   if(t.closest('#f-att')){t.classList.toggle('on');t.setAttribute('aria-pressed',t.classList.contains('on'));return}
   if(d.u){useTab=d.u;renderUse();return}
-  if(d.tgtset){tgtId=d.tgtset;LS.set('cc-tgt',tgtId);toast('면접·자소서 목표를 바꿨어요');renderUse();return}
+  if(d.tgtset){tgtId=d.tgtset;LS.set('cc-tgt',tgtId);toast('면접·자소서 목표를 바꿨어요');renderUse();tgtMode();return}
   if(d.qdel){saveQs(qlist().filter(q=>q.id!==d.qdel));return}
   if(d.qswap){const q=qlist().find(x=>x.id===d.qswap);if(!q||!q.prep||!q.prep.picks[1])return;const p=q.prep.picks,np={...q.prep,picks:[p[1],p[0],...p.slice(2)],answer:'',follow:[],tip:'카드를 바꿨어요. 「다시 준비하기」를 누르면 이 카드로 짧은 답변을 새로 써요.'};await saveQs(qlist().map(x=>x.id===q.id?{...x,prep:np}:x));toast('2순위 카드로 바꿨어요.');return}
   if(d.qsel){if(!useBusy){useSel=d.qsel;useErr='';renderUse();toOut()}return}
