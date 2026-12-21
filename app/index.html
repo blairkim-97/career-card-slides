@@ -347,6 +347,10 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #useBody .out,#useBody .out .qt{scroll-margin-top:76px}
+/* 휴대폰: 손가락으로 누르기 쉽게 작은 버튼도 44px 이상 */
+.rc summary{padding:6px 0;min-height:32px}
+@media (max-width:860px){button.tg,.helpbtn,.btn.sm,.seg button,.subtabs button,details.more summary{min-height:44px!important}details.more summary{display:inline-flex;align-items:center}a.tap{display:inline-flex;align-items:center;min-height:44px}button.tg{padding:8px 14px}.rc summary{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}}
+details.more{margin:-4px 0 0}details.more summary{cursor:pointer;color:var(--navy);font-size:14px;font-weight:700;display:inline-block;padding:4px 0}details.more summary::after{content:' ▾'}details.more[open] summary::after{content:' ▴'}details.more summary::-webkit-details-marker{display:none}details.more summary{list-style:none}p.tgtrow .btn.sm{min-height:0!important;padding:0 2px;border:0;background:none;color:var(--navy);text-decoration:underline;display:inline}details.more p{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -932,7 +936,7 @@ function renderHome(){
       <div class="bars">${cc.map(x=>`<div class="bar ${x.c?'':'zero'}"><span class="nm">${esc(x.n)}</span><div class="tr"><div class="fl" style="width:${x.c/max*100}%"></div></div><span class="ct">${x.c?x.c:`<a class="fill" href="#interview" data-rcopen data-rcfill="${esc(x.n)}">채우기</a>`}</span></div>`).join('')}</div></div>
     <div>${zero.length?`<div class="warnbox"><img class="wimg" src="img/card-doc.png" alt=""><h3>빈 역량 ${zero.length}개</h3><p>${zero.map(x=>esc(x.n)).join(', ')}을(를) 물으면 꺼낼 카드가 없어요.</p><a class="btn" data-rcopen href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 채우러 가기</a></div>`:''}
       ${(()=>{const nh=cards.filter(c=>!(c.heart||'').trim());return nh.length?`<div class="panel heartnudge"><h2 style="font-size:17px">「그때 마음 · 배운 점」이 빈 카드 ${nh.length}장</h2><p class="sub" style="margin:4px 0 10px">왜 그 일을 붙잡았는지, 그때 어떤 마음이었는지 한 줄만 내 말로 적어 두면 면접 답변과 자소서가 내 이야기가 돼요. AI는 여기 없는 마음을 지어내지 않아요.</p><div class="row" style="gap:8px;flex-wrap:wrap">${nh.slice(0,3).map(c=>`<button class="btn plain sm" data-heartfill="${esc(c.id)}">${esc(clip(c.title,18))} 채우기</button>`).join('')}</div></div>`:''})()}
-      <div class="panel"><div class="row spread"><h2>최근 카드</h2><a href="#cards" style="color:var(--navy);font-weight:700">보관함 →</a></div>
+      <div class="panel"><div class="row spread"><h2>최근 카드</h2><a class="tap" href="#cards" style="color:var(--navy);font-weight:700">보관함 →</a></div>
       <div style="display:grid;gap:10px;margin-top:12px">${recent.map(c=>`<button class="card" data-open="${esc(c.id)}" style="min-height:0"><h3>${esc(c.title)}</h3><span class="meta">${esc([c.org||typeL(c),role(c)].filter(Boolean).join(' · '))}</span></button>`).join('')}</div></div></div>
   </div>${stepsHTML()}`;
 }
@@ -1770,7 +1774,7 @@ function recallHTML(){
   const tg=(attr,v,on,extra='')=>`<button type="button" class="tg" data-${attr}="${esc(v)}" aria-pressed="${on}">${esc(extra||v)}</button>`;
   const res=rcRes&&rcRes.qs.length&&rcRes.acts.some(a=>rcActs.includes(a))?rcRes:null,base0=rcPick(),aiH=base0.length?rcAiHTML():'',picked=new Set(rcAi.state==='done'||rcAi.state==='rule'?rcAi.picks.map(p=>p.id):[]),base=base0.filter(q=>!picked.has(q.id)),cut=base0.length-base.length;
   const item=(key,q,ex)=>`<li><div class="row spread"><b>${esc(q.q)}${ex?` <span class="note">(${esc(ex)})</span>`:''}</b>${q.n?`<span class="badge mid sm2">${esc(pName(q.n))}</span>`:''}</div>${q.hint?`<span class="ev">${esc(q.hint)}</span>`:''}<button type="button" class="btn plain sm" data-rcuse="${key}">${rcUsed.has(key)?'아래 칸에 넣었어요':'이 질문으로 쓰기'}</button></li>`;
-  return `<div class="panel rc"><details id="rcDet"${rcOpen||!cards.length?' open':''}><summary><b>무엇을 써야 할지 모르겠다면? 경험 떠올리기 도우미</b> <span class="note">해 본 활동을 고르면 기억을 꺼내는 맞춤 질문을 드려요</span></summary>
+  return `<div class="panel rc"><details id="rcDet"${rcOpen?' open':''}><summary><b>무엇을 써야 할지 모르겠다면? 경험 떠올리기 도우미</b> <span class="note">해 본 활동을 고르면 기억을 꺼내는 맞춤 질문을 드려요</span></summary>
     <div class="rcform">
       <span class="note">내 상황</span><div class="tgs" role="group" aria-label="내 상황">${RCS.map(x=>tg('rcsit',x,x===rcSit)).join('')}</div>
       <span class="note">해 본 활동 <span>(여러 개 골라도 돼요)</span></span><div class="tgs" role="group" aria-label="해 본 활동">${RCA[rcSit].map(x=>tg('rcact',x,rcActs.includes(x))).join('')}</div>
@@ -1879,7 +1883,7 @@ ${vs?`핵심가치·인재상:\n${vs}\n`:''}${qs2?`공고 요구사항:\n${qs2}\
 const tgtRule=()=>tgt()?`
 14. 목표 지원처가 있다([목표 지원처]). intent에는 질문이 묻는 것과 함께, 이 지원처가 핵심가치·공고 요구 중 무엇을 보려 할지 한 문장을 덧붙인다. comps는 질문이 묻는 역량을 먼저 두고, 공고 요구와 겹치는 역량을 우선한다. picks는 그 지원처의 핵심가치나 공고 요구를 보여 주는 카드를 우선하고, why 첫 줄에 어떤 가치·요구와 이어지는지 쓴다("[목표] 핵심가치 '고객 중심' → …"). answer의 마지막 한두 문장은 그 지원처의 가치나 직무에서 어떻게 기여할지로 맺는다. 붙여 넣은 글에 없는 기관 정보(사업, 실적, 순위)는 쓰지 않는다. follow 가운데 하나는 그 지원처의 가치나 직무와 이어지는 꼬리질문으로 한다.`:'';
 function tgtHTML(){const v=tgt();
-  if(!vals.length)return `<p class="note tgtrow">목표 지원처가 없어요. <button class="btn plain sm" data-u="val">지원 준비</button>에 지원하려는 곳·직무·공고를 넣으면, 그 곳의 핵심가치와 공고 요구에 맞춰 카드와 답변을 골라 드려요.</p>`;
+  if(!vals.length)return `<p class="note tgtrow">목표 지원처 없음 · <button class="btn plain sm" data-u="val">지원 준비</button>에 회사를 넣으면 그 곳에 맞춰 골라요.</p>`;
   return `<div class="row tgtrow"><label for="tgtSel" class="note" style="margin:0">목표 지원처</label><select id="tgtSel" data-tgt aria-label="목표 지원처"><option value="none"${v?'':' selected'}>목표 없이 (내 카드만으로)</option>${[...vals].sort((a,b)=>(b.at||0)-(a.at||0)).map(x=>`<option value="${esc(x.id)}"${v&&v.id===x.id?' selected':''}>${esc(tgtName(x))}</option>`).join('')}</select></div>${v&&v.mode?`<p class="note" style="margin:4px 0 0">이 곳은 ${v.mode==='public'?'공공기관 (NCS)':'사기업'}으로 분석했어요. 목표를 고르면 표현도 그에 맞춰져요.</p>`:''}`}
 /* 목표 지원처를 고르면, 그 곳을 분석할 때 고른 공공기관/사기업으로 맞춰요 */
 function tgtMode(){const v=tgt();if(v&&(v.mode==='public'||v.mode==='private')&&v.mode!==mode){setMode(v.mode);toast(`'${tgtName(v)}'에 맞춰 ${v.mode==='public'?'공공기관 (NCS)':'사기업'} 표현으로 바꿨어요`)}}
@@ -1945,7 +1949,7 @@ function resHTML(r,kind,lim){
   const len=r.answer.length,over=lim&&len>lim,c0=r.rule&&r.picks[0]&&cards.find(x=>x.id===r.picks[0].id);
   return `<div class="res">
     ${tgtNote(r)}
-    <p style="margin:0">${r.rule?`<span class="rtag">규칙 추천</span><span class="note">${r.why?esc(r.why)+' ':''}질문의 낱말과 카드의 역량을 맞춰 골랐어요. 글은 지어내지 않고 카드에 적힌 내용만 보여 드려요.</span>`:`<span class="rtag">AI 추천</span><span class="note">카드에 적힌 사실만 썼어요. 내기 전에 한 번 더 확인해 주세요.</span>`}</p>
+    <p style="margin:0">${r.rule?`<span class="rtag">규칙 추천</span><span class="note">카드에 적힌 내용만 보여 드려요.</span></p><details class="more"><summary>자세히</summary><p class="note">${r.why?esc(r.why)+' ':''}AI 대신 질문의 낱말과 카드의 역량을 맞춰 골랐어요. 글은 지어내지 않아요.</p></details><p style="margin:0;display:none">`:`<span class="rtag">AI 추천</span><span class="note">카드에 적힌 사실만 썼어요. 내기 전에 한 번 더 확인해 주세요.</span>`}</p>
     ${r.answer?`<div><div class="row spread"><h3>${kind==='essay'?'자소서 초안':'짧은 답변 <span class="note">서론 · 본론 · 결론</span>'}</h3><span class="note"${over?' style="color:var(--warn);font-weight:700"':''}>${kind==='essay'?'':`약 ${secs(r.answer)}초 · `}공백 포함 ${len}자 · 공백 제외 ${r.answer.replace(/\s/g,'').length}자${lim?` / 제한 ${lim}자 · ${over?`${len-lim}자 넘어요`:`${lim-len}자 남아요`}`:''}</span></div>
       <div class="ans">${esc(r.answer)}</div><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
     ${c0?`<div><h3>답변 뼈대 <span class="note">(1순위 카드 그대로)</span></h3><ol class="fol"><li><b>상황</b><span class="ev">${esc(c0.situation||'—')}</span></li><li><b>행동</b><span class="ev">${esc(c0.action||'—')}</span></li><li><b>결과</b><span class="ev">${esc(c0.result||'—')}</span></li><li><b>마음 · 배운 점</b><span class="ev">${esc(c0.heart||'카드에 아직 없어요. 그때 든 생각을 한 줄 덧붙이면 답이 내 이야기가 돼요.')}</span></li></ol></div>`:''}
@@ -2475,7 +2479,7 @@ function kpiHTML(r){
   const cnt=KST.map(st=>[st,r.kpis.filter(k=>k.status===st).length]).filter(x=>x[1]);
   const cl=id=>cards.find(x=>x.id===id);
   return `<div class="res">
-    ${r.rule?`<p style="margin:0"><span class="rtag">규칙 추천</span><span class="note">${r.why?esc(r.why)+' ':''}KPI의 낱말과 카드 내용을 맞춰 이었어요. 지어내지 않고 카드에 적힌 내용만 보여 드려요.</span></p>`:''}
+    ${r.rule?`<p style="margin:0"><span class="rtag">규칙 추천</span><span class="note">카드에 적힌 내용만 보여 드려요.</span></p><details class="more"><summary>자세히</summary><p class="note">${r.why?esc(r.why)+' ':''}AI 대신 KPI의 낱말과 카드 내용을 맞춰 이었어요. 글은 지어내지 않아요.</p></details>`:''}
     ${r.summary?`<div><h3>한눈에 보기</h3><p>${esc(r.summary)}</p>${cnt.length?`<div class="chips" style="margin-top:8px">${cnt.map(([st,n])=>`<span class="chip">${esc(st)} ${n}</span>`).join('')}</div>`:''}</div>`:''}
     <div><h3>KPI별 달성 여부와 내 기여</h3>${r.kpis.map((k,i)=>`<div class="pick kp">
       <div class="row spread"><b>${i+1}. ${esc(k.name)}</b>${stB(k.status)}</div>
@@ -2627,7 +2631,7 @@ document.addEventListener('click',async e=>{
   if('rcai' in d){rcAiGo();return}
   if(d.rcuse){const k=d.rcuse,q=k[0]==='b'?RCQ.find(x=>x.id===k.slice(1)):rcRes&&rcRes.qs[+k.slice(1)],ta=$('#ivStory');if(!q||!ta)return;
     const head=`[떠올린 질문] ${q.q}\n`;ta.value=ta.value.trim()?ta.value.trim()+'\n\n'+head:head;
-    rcUsed.add(k);t.textContent='아래 칸에 넣었어요';ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.scrollIntoView({block:'center',behavior:'smooth'});return}
+    rcUsed.add(k);t.textContent='아래 칸에 넣었어요';ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.scrollIntoView({block:'center'});return}
   if('new' in d){location.hash='interview';return}
   if(d.open){openCard(d.open);return}
   if('close' in d){dlg.close();return}
