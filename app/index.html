@@ -18,7 +18,7 @@
 --bg:light-dark(#ffffff,#0e131d);--ink:light-dark(#141a26,#e7eaf1);--mut:light-dark(#5b6476,#9aa3b5);
 --line:light-dark(#e2e6ee,#263043);--soft:light-dark(#f4f6fa,#151c29);--navy:light-dark(#1d3a8a,#8fb0ff);
 --navyd:light-dark(#152b68,#b9ccff);--on:light-dark(#ffffff,#0e131d);--tint:light-dark(#e8eefc,#1b2846);
---warn:light-dark(#b8430b,#ffa36b);--warnbg:light-dark(#fff3ea,#2a1a10)}
+--ok:light-dark(#1f7a4d,#6fd3a0);--okbg:light-dark(#e9f6ef,#12291d);--warn:light-dark(#b8430b,#ffa36b);--warnbg:light-dark(#fff3ea,#2a1a10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -107,9 +107,9 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .prog i{display:block;height:100%;background:var(--navy)}
 .check{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .check li{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px dashed var(--line);border-radius:8px;color:var(--mut)}
-.check li.ok{border-style:solid;border-color:var(--navy);color:var(--ink)}
+.check li.ok{border-style:solid;border-color:var(--ok);color:var(--ink);background:var(--okbg)}
 .check li::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);margin-top:2px}
-.check li.ok::before{background:var(--navy);border-color:var(--navy)}
+.check li.ok::before{background:var(--ok);border-color:var(--ok)}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:20px}
 .subtabs button{border:0;background:none;padding:12px 16px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px}
 .subtabs button[aria-selected=true]{color:var(--navy);border-color:var(--navy)}
@@ -237,7 +237,7 @@ nav a[hidden]{display:none}
 .qform{display:grid;grid-template-columns:110px 1fr;gap:6px;margin-top:8px}.qform .btn{justify-self:start}
 .storybox{border:1px dashed var(--line);border-radius:10px;padding:10px 12px}.storybox summary{cursor:pointer;font-weight:600}
 .prac{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
-.stl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.stl li{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}.stl li.ok{border-color:var(--navy);color:var(--navy);font-weight:600}
+.stl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.stl li{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}.stl li.ok{border-color:var(--ok);color:var(--ok);font-weight:600}
 .qp{display:block;font-size:13px;color:var(--mut);border-left:3px solid var(--line);padding-left:8px;margin-bottom:4px;quotes:none}
 .fillbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);border-radius:10px;padding:10px 12px}.fillbar .note{flex:1;min-width:220px;margin:0}
 .pop-bg{position:fixed;inset:0;background:rgba(10,15,30,.35);display:grid;place-items:center;z-index:50;padding:20px}
@@ -260,8 +260,9 @@ ul.plain,ol.plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .bridge{margin:0;padding:8px 10px;border-left:3px solid var(--navy);background:var(--tint);border-radius:0 8px 8px 0;font-size:14px;word-break:keep-all}
 .bridge b{display:block;font-size:12px;color:var(--navy);margin-bottom:2px}
 .why{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
-.why li::before{content:"✓ ";color:var(--navy);font-weight:800}
+.why li::before{content:"✓ ";color:var(--ok);font-weight:800}
 .badge.wb{border-color:var(--warn);color:var(--warn)}
+.badge.ok{border-color:var(--ok);color:var(--ok)}
 .badge.mid{border-color:var(--mut);color:var(--mut)}.badge.sm2{font-size:12px;padding:1px 6px}
 .kp .calc{margin:0;font-size:14px;background:var(--soft);border-radius:8px;padding:8px 10px}
 .kcards{list-style:none;margin:0;padding:0;display:grid;gap:8px}.kcards li{display:grid;gap:4px;border-top:1px dashed var(--line);padding-top:8px}.kcards .btn{justify-self:start}
@@ -1956,7 +1957,7 @@ function resHTML(r,kind,lim){
     ${r.intent?`<div><h3>질문 의도</h3><p>${esc(r.intent)}</p></div>`:''}
     ${r.comps.length?`<div><h3>요구 역량</h3><ul class="plain">${r.comps.map(v=>`<li><b>${esc(pName(v.n))}</b>${v.s?' › '+esc(v.s):''}<span class="ev">${esc(v.why)}</span></li>`).join('')}</ul></div>`:''}
     <div><h3>추천 카드</h3>${r.picks.map((p,i)=>{const c=cards.find(x=>x.id===p.id);return c?`<div class="pick">
-        <div class="row spread"><b>${i+1}. ${esc(c.title)}</b><span class="badge${p.level==='보완 필요'?' wb':''}">${esc(p.level)}</span></div>
+        <div class="row spread"><b>${i+1}. ${esc(c.title)}</b><span class="badge${p.level==='보완 필요'?' wb':' ok'}">${esc(p.level)}</span></div>
         <span class="meta">${esc([c.org||typeL(c),role(c)].filter(Boolean).join(' · '))}${p.n?` · 어필할 관점: ${esc(pName(p.n))}${p.s?' › '+esc(p.s):''}`:''}</span>
         ${p.bridge?`<p class="bridge"><b>${r.job?esc(r.job)+' 직무와':'질문과'} 잇는 한 줄</b>${esc(p.bridge)}</p>`:''}
         ${p.why.length?`<ul class="why">${p.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
@@ -2078,7 +2079,7 @@ function markText(t,fix){
 function edHTML(e){
   const r=e.ed,n=e.my.length,lim=e.lim,rn=r.revised.length;
   return `<div class="res">
-    ${r.intent?`<div><h3>문항 의도</h3><p>${esc(r.intent)}</p>${r.fit?`<p style="margin-top:6px"><span class="badge${r.fit==='잘 맞음'?'':r.fit==='벗어남'?' wb':' mid'}">${esc(r.fit)}</span> ${esc(r.fitWhy)}</p>`:''}</div>`:''}
+    ${r.intent?`<div><h3>문항 의도</h3><p>${esc(r.intent)}</p>${r.fit?`<p style="margin-top:6px"><span class="badge${r.fit==='잘 맞음'?' ok':r.fit==='벗어남'?' wb':' mid'}">${esc(r.fit)}</span> ${esc(r.fitWhy)}</p>`:''}</div>`:''}
     <div><h3>글 구조</h3><ul class="stl">${EST.map(([k,l])=>`<li class="${r.st[k]?'ok':''}">${r.st[k]?'✓':'—'} ${esc(l)}</li>`).join('')}</ul>
       <p class="note" style="margin-top:6px">내 글 ${n}자${lim?` / ${lim}자`:''}${lim&&n>lim?` · <b style="color:var(--warn)">${n-lim}자 넘어요</b>`:''}</p></div>
     ${r.good.length?`<div><h3>잘한 점</h3><ul class="plain">${r.good.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>`:''}
@@ -2348,7 +2349,7 @@ function valHTML(x){
   return `<div class="res">
     <div><h3>뽑아낸 핵심가치·인재상</h3><p class="note" style="margin:0 0 6px">${x.rule?'카드에 그 가치와 같은 뜻의 낱말이 있을 때만 이었어요. 카드에 넣기 전에 한 번 더 확인해 주세요.':'카드에 적힌 사실이 그 가치를 분명히 보여 줄 때만 연결했어요.'}</p>
     ${byV.map(v=>`<div class="pick kp"><div class="row spread"><b>${esc(v.v)}</b><span class="badge mid sm2">${esc(v.k)}</span></div>${v.d?`<span class="meta">${esc(v.d)}</span>`:''}
-      ${v.ls.length?`<ul class="kcards">${v.ls.map(l=>{const c=cl(l.id);if(!c)return '';const i=r.links.indexOf(l),done=inCard(c,x.org,l);return `<li><div class="row spread"><span>${esc(c.title)}</span><span class="badge sm2${l.level==='보완 필요'?' wb':''}">${esc(l.level)}</span></div><span class="ev">${esc(l.t)}</span>${l.add?`<span class="kgap">${esc(l.add)}</span>`:''}<div class="row"><button class="btn plain sm" data-open="${esc(c.id)}">카드 보기</button>${x.rule?'':`<button class="btn plain sm" data-vadd="${i}"${done?' disabled':''}>${done?'카드에 넣었어요':'카드 조직적합도에 넣기'}</button>`}</div></li>`}).join('')}</ul>`
+      ${v.ls.length?`<ul class="kcards">${v.ls.map(l=>{const c=cl(l.id);if(!c)return '';const i=r.links.indexOf(l),done=inCard(c,x.org,l);return `<li><div class="row spread"><span>${esc(c.title)}</span><span class="badge sm2${l.level==='보완 필요'?' wb':' ok'}">${esc(l.level)}</span></div><span class="ev">${esc(l.t)}</span>${l.add?`<span class="kgap">${esc(l.add)}</span>`:''}<div class="row"><button class="btn plain sm" data-open="${esc(c.id)}">카드 보기</button>${x.rule?'':`<button class="btn plain sm" data-vadd="${i}"${done?' disabled':''}>${done?'카드에 넣었어요':'카드 조직적합도에 넣기'}</button>`}</div></li>`}).join('')}</ul>`
         :`<p class="kgap">이 가치와 연결되는 카드가 아직 없어요.${(r.missing.find(m=>m.v===v.v)||{}).q?' '+esc(r.missing.find(m=>m.v===v.v).q):''}</p>`}</div>`).join('')||'<p class="note">붙여 넣은 글에서 핵심가치·인재상을 찾지 못했어요. 기관 홈페이지의 미션·핵심가치·인재상을 함께 붙여 넣으면 연결 문장과 지원동기 초안도 만들어 드려요.</p>'}
     ${canAdd>1&&!x.rule?`<button class="btn" data-vaddall>연결 ${canAdd}개 모두 카드에 넣기</button>`:''}</div>
     ${r.motive?`<div><div class="row spread"><h3>지원동기 초안</h3><span class="note">${r.motive.length}자</span></div><div class="ans">${esc(r.motive)}</div><p class="note" style="margin:6px 0 0">[ ] 안은 직접 채워 주세요. AI는 관심 계기를 지어내지 않아요.</p><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
@@ -2474,7 +2475,7 @@ function ruleKpi(g,why){
     kpis,extra,report:report?report+'\n\n(카드에 적힌 내용만 모았어요. 숫자와 문장을 확인하고 다듬어 쓰세요.)':'',
     tip:'claude.ai에서 열면 AI가 목표와 실적을 계산해 달성 여부와 기여 정도를 근거와 함께 알려 주고, 보고서 문장도 다듬어 드려요.'};
 }
-const stB=st=>`<span class="badge${st==='미달'||st==='판단 어려움'?' wb':st==='부분 달성'?' mid':''}">${esc(st)}</span>`;
+const stB=st=>`<span class="badge${st==='미달'||st==='판단 어려움'?' wb':st==='부분 달성'?' mid':' ok'}">${esc(st)}</span>`;
 function kpiHTML(r){
   const cnt=KST.map(st=>[st,r.kpis.filter(k=>k.status===st).length]).filter(x=>x[1]);
   const cl=id=>cards.find(x=>x.id===id);
