@@ -356,6 +356,23 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
 .rc summary{padding:6px 0;min-height:32px}
 @media (max-width:860px){button.tg,.helpbtn,.btn.sm,.seg button,.subtabs button,details.more summary{min-height:44px!important}details.more summary{display:inline-flex;align-items:center}a.tap{display:inline-flex;align-items:center;min-height:44px}button.tg{padding:8px 14px}.rc summary{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}}
 details.more{margin:-4px 0 0}details.more summary{cursor:pointer;color:var(--navy);font-size:14px;font-weight:700;display:inline-block;padding:4px 0}details.more summary::after{content:' ▾'}details.more[open] summary::after{content:' ▴'}details.more summary::-webkit-details-marker{display:none}details.more summary{list-style:none}p.tgtrow .btn.sm{min-height:0!important;padding:0 2px;border:0;background:none;color:var(--navy);text-decoration:underline;display:inline}details.more p{margin:4px 0 0}
+.esdraft textarea.ans{width:100%;min-height:220px;font:inherit;line-height:1.7;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
+.esdraft textarea.ans:focus{border-color:var(--navy)}
+.qmust span.note{border:0;background:none;padding:0;color:var(--mut);font-size:13px}.qmust span.on{border-color:var(--ok);color:var(--ok);background:var(--okbg);font-weight:600}
+.nextstep{border:2px solid var(--navy);margin-bottom:16px}.nextstep h2{font-size:20px;margin:2px 0 6px}.nextstep .sub{margin:0 0 12px}.ns-lab{margin:0;font-size:13px;font-weight:700;color:var(--navy)}
+dialog.flash{width:min(640px,100vw);height:min(760px,100dvh);max-height:100dvh;display:flex;flex-direction:column}
+dialog.flash:not([open]){display:none}
+.fl-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700;color:var(--mut)}
+.fl-main{flex:1;overflow:auto;padding:18px 20px}
+.fl-lab{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--navy)}
+.fl-q{font-size:24px;line-height:1.45;margin:0 0 12px}
+.fl-card{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.fl-ans{font-size:19px;line-height:1.75;white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px 16px}
+.fl-sk{margin:0;padding-left:20px;font-size:18px;line-height:1.7;display:grid;gap:8px}.fl-sk b{display:block;font-size:14px;color:var(--navy)}
+.fl-fol{margin:0;padding-left:20px;font-size:16px;line-height:1.7}
+.fl-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+.fl-nav .btn{min-height:52px}
+@media (max-width:860px){dialog.flash{width:100vw;height:100dvh;border-radius:0;margin:0;max-width:100vw}}
 </style>
 </head>
 <body>
@@ -910,6 +927,19 @@ const compCount=()=>NCS.map(x=>({n:x.n,c:cards.filter(k=>(k.comp||[]).some(v=>v.
 const orgs=()=>[...new Set(cards.map(c=>c.org).filter(Boolean))];
 
 /* ---------- 홈 ---------- */
+/* 홈 맨 위 '다음 할 일': 지금 상황에서 가장 먼저 할 일 하나만 크게 */
+function nextStep(){
+  const prepN=qlist().filter(q=>q.prep).length,nh=cards.filter(c=>!(c.heart||'').trim()),zero=NCS.filter(n=>!cards.some(c=>(c.comp||[]).some(x=>x.n===n.n)));
+  if(!prepN&&!essays.length)return{k:'iv',t:'면접 질문 하나 준비해 보기',w:`카드 ${cards.length}장이 있어요. 자주 나오는 질문에 어떤 카드를 꺼낼지 바로 볼 수 있어요.`,b:'면접 준비하러 가기',go:'iv'};
+  if(nh.length)return{k:'heart',t:`「그때 마음 · 배운 점」 한 줄 채우기`,w:`'${clip(nh[0].title,26)}' 카드에 그때 든 생각을 한 줄 적으면 답변이 내 이야기가 돼요.${nh.length>1?` (빈 카드 ${nh.length}장)`:''}`,b:'이 카드 채우기',fill:nh[0].id};
+  if(!essays.length)return{k:'es',t:'자소서 문항 하나 분석해 보기',w:'지원할 곳의 문항을 넣으면 맞는 카드와 초안을 보여 드려요.',b:'자소서로 가기',go:'essay'};
+  if(zero.length)return{k:'zero',t:`빈 역량 '${zero[0].n}' 채우기`,w:`이 역량을 묻는 질문에 꺼낼 카드가 아직 없어요.${zero.length>1?` (빈 역량 ${zero.length}개)`:''}`,b:'AI 인터뷰로 카드 만들기',href:'#interview'};
+  if(prepN)return{k:'flash',t:'면접 직전 보기로 훑어보기',w:`준비한 질문 ${prepN}개를 한 장씩 넘겨 보며 답을 떠올려 보세요.`,b:'면접 직전 보기',flash:1};
+  return{k:'iv',t:'면접 질문 더 준비하기',w:'질문을 더 준비해 두면 면접 직전에 훑어보기 좋아요.',b:'면접 준비하러 가기',go:'iv'};
+}
+function nextHTML(){const n=nextStep();
+  const btn=n.fill?`<button class="btn" data-heartfill="${esc(n.fill)}">${n.b}</button>`:n.href?`<a class="btn" href="${n.href}" style="text-decoration:none;display:inline-flex;align-items:center">${n.b}</a>`:n.flash?`<button class="btn" data-homeflash>${n.b}</button>`:`<button class="btn" data-homego="${n.go}">${n.b}</button>`;
+  return `<div class="panel nextstep"><p class="ns-lab">다음 할 일</p><h2>${esc(n.t)}</h2><p class="sub">${esc(n.w)}</p>${btn}</div>`}
 function renderHome(){
   const b=$('#homeBody');
   if(!cards.length){
@@ -931,7 +961,7 @@ function renderHome(){
   const cc=compCount(),max=Math.max(1,...cc.map(x=>x.c)),zero=cc.filter(x=>!x.c);
   const achN=cards.reduce((s,c)=>s+(c.ach||[]).length,0);
   const recent=[...cards].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,3);
-  b.innerHTML=`<div class="stats">
+  b.innerHTML=nextHTML()+`<div class="stats">
     <div><b>${cards.length}</b><span>경험 카드</span></div>
     <div><b>${achN}</b><span>업적 지표</span></div>
     <div><b>${10-zero.length}<small style="font-size:.5em;color:var(--mut)"> / 10</small></b><span>채운 NCS 역량</span></div>
@@ -940,7 +970,7 @@ function renderHome(){
     <div class="panel"><h2>역량 지도</h2><p class="sub">NCS 직업기초능력별로 꺼내 쓸 카드가 몇 장인지 보여 줘요.</p>
       <div class="bars">${cc.map(x=>`<div class="bar ${x.c?'':'zero'}"><span class="nm">${esc(x.n)}</span><div class="tr"><div class="fl" style="width:${x.c/max*100}%"></div></div><span class="ct">${x.c?x.c:`<a class="fill" href="#interview" data-rcopen data-rcfill="${esc(x.n)}">채우기</a>`}</span></div>`).join('')}</div></div>
     <div>${zero.length?`<div class="warnbox"><img class="wimg" src="img/card-doc.png" alt=""><h3>빈 역량 ${zero.length}개</h3><p>${zero.map(x=>esc(x.n)).join(', ')}을(를) 물으면 꺼낼 카드가 없어요.</p><a class="btn" data-rcopen href="#interview" style="text-decoration:none;display:inline-flex;align-items:center">AI 인터뷰로 채우러 가기</a></div>`:''}
-      ${(()=>{const nh=cards.filter(c=>!(c.heart||'').trim());return nh.length?`<div class="panel heartnudge"><h2 style="font-size:17px">「그때 마음 · 배운 점」이 빈 카드 ${nh.length}장</h2><p class="sub" style="margin:4px 0 10px">왜 그 일을 붙잡았는지, 그때 어떤 마음이었는지 한 줄만 내 말로 적어 두면 면접 답변과 자소서가 내 이야기가 돼요. AI는 여기 없는 마음을 지어내지 않아요.</p><div class="row" style="gap:8px;flex-wrap:wrap">${nh.slice(0,3).map(c=>`<button class="btn plain sm" data-heartfill="${esc(c.id)}">${esc(clip(c.title,18))} 채우기</button>`).join('')}</div></div>`:''})()}
+      ${(()=>{const nh=cards.filter(c=>!(c.heart||'').trim());return nh.length&&nextStep().k!=='heart'?`<div class="panel heartnudge"><h2 style="font-size:17px">「그때 마음 · 배운 점」이 빈 카드 ${nh.length}장</h2><p class="sub" style="margin:4px 0 10px">왜 그 일을 붙잡았는지, 그때 어떤 마음이었는지 한 줄만 내 말로 적어 두면 면접 답변과 자소서가 내 이야기가 돼요. AI는 여기 없는 마음을 지어내지 않아요.</p><div class="row" style="gap:8px;flex-wrap:wrap">${nh.slice(0,3).map(c=>`<button class="btn plain sm" data-heartfill="${esc(c.id)}">${esc(clip(c.title,18))} 채우기</button>`).join('')}</div></div>`:''})()}
       <div class="panel"><div class="row spread"><h2>최근 카드</h2><a class="tap" href="#cards" style="color:var(--navy);font-weight:700">보관함 →</a></div>
       <div style="display:grid;gap:10px;margin-top:12px">${recent.map(c=>`<button class="card" data-open="${esc(c.id)}" style="min-height:0"><h3>${esc(c.title)}</h3><span class="meta">${esc([c.org||typeL(c),role(c)].filter(Boolean).join(' · '))}</span></button>`).join('')}</div></div></div>
   </div>${stepsHTML()}`;
@@ -1963,16 +1993,28 @@ function qSplit(q){
     return m});
   return{main:main.replace(/\s{2,}/g,' ').trim(),must:[...new Set(must)].slice(0,6)};
 }
+/* 자소서 초안을 그 자리에서 고쳐 쓰기: 글자 수와 '꼭 넣을 것'을 쓰는 동안 확인해요(점수 아님) */
+const esNo=x=>essays.filter(y=>(y.born||y.at||0)<=(x.born||x.at||0)).length;
+function mustHit(item,txt){const ws=(item.match(/[가-힣A-Za-z0-9]{2,}/g)||[]).map(w=>w.length>=3?w.replace(/(의|과|와|을|를|이|가|은|는)$/,''):w).filter(w=>w.length>=2&&!/^(본인|자신|구체|내용)/.test(w));return ws.length?ws.some(w=>txt.includes(w)):false}
+function esMustHTML(q,txt){const m=qSplit(q||'').must;if(!m.length)return'';return `꼭 넣을 것 ${m.map(it=>{const ok=mustHit(it,txt||'');return `<span class="${ok?'on':''}">${ok?'✓ ':''}${esc(it)}</span>`}).join('')}<span class="note">낱말로만 확인해요</span>`}
+function esCntHTML(t,lim){const n=t.length,m=t.replace(/\s/g,'').length,over=lim&&n>lim;return `<span${over?' style="color:var(--warn);font-weight:700"':''}>공백 포함 ${n}자 · 공백 제외 ${m}자${lim?` / 제한 ${lim}자 · ${over?`${n-lim}자 넘어요`:`${lim-n}자 남아요`}`:''}</span>`}
+function esDraftHTML(r,x,lim){
+  const v=x.mine!=null?x.mine:(r.answer||''),changed=x.mine!=null&&x.mine!==(r.answer||'');
+  return `<div class="esdraft"><div class="row spread"><h3>자소서 초안 <span class="note">여기서 바로 고쳐 써요</span></h3><span class="note" id="esCnt">${esCntHTML(v,lim)}</span></div>
+    <textarea class="ans" id="esDraft" data-esid="${esc(x.id)}" rows="10" placeholder="${r.answer?'':'위의 답변 뼈대를 보고 직접 써 보세요. 쓰는 동안 글자 수와 꼭 넣을 것을 확인해 드려요.'}">${esc(v)}</textarea>
+    <p class="qmust" id="esMust">${esMustHTML(x.q,v)}</p>
+    <div class="row" style="margin-top:8px;gap:8px"><button class="btn plain sm" data-copy>복사하기</button>${changed&&r.answer?`<button class="btn plain sm" data-esreset="${esc(x.id)}">AI 초안 다시 불러오기</button>`:''}<span class="note" id="esSaved">${x.mine!=null?'고친 글이 저장돼 있어요':''}</span></div></div>`;
+}
 function qHead(cur){
   const {main,must}=qSplit(cur.q||'');
   return `<p class="qlab">${cur.ed?'<span class="badge mid sm2">첨삭</span> ':''}자소서 문항${cur.lim?` · ${esc(String(cur.lim))}자 이내`:''}</p><h2 class="qt qbody">${esc(main||cur.q)}</h2>${must.length?`<p class="qmust">꼭 넣을 것 ${must.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`:''}`;
 }
-function resHTML(r,kind,lim){
+function resHTML(r,kind,lim,x){
   const len=r.answer.length,over=lim&&len>lim,c0=r.rule&&r.picks[0]&&cards.find(x=>x.id===r.picks[0].id);
   return `<div class="res">
     ${tgtNote(r)}
     <p style="margin:0">${r.rule?`<span class="rtag">규칙 추천</span><span class="note">카드에 적힌 내용만 보여 드려요.</span></p><details class="more"><summary>자세히</summary><p class="note">${r.why?esc(r.why)+' ':''}AI 대신 질문의 낱말과 카드의 역량을 맞춰 골랐어요. 글은 지어내지 않아요.</p></details><p style="margin:0;display:none">`:`<span class="rtag">AI 추천</span><span class="note">카드에 적힌 사실만 썼어요. 내기 전에 한 번 더 확인해 주세요.</span>`}</p>
-    ${r.answer?`<div><div class="row spread"><h3>${kind==='essay'?'자소서 초안':'짧은 답변 <span class="note">서론 · 본론 · 결론</span>'}</h3><span class="note"${over?' style="color:var(--warn);font-weight:700"':''}>${kind==='essay'?'':`약 ${secs(r.answer)}초 · `}공백 포함 ${len}자 · 공백 제외 ${r.answer.replace(/\s/g,'').length}자${lim?` / 제한 ${lim}자 · ${over?`${len-lim}자 넘어요`:`${lim-len}자 남아요`}`:''}</span></div>
+    ${kind==='essay'&&x?esDraftHTML(r,x,lim):''}    ${r.answer&&!(kind==='essay'&&x)?`<div><div class="row spread"><h3>${kind==='essay'?'자소서 초안':'짧은 답변 <span class="note">서론 · 본론 · 결론</span>'}</h3><span class="note"${over?' style="color:var(--warn);font-weight:700"':''}>${kind==='essay'?'':`약 ${secs(r.answer)}초 · `}공백 포함 ${len}자 · 공백 제외 ${r.answer.replace(/\s/g,'').length}자${lim?` / 제한 ${lim}자 · ${over?`${len-lim}자 넘어요`:`${lim-len}자 남아요`}`:''}</span></div>
       <div class="ans">${esc(r.answer)}</div><button class="btn plain sm" data-copy style="margin-top:8px">복사하기</button></div>`:''}
     ${c0?`<div><h3>답변 뼈대 <span class="note">(1순위 카드 그대로)</span></h3><ol class="fol"><li><b>상황</b><span class="ev">${esc(c0.situation||'—')}</span></li><li><b>행동</b><span class="ev">${esc(c0.action||'—')}</span></li><li><b>결과</b><span class="ev">${esc(c0.result||'—')}</span></li><li><b>마음 · 배운 점</b><span class="ev${c0.heart?' hv':''}">${esc(c0.heart||'카드에 아직 없어요. 그때 든 생각을 한 줄 덧붙이면 답이 내 이야기가 돼요.')}</span></li></ol></div>`:''}
     ${r.intent?`<div><h3>질문 의도</h3><p>${esc(r.intent)}</p></div>`:''}
@@ -2040,7 +2082,7 @@ async function esGo(){
     const lim=Math.max(0,parseInt(esLim,10)||0);
     const used=[...new Set(essays.filter(sameTgt).map(x=>x.r&&x.r.picks[0]&&x.r.picks[0].id).filter(Boolean))];
     let r;try{r=cleanMatch(await aiJSON(matchPrompt(q,'essay',lim,used)))}catch(e2){r=ruleMatch(q,aiErr(e2),used,'essay')}
-    const e={id:uid(),q,lim,r,mode,at:Date.now()};
+    const e={id:uid(),q,lim,r,mode,at:Date.now(),born:Date.now()};
     await store.putE(e);esSel=e.id;esQ='';esLim='';
   }catch(err){useErr=aiErr(err)}
   useBusy=false;renderUse();toOut();
@@ -2529,8 +2571,29 @@ async function kpGo(){
 const toOut=()=>{if(matchMedia('(max-width:860px)').matches)($('#useBody .out .qt')||$('#useBody .out'))?.scrollIntoView({block:'start'})};
 const top1=q=>q.prep&&q.prep.picks&&q.prep.picks[0]&&q.prep.picks[0].id;
 function ctHTML(l){const rows=l.filter(top1);if(!rows.length)return'';const cnt={};rows.forEach(q=>cnt[top1(q)]=(cnt[top1(q)]||0)+1);
-  return `<div style="margin-top:14px"><h3 style="font-size:15px">질문-카드 연결표</h3><p class="note" style="margin:4px 0 0">준비한 질문마다 1순위로 꺼낼 카드예요. 같은 카드가 겹치면 표시해요.</p>
+  return `<div style="margin-top:14px"><button class="btn" data-flash style="width:100%;margin-bottom:12px">면접 직전 보기 · 준비한 질문 ${rows.length}개 넘겨 보기</button><h3 style="font-size:15px">질문-카드 연결표</h3><p class="note" style="margin:4px 0 0">준비한 질문마다 1순위로 꺼낼 카드예요. 같은 카드가 겹치면 표시해요.</p>
   <div class="tw"><table class="ctab"><thead><tr><th>질문</th><th>1순위 카드</th></tr></thead><tbody>${rows.map(q=>{const c=cards.find(x=>x.id===top1(q));return `<tr><td>${esc(clip(q.t,34))}</td><td>${c?esc(c.title):'<span class="note">보관함에 없음</span>'}${cnt[top1(q)]>1?' <span class="badge wb">겹침</span>':''}</td></tr>`}).join('')}</tbody></table></div></div>`}
+/* 면접 직전 보기: 준비한 질문을 한 장씩 크게 넘겨 봐요(대기실에서 휴대폰으로) */
+let flI=0;
+function flashOpen(){
+  const l=qlist().filter(q=>q.prep);if(!l.length)return;
+  let dl=$('#flash');if(!dl){dl=document.createElement('dialog');dl.id='flash';dl.className='flash';dl.setAttribute('aria-label','면접 직전 보기');document.body.appendChild(dl);
+    dl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){flI++;flashDraw()}if(e.key==='ArrowLeft'){flI--;flashDraw()}});
+    dl.addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;if(b.dataset.fl==='x'){dl.close();return}flI+=+b.dataset.fl;flashDraw()});
+    let sx=null;dl.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});dl.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60){flI+=dx<0?1:-1;flashDraw()}sx=null});}
+  flI=Math.max(0,l.findIndex(q=>q.id===useSel));flashDraw();if(!dl.open)dl.showModal();
+}
+function flashDraw(){
+  const dl=$('#flash'),l=qlist().filter(q=>q.prep);if(!dl||!l.length)return;flI=(flI+l.length)%l.length;
+  const q=l[flI],r=q.prep,c0=r.picks&&r.picks[0]&&cards.find(x=>x.id===r.picks[0].id);
+  const body=r.answer?`<div class="fl-ans">${esc(r.answer)}</div>`:c0?`<ol class="fl-sk"><li><b>상황</b>${esc(c0.situation||'—')}</li><li><b>행동</b>${esc(c0.action||'—')}</li><li><b>결과</b>${esc(c0.result||'—')}</li>${c0.heart?`<li><b>마음</b><span class="hv">${esc(c0.heart)}</span></li>`:''}</ol>`:'<p class="note">꺼낼 카드가 없어요. 준비를 다시 해 주세요.</p>';
+  dl.innerHTML=`<div class="fl-top"><span>${flI+1} / ${l.length}</span><button class="btn plain sm" data-fl="x">닫기</button></div>
+    <div class="fl-main"><p class="fl-lab">질문</p><h2 class="fl-q">${esc(q.t)}</h2>
+    ${c0?`<p class="fl-card">꺼낼 카드 · ${esc(c0.title)}</p>`:''}${body}
+    ${r.follow&&r.follow.length?`<p class="fl-lab" style="margin-top:18px">예상 꼬리질문</p><ul class="fl-fol">${r.follow.slice(0,3).map(f=>`<li>${esc(f.q)}</li>`).join('')}</ul>`:''}</div>
+    <div class="fl-nav"><button class="btn ghost" data-fl="-1">← 이전</button><button class="btn" data-fl="1">다음 →</button></div>`;
+  dl.querySelector('.fl-main').scrollTop=0;
+}
 function dupHTML(l,cur){const id=top1(cur);if(!id)return'';const o=l.filter(q=>q.id!==cur.id&&top1(q)===id),c=cards.find(x=>x.id===id);if(!o.length||!c)return'';
   return `<div class="tip" style="margin-top:14px"><b>중복 알림</b> '${esc(c.title)}' 카드를 다른 질문(${o.map(q=>`'${esc(clip(q.t,24))}'`).join(', ')})에도 1순위로 꺼내요. 질문마다 다른 경험을 보여 주면 더 좋아요.${cur.prep.picks[1]?`<div style="margin-top:8px"><button class="btn plain sm" data-qswap="${esc(cur.id)}">2순위 카드로 바꾸기</button></div>`:''}</div>`}
 function renderUse(){
@@ -2574,13 +2637,16 @@ function renderUse(){
       <div class="esrow"><input id="esLim" type="number" min="100" step="50" inputmode="numeric" placeholder="글자 수 제한 (선택, 예: 700)" aria-label="글자 수 제한" value="${esc(esLim)}">${esMode==='edit'?`<button class="btn" data-edgo${!useBusy?'':' disabled'}>첨삭받기</button>`:`<button class="btn" data-esgo${cards.length&&!useBusy?'':' disabled'}>문항 분석하기</button>`}</div>
       ${useQHTML()}
       <p class="note">${esMode==='edit'?'문항 의도와 내 카드의 사실에 비추어 문장별로 첨삭하고, 내 문체를 살려 고친 글을 드려요. 카드와 다른 사실, 빠진 숫자, 블라인드 정보도 짚어요.':'문항이 묻는 역량을 분석하고, 맞는 카드와 근거, 자소서 초안을 만들어요.'}</p>
-      ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}"><span class="eqm">문항 ${essays.length-essays.indexOf(x)}${x.lim?` · ${esc(String(x.lim))}자`:''}${x.ed?' · 첨삭':''}</span><span class="eqt">${esc(x.q)}</span></button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
+      ${essays.length?`<h3 style="font-size:15px;margin-top:18px">분석한 문항 ${essays.length}개</h3><ul class="eslist">${essays.map(x=>`<li class="${x.id===esSel?'sel':''}"><button data-essel="${esc(x.id)}" aria-pressed="${x.id===esSel}"><span class="eqm">문항 ${esNo(x)}${x.lim?` · ${esc(String(x.lim))}자`:''}${x.ed?' · 첨삭':''}</span><span class="eqt">${esc(x.q)}</span></button><button class="icon" data-esdel="${esc(x.id)}" aria-label="이 문항 삭제">✕</button></li>`).join('')}</ul>`:''}
     </div>
     <div class="out">${seg}${tgtHTML()}${noCards}${state}
-      ${cur&&!useBusy?qHead(cur)+`${dup}${cur.ed?edHTML(cur):resHTML(cur.r,'essay',cur.lim)}${staleNote(cur.at)}
+      ${cur&&!useBusy?qHead(cur)+`${dup}${cur.ed?edHTML(cur):resHTML(cur.r,'essay',cur.lim,cur)}${staleNote(cur.at)}
         <div class="row" style="margin-top:16px;gap:10px;align-items:center"><button class="btn ghost" data-esredo="${esc(cur.id)}"${cards.length||cur.ed?'':' disabled'}>${cur.ed?'다시 첨삭받기':'다시 분석하기'}</button><span class="note">카드를 고쳤거나 목표 지원처를 바꿨다면 눌러 주세요. 같은 문항을 지금 상태로 새로 ${cur.ed?'첨삭':'분석'}해요.</span></div>`
         :!useBusy?`<h2 style="font-size:19px;margin-top:14px">결과로 보여 드릴 것</h2><ol><li>문항이 묻는 역량과 의도를 분석해요</li><li>어필할 역량 관점과 카드를 추천하고, 왜 그 카드인지 근거를 보여 줘요</li><li>추천 카드로 글자 수에 맞춘 자소서 초안을 써요</li><li>같은 카드를 여러 문항에 쓰면 중복 알림과 다른 카드를 제안해요</li></ol><p class="sample">지금 보관함에 꺼내 쓸 카드 ${cards.length}장이 있어요.</p>`:''}</div></div>`;
-    $('#esQ').oninput=e=>{esQ=e.target.value};$('#esLim').oninput=e=>{esLim=e.target.value};
+    $('#esQ').oninput=e=>{esQ=e.target.value};
+    const dr=$('#esDraft');if(dr){const ex=essays.find(e=>e.id===dr.dataset.esid);
+      dr.oninput=()=>{$('#esCnt').innerHTML=esCntHTML(dr.value,ex&&ex.lim);$('#esMust').innerHTML=esMustHTML(ex&&ex.q,dr.value);$('#esSaved').textContent='고치는 중…'};
+      dr.onchange=async()=>{const x=essays.find(e=>e.id===dr.dataset.esid);if(!x)return;try{await store.putE({...x,mine:dr.value})}catch(e){toast('고친 글을 저장하지 못했어요. 복사해 두세요.')}}}$('#esLim').oninput=e=>{esLim=e.target.value};
     const em=$('#esMy');if(em)em.oninput=e=>{esMy=e.target.value;$('#esMyLen').textContent=e.target.value.length+'자'};
     return;
   }
@@ -2635,6 +2701,7 @@ const VIEWS=['home','interview','cards','use','records','admin'];
 function route(){
   let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(v==='records'&&storeKind!=='server')v='home';if(v==='admin'&&!(storeKind==='server'&&myRole==='admin'))v='home';if(v==='admin'&&!admLoaded)admLoad();
   VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
+  if(v==='home')renderHome();
   $$('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 function render(){renderHome();renderCards();renderQuals();renderUse();renderIv();renderRecords()}
@@ -2685,7 +2752,12 @@ document.addEventListener('click',async e=>{
   if(d.qsel){if(!useBusy){useSel=d.qsel;useErr='';renderUse();toOut()}return}
   if('qprep' in d){prepQ();return}
   if('esgo' in d){esGo();return}
+  if('flash' in d){flashOpen();return}
+  if('homeflash' in d){location.hash='#use';useTab='iv';renderUse();flashOpen();return}
+  if(d.homego){useTab=d.homego;location.hash='#use';renderUse();return}
   if(d.esredo){esRedo(d.esredo);return}
+  if(d.esreset){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='한 번 더 누르면 고친 글 대신 AI 초안을 넣어요';return}
+    const x=essays.find(e=>e.id===d.esreset);if(x){const {mine,...rest}=x;await store.putE(rest);toast('AI 초안을 다시 불러왔어요')}return}
   if('edgo' in d){edGo();return}
   if(d.esmode){esMode=d.esmode;renderUse();return}
   if('kpgo' in d){kpGo();return}
@@ -2736,7 +2808,7 @@ document.addEventListener('click',async e=>{
     t.textContent=ok?'복사했어요':'복사하지 못했어요';if(ok)toast(`복사했어요 · 공백 포함 ${n}자 · 공백 제외 ${n2}자`,'copy-done');
     if(m)m.textContent=ok?`공백 포함 ${n}자 · 공백 제외 ${n2}자를 복사했어요. 지원서 칸에 붙여 넣으세요.${ph?' [ ] 표시가 있는 곳은 내 상황에 맞게 채운 뒤 내세요.':''}`:'브라우저가 복사를 막았어요. 아래 글의 「복사하기」를 하나씩 눌러 주세요.';
     setTimeout(()=>{if(t.isConnected)t.textContent='결과 복사하기'},3000);return}
-  if('copy' in d){const a=t.parentElement.querySelector('.ans');if(!a)return;const txt=a.textContent;
+  if('copy' in d){const a=t.closest('.esdraft')?.querySelector('.ans')||t.parentElement.querySelector('.ans');if(!a)return;const txt=a.tagName==='TEXTAREA'?a.value:a.textContent;
     try{await navigator.clipboard.writeText(txt);t.textContent='복사했어요';toast(`복사했어요 · 공백 포함 ${txt.length}자 · 공백 제외 ${txt.replace(/\s/g,'').length}자`,'copy-done')}
     catch(err){const r=document.createRange();r.selectNodeContents(a);const s=getSelection();s.removeAllRanges();s.addRange(r);t.textContent='선택됐어요. ⌘C(Ctrl+C)로 복사하세요'}
     setTimeout(()=>{t.textContent='복사하기'},2500);return}
