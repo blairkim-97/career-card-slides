@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>커리어 카드 자동 점검</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;font:16px/1.55 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;background:#f5f7fb;color:#141a26}
+main{max-width:760px;margin:0 auto;padding:28px 20px}
+h1{font-size:24px;margin:0 0 6px}p{margin:0 0 14px;color:#5b6476}
+button{font:inherit;font-weight:700;background:#1d3a8a;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer}
+button[disabled]{opacity:.5;cursor:default}
+ol{padding:0;list-style:none;display:grid;gap:8px;margin:18px 0}
+li{background:#fff;border:1px solid #dfe4ee;border-radius:8px;padding:10px 14px;display:grid;grid-template-columns:28px 1fr;gap:8px}
+li .m{font-weight:800}li.ok .m{color:#1f7a4d}li.no .m{color:#b8430b}li.run .m{color:#1d3a8a}
+li small{display:block;color:#5b6476}
+.sum{font-weight:800;font-size:18px}
+iframe{width:390px;height:700px;border:1px solid #dfe4ee;border-radius:12px;background:#fff;margin-top:10px;max-width:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>커리어 카드 자동 점검</h1>
+<p>시연 순서(예시 카드 → 홈 → 보관함 → 면접 준비 → 면접 직전 보기 → 자소서 → 연봉협상 → TOP 버튼)를 자동으로 눌러 보고, 잘 되는지 표시해요. AI 없이 규칙 추천으로 확인하고, 내 기록은 건드리지 않아요(로그인 없이 쓰기로 열어요). 약 30초 걸려요.</p>
+<button id="go">점검 시작</button>
+<ol id="out"></ol>
+<p class="sum" id="sum"></p>
+<iframe id="f" title="점검 중인 앱 화면"></iframe>
+</main>
+<script>
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+const out=document.getElementById('out'),sum=document.getElementById('sum'),fr=document.getElementById('f');
+let w,d,errs=[];
+const $=s=>d.querySelector(s),$$=s=>[...d.querySelectorAll(s)];
+async function until(fn,ms=8000){const t=Date.now();while(Date.now()-t<ms){try{const v=fn();if(v)return v}catch(e){}await W(150)}return null}
+function row(name){const li=document.createElement('li');li.className='run';li.innerHTML='<span class="m">…</span><span></span>';li.lastChild.textContent=name;out.appendChild(li);return li}
+function mark(li,ok,note){li.className=ok?'ok':'no';li.firstChild.textContent=ok?'✓':'✗';if(note){const s=document.createElement('small');s.textContent=note;li.lastChild.appendChild(s)}return ok}
+const STEPS=[
+ ['앱이 열리고 「로그인 없이 쓰기」로 들어가요',async()=>{const g=await until(()=>$('[data-gate=guest]'));if(!g)return[false,'시작 창을 찾지 못했어요'];g.click();await W(300);return[true]}],
+ ['예시 카드 4장이 들어가요',async()=>{w.location.hash='#home';await W(300);const b=await until(()=>$('#seed'));if(!b)return[false,'예시 카드 버튼이 없어요'];b.click();const n=await until(()=>{const v=+(($('.stats b')||{}).textContent||0);return v>=4&&v});return[n>=4,`카드 ${n||0}장`]}],
+ ['홈 맨 위에 「다음 할 일」이 보여요',async()=>{w.location.hash='#cards';await W(150);w.location.hash='#home';const n=await until(()=>$('.nextstep h2'));return[!!n,n?n.textContent:'']}],
+ ['보관함에 카드가 보이고 거르기가 있어요',async()=>{w.location.hash='#cards';await W(400);const c=$$('#cardsBody .card').length;return[c>=4&&!!$('#fcomp'),`카드 ${c}장`]}],
+ ['면접 질문을 준비하면 답변 뼈대나 답변이 나와요',async()=>{w.location.hash='#use';await W(300);$('#useTabs [data-u=iv]').click();await W(300);const s=$('[data-qsel]');s.click();await W(200);$('[data-qprep]').click();const ok=await until(()=>$('#useBody .out .qt')&&($('#useBody .out .ans')||$('#useBody .out ol')));return[!!ok]}],
+ ['「면접 직전 보기」가 열리고 넘겨져요',async()=>{const b=await until(()=>$('[data-flash]'));if(!b)return[false,'버튼이 없어요'];b.click();await W(300);const dl=$('#flash');if(!dl||!dl.open)return[false,'창이 안 열려요'];const a=dl.querySelector('.fl-top span').textContent;dl.querySelector('[data-fl="1"]').click();await W(150);const b2=dl.querySelector('.fl-top span').textContent;dl.querySelector('[data-fl="x"]').click();await W(150);return[!dl.open&&a!==b2||(!dl.open&&a==='1 / 1'),`${a} → ${b2}`]}],
+ ['자소서 문항을 분석하면 고칠 수 있는 초안 칸과 글자 수가 나와요',async()=>{$('#useTabs [data-u=essay]').click();await W(300);$('#esQ').value='본인의 경험을 기술해 주십시오. (상황, 본인의 역할과 행동, 결과를 포함하여 작성)';$('#esLim').value='500';$('[data-esgo]').click();const t=await until(()=>$('#esDraft'));if(!t)return[false,'초안 칸이 없어요'];t.value='어려운 상황에서 제 역할을 맡아 결과를 냈습니다.';t.dispatchEvent(new w.Event('input'));await W(100);const c=$('#esCnt').textContent,m=$$('#esMust span.on').length;return[/500자/.test(c)&&m>=2,`${c.trim()} · ✓ ${m}개`]}],
+ ['연봉협상(KPI)에서 카드로 성과를 정리해요',async()=>{$('#useTabs [data-u=kpi]').click();await W(300);const i=$('#kpIn');if(!i)return[false,'입력 칸이 없어요'];i.value='민원 처리 시간 단축 (목표 10분)';i.dispatchEvent(new w.Event('input'));$('[data-kpgo]').click();const r=await until(()=>$$('#useBody .out table, #useBody .out .kpi, #useBody .out li').length);return[!!r]}],
+ ['화면을 내리면 TOP 버튼이 나오고, 누르면 맨 위로 가요',async()=>{w.location.hash='#home';await W(300);w.scrollTo(0,1600);await W(250);const b=$('#toTop');if(!b||b.hidden)return[false,'버튼이 안 보여요'];w.scrollTo({top:0});b.click();await W(800);return[w.scrollY<5]}],
+ ['맨 위 툴바가 내려도 붙어 있어요',async()=>{w.scrollTo(0,1200);await W(200);const t=Math.round($('.top').getBoundingClientRect().top);w.scrollTo(0,0);return[t===0,`위치 ${t}px`]}],
+];
+document.getElementById('go').onclick=async e=>{
+  const btn=e.target;btn.disabled=true;out.innerHTML='';sum.textContent='';errs=[];
+  fr.src='index.html?check='+Date.now();
+  await new Promise(r=>fr.onload=r);w=fr.contentWindow;d=fr.contentDocument;
+  w.addEventListener('error',ev=>errs.push(ev.message));w.addEventListener('unhandledrejection',ev=>errs.push(String(ev.reason)));
+  w.onbeforeunload=null;
+  let pass=0;
+  for(const [name,fn] of STEPS){const li=row(name);let r;try{r=await fn()}catch(err){r=[false,'오류: '+err.message]}if(mark(li,r[0],r[1]))pass++}
+  const li=row('화면 오류(스크립트 오류)가 없어요');if(mark(li,!errs.length,errs.slice(0,3).join(' / ')))pass++;
+  const all=STEPS.length+1;sum.textContent=pass===all?`모두 통과했어요 (${pass} / ${all})`:`${all-pass}개가 실패했어요 (${pass} / ${all} 통과)`;sum.style.color=pass===all?'#1f7a4d':'#b8430b';
+  btn.disabled=false;btn.textContent='다시 점검';
+};
+</script>
+</body>
+</html>
