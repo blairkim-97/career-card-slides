@@ -538,7 +538,7 @@ function tile(c){
     <h3>${esc(c.title)}</h3>
     ${c.memo?`<span class="memo">${esc(c.memo)}</span>`:''}
     ${a?`<div class="metric">${esc(a.t)}${est(a)?' <span class="estb">추정</span>':''}</div>`:''}
-    <div class="chips">${top.map(v=>`<span class="chip">${esc(pName(v.n))}</span>`).join('')}${more>0?`<span class="chip">+${more} 더보기</span>`:''}</div>
+    <div class="chips">${top.map(v=>`<span class="chip k-comp">${esc(pName(v.n))}</span>`).join('')}${more>0?`<span class="chip">+${more} 더보기</span>`:''}</div>
     ${c.sample?'<span class="note">시연용 예시 카드</span>':''}</button>`;
 }
 function renderCards(){
@@ -564,12 +564,12 @@ function openCard(id){
     <div class="row spread"><div class="seg" role="group" aria-label="표현 방식"><button data-dm="public" aria-pressed="${mode==='public'}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>공공 표현</button><button data-dm="private" aria-pressed="${mode==='private'}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-2v18M12 8h7v13M7.5 8h1M7.5 12h1M7.5 16h1M15 12h1M15 16h1M3 21h18"/></svg>사기업 표현</button></div>${c.con?`<span class="badge">기여도 ${esc(c.con)}</span>`:''}</div>
     <p class="quote">${esc(mode==='private'?(c.pri||c.pub):(c.pub||c.pri))||'<span class="note">대표 문장이 아직 없어요</span>'}</p>
     <div class="tiers">
-      <div class="tier"><h3>업적</h3><ul>${(c.ach||[]).map(a=>`<li><b>${esc(a.t)}</b>${est(a)?' <span class="estb">추정</span>':''}<span class="ev">${esc(a.a)} · ${esc(a.f)}${est(a)?' · 답변에서는 숫자 앞에 \'약\'을 붙여요':''}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
-      <div class="tier"><h3>역량</h3><ul>${comp.map((v,i)=>`<li${i>2?' class="more" hidden':''}><b>${esc(pName(v.n))}</b> › ${esc(v.s)}<span class="ev">${esc(v.ev)}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul>
+      <div class="tier k-ach"><h3>업적</h3><ul>${(c.ach||[]).map(a=>`<li><b>${esc(a.t)}</b>${est(a)?' <span class="estb">추정</span>':''}<span class="ev">${esc(a.a)} · ${esc(a.f)}${est(a)?' · 답변에서는 숫자 앞에 \'약\'을 붙여요':''}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
+      <div class="tier k-comp"><h3>역량</h3><ul>${comp.map((v,i)=>`<li${i>2?' class="more" hidden':''}><b>${esc(pName(v.n))}</b> › ${esc(v.s)}<span class="ev">${esc(v.ev)}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul>
         ${comp.length>3?`<button class="btn plain" data-more style="margin-top:12px">관점 ${comp.length-3}개 더보기</button>`:''}
         ${(c.att||[]).length?`<div class="chips" style="margin-top:12px">${c.att.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:''}
         ${c.skills?`<p class="ev" style="margin-top:12px">직무수행능력: ${esc(c.skills)}</p>`:''}</div>
-      <div class="tier"><h3>조직적합도</h3><ul>${(c.fit||[]).map(f=>`<li><b>${esc(f.k)}</b><span class="ev">${esc(f.t)}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
+      <div class="tier k-fit"><h3>조직적합도</h3><ul>${(c.fit||[]).map(f=>`<li><b>${esc(f.k)}</b><span class="ev">${esc(f.t)}</span></li>`).join('')||'<li class="note">아직 없어요</li>'}</ul></div>
     </div>
     ${c.situation||c.action||c.result?`<div class="f4 f3"><div><label>상황</label>${esc(c.situation)}</div><div><label>행동</label>${esc(c.action)}</div><div><label>결과</label>${esc(c.result)}</div></div>`:''}
     ${c.heart?`<div class="heart"><label>그때 마음 · 배운 점</label><p class="hv">${esc(c.heart)}</p></div>`:''}
@@ -1275,7 +1275,7 @@ setInterval(()=>{for(const k of Object.keys(LOADS)){const el=document.querySelec
   el.querySelectorAll('.ccdots span').forEach((d,i)=>d.classList.toggle('on',i<=n))}},1000);
 /* 3단계 카드 설명: 아이콘은 img/ 폴더(Gemini로 만든 한 장을 세 칸으로 나눔), 이름과 설명은 글자로 */
 const T3=[['ach','업적','숫자로 남는 성과','예: 처리 시간 15분 → 9분'],['comp','역량','어떤 능력을 보여 주는지','예: 의사소통능력, 문제해결능력'],['fit','조직적합도','회사의 가치와 내가 맞는지','예: 기관의 핵심가치·인재상']];
-const t3HTML=sm=>`<ul class="t3${sm?' sm':''}" aria-label="경험 카드의 세 단계">${T3.map(([k,n,d,e])=>`<li><img src="img/tier-${k}.png" alt="" width="48" height="48"><div><b>${n}</b><span>${d}${sm?'':`<br>${e}`}</span></div></li>`).join('')}</ul>`;
+const t3HTML=sm=>`<ul class="t3${sm?' sm':''}" aria-label="경험 카드의 세 단계">${T3.map(([k,n,d,e])=>`<li class="k-${k}"><img src="img/tier-${k}.png" alt="" width="48" height="48"><div><b>${n}</b><span>${d}${sm?'':`<br>${e}`}</span></div></li>`).join('')}</ul>`;
 function rcAiHTML(){
   if(!rcActs.length||!rcCands().length)return '';
   const key=rcKey();
@@ -1404,8 +1404,8 @@ function renderPv(){
   $('#pvBar').style.width=n/items.length*100+'%';
   $('#pvCheck').innerHTML=items.map(x=>`<li class="${x[1]?'ok':''}">${esc(x[0])}</li>`).join('');
   $('#pvBody').innerHTML=!c?'':`<div class="pv">
-    ${c.ach.length?`<h3>업적</h3><ul>${c.ach.map(a=>`<li><b>${esc(a.t)}</b>${est(a)?' <span class="estb">추정</span>':''} <span class="ev">${esc(a.a)} · ${esc(a.f)}</span></li>`).join('')}</ul>`:''}
-    ${c.comp.length?`<h3>역량</h3><div class="chips">${c.comp.slice(0,3).map(v=>`<span class="chip">${esc(v.n)} › ${esc(v.s)}</span>`).join('')}${c.comp.length>3?`<span class="chip">+${c.comp.length-3}</span>`:''}</div>`:''}
+    ${c.ach.length?`<h3 class="k-ach">업적</h3><ul>${c.ach.map(a=>`<li><b>${esc(a.t)}</b>${est(a)?' <span class="estb">추정</span>':''} <span class="ev">${esc(a.a)} · ${esc(a.f)}</span></li>`).join('')}</ul>`:''}
+    ${c.comp.length?`<h3 class="k-comp">역량</h3><div class="chips">${c.comp.slice(0,3).map(v=>`<span class="chip k-comp">${esc(v.n)} › ${esc(v.s)}</span>`).join('')}${c.comp.length>3?`<span class="chip">+${c.comp.length-3}</span>`:''}</div>`:''}
     ${c.situation?`<h3>상황 · 행동 · 결과</h3><p>${esc(c.situation)}</p><p>${esc(c.action)}</p><p>${esc(c.result)}</p>`:''}
     ${c.heart?`<h3>그때 마음 · 배운 점</h3><p class="hv">${esc(c.heart)}</p>`:''}
     ${c.tip?`<div class="tip"><b>보완 팁</b> ${esc(c.tip)}</div>`:''}</div>`;

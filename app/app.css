@@ -1,3 +1,5 @@
+:root{--c-ach:var(--navy);--c-achbg:var(--tint);--c-comp:light-dark(#0f766e,#5eead4);--c-compbg:light-dark(#e3f4f1,#0c2622);--c-fit:light-dark(#6d28d9,#c4b5fd);--c-fitbg:light-dark(#f1ebfe,#1d1631)}
+.k-ach{--kc:var(--c-ach);--kb:var(--c-achbg)}.k-comp{--kc:var(--c-comp);--kb:var(--c-compbg)}.k-fit{--kc:var(--c-fit);--kb:var(--c-fitbg)}
 :root{--sh1:0 1px 2px light-dark(#0b122010,#0006),0 4px 14px light-dark(#1d3a8a14,#0005);--sh2:0 20px 56px light-dark(#0b122040,#000a)}
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e131d);--ink:light-dark(#141a26,#e7eaf1);--mut:light-dark(#5b6476,#9aa3b5);
@@ -377,3 +379,10 @@ dialog.flash:not([open]){display:none}
 @media (max-width:860px){dialog:not(.flash){width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}dialog:not(.flash) .dh{position:sticky;top:0;z-index:2;background:var(--bg)}}
 svg.ic{width:20px;height:20px;flex:none;vertical-align:-5px;margin-right:8px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
+/* 3단 지표 고유 색: 업적=남색, 역량=청록, 조직적합도=보라 */
+.tier.k-ach,.tier.k-comp,.tier.k-fit{border-top-color:var(--kc)}.tier[class*=k-] h3{color:var(--kc)}
+.chip.k-comp{background:var(--kb);color:var(--kc);border-color:transparent;font-weight:600}
+.t3 li[class*=k-]{border-top:3px solid var(--kc)}.t3 li[class*=k-] b{color:var(--kc)}
+.pv h3.k-ach,.pv h3.k-comp{color:var(--kc)}
+.bar .fl{background:var(--c-comp)}.bar.zero .nm{color:var(--c-comp)}.bar.zero .tr{background:var(--c-compbg);border-color:var(--c-comp)}
+.tier[class*=k-]{background:var(--kb)}
