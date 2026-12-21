@@ -327,6 +327,7 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
 .ctab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.ctab th,.ctab td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.ctab th{font-size:13px;color:var(--mut)}
 .rtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--navy);margin-right:6px}
 .gopt img{width:48px;height:48px;display:block;margin-bottom:6px}
+.subtabs .opt{font-weight:400;opacity:.75;font-size:.9em}.skipbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.skipbox p{margin:0 0 4px}.skipbox .row{gap:8px;margin-top:6px}
 .tgtrow{margin:10px 0 0;gap:8px;align-items:center}.tgtrow select{flex:1;min-width:0;max-width:340px}.rtag.tg{display:inline-block;margin:0 6px 4px 0}
 .sth img,.wimg,.gopt img,.warnbox .wimg{border-radius:12px;background:light-dark(transparent,#dfe7fb)}
 :root[data-theme=dark] .subtabs button img,:root[data-theme=dark] .seg button:not([aria-pressed=true]) img{filter:brightness(0) invert(.85)}
@@ -406,9 +407,9 @@ nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stro
   <section id="v-use" hidden>
     <div class="head"><div><h1>활용하기</h1><p>쌓아 둔 카드를 면접, 자소서, 지원 서류, 연봉협상에 꺼내 씁니다.</p></div></div>
     <div class="subtabs" role="tablist" id="useTabs">
-      <button role="tab" data-u="iv" aria-selected="true"><img src="img/interview.png" alt="">면접 준비</button>
+      <button role="tab" data-u="val" aria-selected="true">지원 준비 <span class="opt">(선택)</span></button>
+      <button role="tab" data-u="iv" aria-selected="false"><img src="img/interview.png" alt="">면접 준비</button>
       <button role="tab" data-u="essay" aria-selected="false"><img src="img/essay.png" alt="">자소서</button>
-      <button role="tab" data-u="val" aria-selected="false">지원 준비</button>
       <button role="tab" data-u="kpi" aria-selected="false">성과·연봉협상 (KPI)</button>
     </div>
     <div id="useBody"></div>
@@ -512,7 +513,7 @@ const SAMPLES=[
  pub:'조원 4명의 역할을 다시 나누고 주 2회 진행 상황을 공유해, 절반이 비어 있던 보고서를 기한 안에 제출하며 갈등관리능력을 발휘했습니다.',
  pri:'멈춰 있던 팀 과제에서 역할을 다시 나누고 진행 상황을 공유하는 방식을 만들어, 기한 안에 결과물을 냈습니다.',tip:'일한 경험이 없어도 이런 경험이 카드가 돼요. 다시 나눈 뒤 하루에 쓴 시간처럼 기억나는 숫자를 하나 더하면 업적이 또렷해져요.'}];
 
-let cards=[],qs=null,mode='public',store=null,useTab='iv',live=false,storeKind='',me=null,myRole='user',saved=[],recF='all';
+let cards=[],qs=null,mode='public',store=null,useTab='val',live=false,storeKind='',me=null,myRole='user',saved=[],recF='all';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pName=n=>mode==='private'?(NCS.find(x=>x.n===n)?.p||n):n;
 const setStatus=t=>{$('#status').textContent=t};
@@ -1401,7 +1402,8 @@ const HELP={
     ['공공 표현과 사기업 표현은 뭐가 달라요?','같은 경험을 공공기관에는 NCS 표현(예: 문제해결능력 › 문제처리)으로, 사기업에는 비즈니스 표현(예: 문제해결력)으로 보여 줘요. 위쪽 버튼으로 바꿔 볼 수 있어요.'],
     ['기여도는 뭐예요?','그 경험에서 내가 맡은 몫이에요(주도·참여 등). 적어 두면 면접에서 "본인 역할이 뭐였나요?"라는 질문에 바로 답할 수 있어요.'],
     ['빈 역량이 뭐예요?','카드가 한 장도 없는 역량이에요. 면접에서 그 역량을 물으면 꺼낼 카드가 없으니, 도우미에서 그 역량을 골라 질문을 받아 보세요.','도우미 열기','#interview','rcopen']],
-  use:[['카드가 없어도 쓸 수 있어요?','맞는 경험을 골라 드리려면 카드가 한 장 이상 있어야 해요. 「AI 인터뷰」에서 먼저 카드를 만들어 주세요.','AI 인터뷰로 가기','#interview',''],
+  use:[['지원 준비는 꼭 해야 해요?','아니요, 선택이에요. 지원할 곳이 정해졌다면 지원 준비에 공고와 핵심가치를 넣어 두세요. 면접 준비·자소서 위의 「목표 지원처」로 그 곳을 고르면, 같은 질문이라도 그 곳에 맞는 카드와 답변으로 준비돼요. 정해지지 않았다면 「목표 없이」로 내 카드만으로 준비하면 돼요.'],
+    ['카드가 없어도 쓸 수 있어요?','맞는 경험을 골라 드리려면 카드가 한 장 이상 있어야 해요. 「AI 인터뷰」에서 먼저 카드를 만들어 주세요.','AI 인터뷰로 가기','#interview',''],
     ['결과를 지원서에 붙여 넣으려면?','결과 위의 「결과 복사하기」를 누르면 설명과 팁은 빼고 지원서에 쓸 글만 복사돼요. 공백 포함·제외 글자 수도 알려 드려요.'],
     ['자소서에 글자 수 제한이 있어요','자소서 탭의 \'글자 수 제한\' 칸에 숫자를 넣으면 그 길이에 맞춰 초안을 쓰고, 초안 옆에 글자 수를 함께 보여 줘요.'],
     ['공공기관과 사기업 중 무엇을 골라요?','지원하는 곳에 맞춰 고르세요. 같은 카드라도 고른 곳에 맞는 표현으로 바꿔 써요.'],
@@ -2494,6 +2496,7 @@ function renderUse(){
   if(useTab==='val'){
     const cur=vals.find(x=>x.id===vaSel);
     b.innerHTML=`<div class="use"><div class="panel">
+      <div class="skipbox"><p><b>지원할 곳이 정해졌다면</b> 여기에 넣어 두세요. 면접 준비와 자소서가 그 곳의 핵심가치와 공고 요구에 맞춰져요.</p><p class="note">아직 정해지지 않았다면 건너뛰고 내 카드만으로 준비해도 돼요.</p><div class="row"><button class="btn plain sm" data-u="iv">면접 준비로 가기</button><button class="btn plain sm" data-u="essay">자소서로 가기</button></div></div>
       <div class="f2" style="gap:10px"><div><label for="vaOrg">지원하는 곳 <span class="note">(선택)</span></label><input id="vaOrg" value="${esc(vaOrg)}" placeholder="예: OO공사"></div>
       <div><label for="vaJob">직무 <span class="note">(선택)</span></label><input id="vaJob" value="${esc(vaJob)}" placeholder="예: 사무행정"></div></div>
       <label for="vaIn" style="margin-top:12px">채용 공고 · 미션 · 핵심가치 · 인재상</label>
