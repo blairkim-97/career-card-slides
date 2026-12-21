@@ -386,3 +386,5 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pv h3.k-ach,.pv h3.k-comp{color:var(--kc)}
 .bar .fl{background:var(--c-comp)}.bar.zero .nm{color:var(--c-comp)}.bar.zero .tr{background:var(--c-compbg);border-color:var(--c-comp)}
 .tier[class*=k-]{background:var(--kb)}
+.rcq .btn.plain{background:transparent;border:1px solid var(--line)}
+@media(max-width:600px){.rcqq{margin-left:0}}
