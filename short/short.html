@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커리어 카드 — 2분 30초 발표</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#141a26;--mut:#5b6476;--line:#e2e6ee;--soft:#f4f6fa;--navy:#1d3a8a;--tint:#e8eefc;
+  --c-ach:#1d3a8a;--c-achbg:#e8eefc;--c-comp:#0f766e;--c-compbg:#e3f4f1;--c-fit:#6d28d9;--c-fitbg:#f1ebfe}
+html,body{height:100%;background:#0b1220;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
+.slide{position:absolute;inset:0;padding:60px 80px 70px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.kick{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;color:var(--navy);margin-bottom:16px}
+.kick .ic{width:26px;height:26px}
+.kick .sep{color:var(--mut);font-weight:400}
+h1{font-size:56px;line-height:1.2;letter-spacing:-.02em;margin-bottom:36px}
+.big{font-size:32px;line-height:1.5}
+.mut{color:var(--mut)}
+.src{margin-top:auto;font-size:18px;color:var(--mut)}
+.foot{position:absolute;right:40px;bottom:24px;font-size:18px;color:var(--mut)}
+
+/* 1장 */
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:stretch}
+.panel{background:var(--soft);border-radius:12px;padding:32px 36px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.stat{font-size:120px;font-weight:700;line-height:1;color:var(--navy);letter-spacing:-.03em}
+.stat small{font-size:44px}
+
+/* 2장 */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tier{border-top:8px solid var(--kc);background:var(--kb);border-radius:0 0 12px 12px;padding:24px 26px}
+.tier b{display:block;font-size:36px;color:var(--kc);margin-bottom:8px}
+.tier span{font-size:26px;line-height:1.4}
+.k-ach{--kc:var(--c-ach);--kb:var(--c-achbg)}.k-comp{--kc:var(--c-comp);--kb:var(--c-compbg)}.k-fit{--kc:var(--c-fit);--kb:var(--c-fitbg)}
+.use{display:flex;align-items:center;gap:18px;margin-top:28px;font-size:32px;font-weight:700}
+.use .arr{color:var(--mut);font-weight:400}
+.use span.u{background:var(--navy);color:#fff;border-radius:999px;padding:8px 24px;font-size:28px}
+.rule{margin-top:auto;font-size:26px;background:var(--tint);border-radius:12px;padding:16px 24px}
+
+/* 3장 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;list-style:none}
+.steps li{background:var(--soft);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;gap:14px;position:relative}
+.steps li:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mut)}
+.steps .n{width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{font-size:32px;line-height:1.25}
+.steps span{font-size:22px;color:var(--mut);line-height:1.4}
+.url{margin-top:auto;font-size:28px}
+.url b{color:var(--navy)}
+
+/* 4장 */
+.rows{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:center;background:var(--soft);border-radius:12px;padding:14px 30px}
+.row .v{font-size:56px;font-weight:700;color:var(--navy);letter-spacing:-.02em}
+.row .v small{font-size:28px}
+.row p{font-size:30px;line-height:1.4}
+.row p .mut{font-size:24px;display:block}
+
+/* 시연 사진 장 */
+.demo{padding:32px 44px 48px}
+.demo h1{font-size:40px;margin-bottom:16px}
+.dgrid{display:grid;grid-template-columns:896px 1fr;gap:28px;align-items:start}
+.shot{position:relative;width:896px;height:560px;border-radius:12px;overflow:visible;border:1px solid var(--line);background:var(--soft);box-shadow:0 12px 32px rgba(20,26,38,.14)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block;border-radius:12px}
+.shot .ph{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:3px dashed #c5cede;border-radius:12px;color:var(--mut);font-size:22px;text-align:center}
+.shot .ph code{font-size:20px;color:var(--navy);background:#fff;border-radius:8px;padding:4px 10px}
+.shot.miss img{display:none}.shot.miss .ph{display:flex}
+.hl{position:absolute;border:4px solid #f59e0b;border-radius:10px;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 18px rgba(0,0,0,.25)}
+.hl::after{content:attr(data-n);position:absolute;width:40px;height:40px;border-radius:50%;background:#f59e0b;color:#1a1a1a;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff}
+.hl.b-below::after{left:50%;top:100%;margin:10px 0 0 -20px}
+.hl.b-left::after{right:100%;top:50%;margin:-20px 12px 0 0}
+.hl.b-right::after{left:100%;top:50%;margin:-20px 0 0 12px}
+.press i{background:#f59e0b!important;color:#1a1a1a!important}
+.dtext{display:flex;flex-direction:column;gap:16px}
+.dtext .no{font-size:22px;font-weight:700;color:var(--mut)}
+.dtext h2{font-size:30px;line-height:1.25;letter-spacing:-.02em}
+.dtext p{font-size:22px;line-height:1.5}
+.press{display:flex;gap:12px;align-items:center;background:var(--tint);border-radius:12px;padding:14px 16px;font-size:22px;line-height:1.35}
+.press i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:22px}
+.who{margin-top:26px;font-size:21px;line-height:1.5;color:var(--mut)}.who b{color:var(--ink,#1b2559)}
+/* 시연 영상(장면 이어 보기) */
+.play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;border-radius:12px;transition:opacity .35s ease}
+.play .fb{opacity:0}
+.play video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f172a;border-radius:12px;display:none}
+.play.hasv video{display:block}.play.hasv img{display:none}
+
+.play .rec em{font-style:normal;font-weight:500;color:var(--mut)}
+.play .rec{position:absolute;left:0;bottom:-46px;font-size:17px;font-weight:700;color:var(--navy)}
+.play .prog{position:absolute;left:0;right:0;bottom:-12px;height:5px;border-radius:3px;background:#e3e8f2;overflow:hidden}
+.play .prog i{display:block;height:100%;width:0;background:#f59e0b}
+/* 5장 */
+.end{background:linear-gradient(135deg,#152b68,#1d3a8a 60%,#3550a8);color:#fff;justify-content:center}
+.end .kick{color:#b9ccff}
+.end h1{font-size:64px;margin-bottom:48px}
+.end .big{color:#dfe7fb}
+.end .url{margin-top:48px;font-size:36px}
+.end .url b{color:#fff}
+.end .q{position:absolute;right:80px;bottom:60px;font-size:30px;font-weight:700;color:#b9ccff}
+.end .foot{color:#b9ccff}
+.cover h1{font-size:88px;margin-bottom:20px}
+.cover .big{font-size:34px;margin-bottom:44px}
+.cover .why{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cover .why div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:24px 26px}
+.cover .why b{display:block;font-size:20px;color:#b9ccff;margin-bottom:10px}
+.cover .why span{font-size:25px;line-height:1.45;color:#fff}
+
+
+.bar{position:absolute;left:0;bottom:0;height:6px;background:var(--navy);transition:width .2s}
+.end~.bar{background:#8fb0ff}
+.hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);color:#8b93a7;font-size:14px;transition:opacity .6s}.hint.off{opacity:0}
+@media print{.hint{display:none}}
+/* 움직임: data-step 요소는 → 키를 누르면 나타나요 */
+h1 .ln{display:inline-block}
+.slide [data-step]{opacity:0;transform:translateY(18px);transition:opacity .45s ease,transform .45s ease;transition-delay:var(--d,0s)}
+.slide [data-step].in{opacity:1;transform:none}
+.slide.on .auto{animation:up .45s ease both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.still *,.still *::after{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.slide *{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<section class="slide end cover">
+  <div class="kick">제주 콘텐츠 AI 부트캠프 · 최종 발표 · 김보라</div>
+  <h1>커리어 카드</h1>
+  <p class="big">AI가 묻고, 카드로 쌓고, 필요할 때 꺼내 쓰는 <b style="color:#fff">경험 관리 웹앱</b></p>
+  <div class="why">
+    <div data-step="1"><b>누구를 위해</b><span>경험은 있는데 정리가 막막한<br>취업 · 이직 준비생</span></div>
+    <div data-step="1" style="--d:.2s"><b>기획 의도</b><span>지원할 때마다 처음부터 다시 쓰지 않고, 한 번 정리한 경험을 계속 꺼내 쓰게</span></div>
+    <div data-step="1" style="--d:.4s"><b>지키는 원칙</b><span>없는 숫자와 내용은<br>AI가 지어내지 않는다</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kick"><svg class="ic" viewBox="0 0 30 30" aria-hidden="true"><path d="M9 8V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path fill="currentColor" fill-rule="evenodd" d="M7 8h11a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3zM8.5 13a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2zM8.5 17.5a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2zM8.5 22a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2z"/></svg>커리어 카드 <span class="sep">·</span> 의의 ① 문제</div>
+  <h1><span class="ln auto">문제는 경험이 아니라,</span><br><span class="ln auto">남겨 두지 않는 것</span></h1>
+  <div class="two" style="grid-template-columns:repeat(3,1fr)">
+    <div class="panel">
+      <div class="stat">71<small>%</small></div>
+      <p class="big" style="font-size:24px">경험을 <b>기록하지 않거나<br>몰아서 정리</b>해요</p>
+      <p class="mut" style="font-size:16px">경험이 있는 49명 중</p>
+    </div>
+    <div class="panel">
+      <div class="stat">61<small>%</small></div>
+      <p class="big" style="font-size:24px">지원할 때<br><b>"경험이 기억나지 않는다"</b></p>
+      <p class="mut" style="font-size:16px">61명 중 · 어려운 점 1위</p>
+    </div>
+    <div class="panel" data-step="1">
+      <div class="stat">44<small>%</small></div>
+      <p class="big" style="font-size:24px">면접에서 경험을<br><b>일부만·거의 전달 못 했어요</b></p>
+      <p class="mut" style="font-size:16px">면접을 본 48명 중</p>
+    </div>
+  </div>
+  <p class="src">출처: 직접 받은 커리어 경험 관리 설문(2026. 12. 16~20, 구글폼 익명, 61명, 편의 표본)</p>
+</section>
+
+<section class="slide">
+  <div class="kick">의의 ② 해결</div>
+  <h1>해결책은<br>묻고 · 쌓고 · 꺼내기</h1>
+  <div class="tiers">
+    <div class="tier k-ach" data-step="1"><b>업적</b><span>숫자로 남는 성과</span></div>
+    <div class="tier k-comp" data-step="1" style="--d:.15s"><b>역량</b><span>NCS 직업기초능력</span></div>
+    <div class="tier k-fit" data-step="1" style="--d:.3s"><b>조직적합도</b><span>핵심가치 · 인재상</span></div>
+  </div>
+  <div class="use"><span class="arr">→</span><span class="u">면접</span><span class="u">자소서</span><span class="u">연봉협상</span></div>
+  <p class="rule">챗봇과 다른 점 · 내가 적은 것만 다듬지 않고 <b>질문으로 끌어내고</b>, 대화로 흩어지지 않게 <b>카드로 남겨 다시 꺼내 써요</b></p>
+</section>
+
+<section class="slide">
+  <div class="kick">시연 · 가상 인물로 AI 기능 처음부터 끝까지</div>
+  <h1>카드 한 장이면 면접과 자소서까지</h1>
+  <ol class="steps">
+    <li data-step="1" style="--d:0s"><span class="n">1</span><b>AI 인터뷰</b><span>생각나는 대로 적기 → AI 분석</span></li>
+    <li data-step="1" style="--d:.2s"><span class="n">2</span><b>되묻고 완성</b><span>업적 · 역량 · 조직적합도</span></li>
+    <li data-step="1" style="--d:.4s"><span class="n">3</span><b>AI 면접 준비</b><span>답변 초안 + 꼬리질문</span></li>
+    <li data-step="1" style="--d:.6s"><span class="n">4</span><b>AI 자소서</b><span>문항에 맞는 카드로 초안</span></li>
+  </ol>
+  <p class="who"><b>서윤 (가상, 26세)</b> 카페 아르바이트 2년 · 설문 핵심 그룹 '경험 있는 취업 준비생'을 대표하는 가상 인물이에요. 경험 내용과 숫자는 <b>예시</b>예요.</p>
+  <p class="url"><b>claude.ai 판</b>(AI 기능) 화면 · AI 답은 앱과 같은 프롬프트로 <b>미리 받아 재생</b></p>
+</section>
+
+<section class="slide demo">
+  <div class="kick">시연 1 · 묻는다 — AI 인터뷰</div>
+  <div class="dgrid">
+    <figure class="shot play" data-clip="demo/video1" data-n="1" data-rate="2.5"><img class="fa" src="demo/video1.jpg" alt="경험 적기 → AI 분석"><img class="fb" alt=""><video muted playsinline preload="auto" poster="demo/video1.jpg"><source src="demo/video1.mp4"></video><span class="rec">▶ 시연 영상 · 경험 적기 → AI 분석 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
+    <div class="dtext"><span class="no">1 / 4 단계</span><h2>생각나는 대로 적으면 AI가 정리</h2><p>서윤 씨가 카페 이야기를 적고 「분석하기」를 누르면, AI가 이해한 내용으로 카드 미리보기를 채우고 카드를 더 강하게 만들 질문 2개를 되물어요.</p><div class="press"><i>1</i><span>누를 곳<br><b>「분석하기」</b></span></div></div>
+  </div>
+</section>
+
+<section class="slide demo">
+  <div class="kick">시연 2 · 쌓는다 — 되묻고 카드 완성</div>
+  <div class="dgrid">
+    <figure class="shot play" data-clip="demo/video2" data-n="1" data-rate="2.5"><img class="fa" src="demo/video2.jpg" alt="질문에 답하기 → 세 칸 카드 저장"><img class="fb" alt=""><video muted playsinline preload="auto" poster="demo/video2.jpg"><source src="demo/video2.mp4"></video><span class="rec">▶ 시연 영상 · 질문에 답하기 → 세 칸 카드 저장 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
+    <div class="dtext"><span class="no">2 / 4 단계</span><h2>되묻는 질문에 답하면 세 칸 카드</h2><p>동료와 어떻게 맞췄는지, 그때 마음을 답하면 업적·역량·조직적합도가 채워져요. 점장님께 들은 '10분 → 6분'은 추정으로 표시되고 문장에는 '약'이 붙어요.</p><div class="press"><i>2</i><span>누를 곳<br><b>「답변 보내기」 → 「카드 저장」</b></span></div></div>
+  </div>
+</section>
+
+<section class="slide demo">
+  <div class="kick">시연 3 · 꺼낸다 — AI 면접 준비</div>
+  <div class="dgrid">
+    <figure class="shot play" data-clip="demo/video3" data-n="1" data-rate="2.5"><img class="fa" src="demo/video3.jpg" alt="이 카드로 면접 준비 → 답변 초안"><img class="fb" alt=""><video muted playsinline preload="auto" poster="demo/video3.jpg"><source src="demo/video3.mp4"></video><span class="rec">▶ 시연 영상 · 이 카드로 면접 준비 → 답변 초안 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
+    <div class="dtext"><span class="no">3 / 4 단계</span><h2>카드의 사실로만 답변 초안</h2><p>질문을 고르면 AI가 서론·본론·결론으로 30초 남짓한 답변과 예상 꼬리질문을 만들어요. 카드에 없는 숫자나 감정은 지어내지 않아요.</p><div class="press"><i>3</i><span>누를 곳<br><b>「이 질문 준비하기」</b></span></div></div>
+  </div>
+</section>
+
+<section class="slide demo">
+  <div class="kick">시연 4 · 꺼낸다 — AI 자소서</div>
+  <div class="dgrid">
+    <figure class="shot play" data-clip="demo/video4" data-n="1" data-rate="2.5"><img class="fa" src="demo/video4.jpg" alt="문항 넣기 → 맞는 카드로 초안"><img class="fb" alt=""><video muted playsinline preload="auto" poster="demo/video4.jpg"><source src="demo/video4.mp4"></video><span class="rec">▶ 시연 영상 · 문항 넣기 → 맞는 카드로 초안 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
+    <div class="dtext"><span class="no">4 / 4 단계</span><h2>문항을 넣으면 맞는 카드로 초안</h2><p>문항이 묻는 역량을 분석하고, 맞는 카드를 골라 500자 초안을 써요. 카드 한 장이 면접과 자소서에 다시 쓰여요.</p><div class="press"><i>4</i><span>누를 곳<br><b>「문항 분석하기」</b></span></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kick">검증 과정</div>
+  <h1>실제 응답에서 출발해,<br>써 보며 다듬었다</h1>
+  <div class="rows">
+    <div class="row" data-step="1"><div class="v" style="font-size:34px;line-height:1.2"><small style="font-size:20px;display:block;opacity:.6">1단계</small>설문</div><p><b>61명</b>에게 직접 받은 실제 설문 <span style="font-weight:500;font-size:.8em">(구글폼 익명, 12/16~20)</span><span class="mut" data-step="1" style="--d:.6s">AI 페르소나의 <b style="color:var(--navy)">그룹 비율·불편·원하는 기능</b>을 이 응답으로 정하고 검증했어요 · 84%가 "쓰고 싶다"</span></p></div>
+    <div class="row" data-step="2"><div class="v" style="font-size:34px;line-height:1.2"><small style="font-size:20px;display:block;opacity:.6">2단계</small>AI 페르소나</div><p>설문 비율대로 AI와 만든 가상 페르소나로 써 봤어요<span class="mut">답변을 맨 위에 · 지원처별 표현 맞추기 등 <b style="color:var(--navy)">6가지 고침</b> · 가상 인물의 이야기는 설문 숫자에 섞지 않았어요</span></p></div>
+    <div class="row" data-step="3"><div class="v" style="font-size:34px;line-height:1.2"><small style="font-size:20px;display:block;opacity:.6">3단계</small>사용 후기</div><p>동기들이 직접 써 봤어요<span class="mut"><b style="color:var(--navy)">받은 의견 → 바로 반영:</b> 핵심 카드 하나를 골라 그 카드로 답변 준비</span></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kick">효과성</div>
+  <h1>이제 처음부터<br>다시 쓰지 않아도 된다</h1>
+  <div class="two">
+    <div class="panel" data-step="1">
+      <div class="stat" style="font-size:96px">2<small>시간+</small> <small style="color:var(--mut,#64748b)">→</small> <small>약 </small>30<small>분</small></div>
+      <p class="big" style="font-size:26px">지원 1건 서류 준비에 <b>87%가 2시간 이상</b> 썼는데, 카드에서 꺼내 쓰면 경험 입력부터 자소서 문항 1개까지 <b>약 30분</b></p>
+      <p class="mut" style="font-size:18px">설문: 지원해 본 47명 중 2~5시간 51% · 5시간 이상 36%</p>
+    </div>
+    <div class="panel" data-step="2">
+      <p class="mut" style="font-size:20px;font-weight:700;color:var(--navy);margin:0 0 14px">동기 사용 후기</p>
+      <p class="big" style="font-size:28px;margin:0 0 18px">"업무 성과를 적으니 <b>경험으로 정리</b>돼요"</p>
+      <p class="big" style="font-size:28px;margin:0">"이직 준비할 때 질문마다 <b>꺼낼 경험을 고르는 시간이 줄었어요</b>"</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide end">
+  <div class="kick">마무리</div>
+  <h1><span class="ln auto">경험은 이미 충분합니다.</span><br><span class="ln" data-step="1">꺼내 쓰는 방법이 필요했을 뿐.</span></h1>
+  <p class="big">커리어 카드 — 한 번 쌓고, 필요할 때 근거와 함께 꺼내 씁니다</p>
+  <p class="url">체험 주소 <b>career-card-omega.vercel.app</b></p>
+  <p class="q">질문 받겠습니다</p>
+</section>
+
+<div class="foot" id="cnt"></div>
+<div class="bar" id="bar"></div>
+</div>
+<p class="hint">← → 로 넘기기 · F 전체 화면</p>
+<script>
+(()=>{
+  const S=[...document.querySelectorAll('.slide')],st=document.getElementById('stage'),cnt=document.getElementById('cnt'),bar=document.getElementById('bar');
+  let i=Math.min(Math.max((parseInt(location.hash.slice(1))||1)-1,0),S.length-1),k=0;
+  const steps=s=>Math.max(0,...[...s.querySelectorAll('[data-step]')].map(e=>+e.dataset.step));
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function count(e,still){const n=+e.dataset.count;if(still||calm){e.textContent=n;return}const t0=performance.now(),T=900;
+    e.textContent='0';(function f(t){const p=Math.min((t-t0)/T,1);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+  function paint(still){const s=S[i];
+    s.querySelectorAll('[data-step]').forEach(e=>{const was=e.classList.contains('in'),on=+e.dataset.step<=k;e.classList.toggle('in',on);
+      if(on&&!was)e.querySelectorAll('[data-count]').forEach(c=>count(c,still))})}
+  function next(){if(k<steps(S[i])){k++;paint(false)}else if(i<S.length-1)show(i+1)}
+  // 시연 영상: 장이 열리면 영상을 2.5배속으로 재생 (R 키로 다시 보기, ← 로 돌아와도 처음부터)
+  let tm=[];
+  function stopClip(){tm.forEach(clearTimeout);tm=[]}
+  document.querySelectorAll('.play video').forEach(v=>{const f=v.closest('.play'),bar=f.querySelector('.prog i');
+    v.addEventListener('loadeddata',()=>{f.classList.add('hasv');if(f.closest('.slide').classList.contains('on'))playClip(f.closest('.slide'),false)});
+    v.addEventListener('timeupdate',()=>{if(f.classList.contains('hasv')&&v.duration){bar.style.transition='none';bar.style.width=(v.currentTime/v.duration*100)+'%'}})});
+  function playClip(s,still){stopClip();document.querySelectorAll('.play video').forEach(v=>v.pause());const f=s.querySelector('.play');if(!f)return;
+    const v=f.querySelector('video');
+    if(v&&(f.classList.contains('hasv')||v.readyState>=2)){f.classList.add('hasv');v.currentTime=0;v.playbackRate=+f.dataset.rate||1;v.play().catch(()=>{});return} // ← 로 돌아오거나 '동작 줄이기'여도 영상은 재생
+    if(!f.dataset.dur)return; // 영상을 못 불러오면 마지막 장면 사진(포스터)을 그대로 둔다
+    const n=+f.dataset.n,dur=f.dataset.dur.split(',').map(Number),src=j=>f.dataset.clip+'/'+String(j).padStart(2,'0')+'.jpg';
+    const A=f.querySelector('.fa'),B=f.querySelector('.fb'),bar=f.querySelector('.prog i');
+    for(let j=1;j<=n;j++){const im=new Image();im.src=src(j)}
+    const total=dur.slice(0,n-1).reduce((a,b)=>a+b,0);
+    if(still||calm){A.src=src(n);A.style.opacity=1;B.style.opacity=0;bar.style.transition='none';bar.style.width='100%';return}
+    A.src=src(1);A.style.opacity=1;B.style.opacity=0;bar.style.transition='none';bar.style.width='0';bar.offsetWidth;
+    bar.style.transition='width '+total+'ms linear';bar.style.width='100%';
+    let t=0,front=A,back=B;
+    for(let j=2;j<=n;j++){t+=dur[j-2];tm.push(setTimeout(()=>{back.src=src(j);back.style.opacity=1;front.style.opacity=0;[front,back]=[back,front]},t))}
+  }
+  function show(n,full){
+    i=Math.min(Math.max(n,0),S.length-1);k=full?steps(S[i]):0;
+    st.classList.toggle('still',!!full);
+    S.forEach((s,j)=>{s.classList.toggle('on',j===i);if(j===i)s.querySelectorAll('.auto').forEach(a=>{a.style.animation='none';a.offsetWidth;a.style.animation=''})});
+    paint(!!full);if(full)requestAnimationFrame(()=>requestAnimationFrame(()=>st.classList.remove('still')));
+    cnt.textContent=(i+1)+' / '+S.length;
+    cnt.style.color=S[i].classList.contains('end')?'#b9ccff':'';
+    bar.style.width=((i+1)/S.length*100)+'%';
+    history.replaceState(null,'','#'+(i+1));
+    playClip(S[i],!!full);
+  }
+  function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);st.style.transform='translate(-50%,-50%) scale('+k+')'}
+  addEventListener('resize',fit);fit();show(i);
+  const hint=document.querySelector('.hint');setTimeout(()=>hint.classList.add('off'),4000);
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();if(i>0)show(i-1,true)}
+    else if(e.key==='r'||e.key==='R')playClip(S[i],false);
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1,true);
+    else if(e.key==='f'||e.key==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(_){}}
+  });
+  st.addEventListener('click',e=>{if(e.clientX<innerWidth/3){if(i>0)show(i-1,true)}else next()});
+  addEventListener('hashchange',()=>{const n=(parseInt(location.hash.slice(1))||1)-1;if(n!==i)show(n,true)});
+})();
+</script>
+</body>
+</html>
