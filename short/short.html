@@ -83,6 +83,8 @@ h1{font-size:56px;line-height:1.2;letter-spacing:-.02em;margin-bottom:36px}
 .play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;border-radius:12px;transition:opacity .35s ease}
 .play .fb{opacity:0}
 .play video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f172a;border-radius:12px;display:none}
+.play .vp{position:absolute;inset:0;overflow:hidden;border-radius:12px;pointer-events:none}
+.play .vp video{transition:transform .6s ease}
 .play.hasv video{display:block}.play.hasv img{display:none}
 
 .play .rec em{font-style:normal;font-weight:500;color:var(--mut)}
@@ -136,7 +138,7 @@ h1 .ln{display:inline-block}
 
 <section class="slide">
   <div class="kick"><svg class="ic" viewBox="0 0 30 30" aria-hidden="true"><path d="M9 8V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path fill="currentColor" fill-rule="evenodd" d="M7 8h11a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3zM8.5 13a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2zM8.5 17.5a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2zM8.5 22a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2z"/></svg>커리어 카드 <span class="sep">·</span> 의의 ① 문제</div>
-  <h1><span class="ln auto">문제는 경험이 아니라,</span><br><span class="ln auto">남겨 두지 않는 것</span></h1>
+  <h1><span class="ln auto">경험이 없는 게 아니라,</span><br><span class="ln auto">남겨 두지 않았다</span></h1>
   <div class="two" style="grid-template-columns:repeat(3,1fr)">
     <div class="panel">
       <div class="stat">71<small>%</small></div>
@@ -165,7 +167,7 @@ h1 .ln{display:inline-block}
     <div class="tier k-comp" data-step="1" style="--d:.15s"><b>역량</b><span>NCS 직업기초능력</span></div>
     <div class="tier k-fit" data-step="1" style="--d:.3s"><b>조직적합도</b><span>핵심가치 · 인재상</span></div>
   </div>
-  <div class="use"><span class="arr">→</span><span class="u">면접</span><span class="u">자소서</span><span class="u">연봉협상</span></div>
+  <div class="use"><span class="arr">→</span><span class="u">면접</span><span class="u">자소서</span></div>
   <p class="rule">챗봇과 다른 점 · 내가 적은 것만 다듬지 않고 <b>질문으로 끌어내고</b>, 대화로 흩어지지 않게 <b>카드로 남겨 다시 꺼내 써요</b></p>
 </section>
 
@@ -185,32 +187,32 @@ h1 .ln{display:inline-block}
 <section class="slide demo">
   <div class="kick">시연 1 · 묻는다 — AI 인터뷰</div>
   <div class="dgrid">
-    <figure class="shot play" data-clip="demo/video1" data-n="1" data-rate="2.5"><img class="fa" src="demo/video1.jpg" alt="경험 적기 → AI 분석"><img class="fb" alt=""><video muted playsinline preload="auto" poster="demo/video1.jpg"><source src="demo/video1.mp4"></video><span class="rec">▶ 시연 영상 · 경험 적기 → AI 분석 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
-    <div class="dtext"><span class="no">1 / 4 단계</span><h2>생각나는 대로 적으면 AI가 정리</h2><p>서윤 씨가 카페 이야기를 적고 「분석하기」를 누르면, AI가 이해한 내용으로 카드 미리보기를 채우고 카드를 더 강하게 만들 질문 2개를 되물어요.</p><div class="press"><i>1</i><span>누를 곳<br><b>「분석하기」</b></span></div></div>
+    <figure class="shot play" data-clip="demo/video1" data-n="1" data-rate="2.5"><img class="fa" src="demo/video1.jpg" alt="경험 적기 → AI 분석"><img class="fb" alt=""><span class="vp" data-zoom="0:.5,.5,1;5:.27,.68,1.7;14:.5,.5,1;17:.27,.68,1.6"><video muted playsinline preload="auto" poster="demo/video1.jpg"><source src="demo/video1.mp4"></video></span><span class="rec">▶ 시연 영상 · 경험 적기 → AI 분석 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
+    <div class="dtext"><span class="no">1 / 4 단계</span><h2>생각나는 대로 적으면 AI가 정리</h2><p>빠진 부분은 AI가 되물어요.</p><div class="press"><i>1</i><span>누를 곳<br><b>「분석하기」</b></span></div></div>
   </div>
 </section>
 
 <section class="slide demo">
   <div class="kick">시연 2 · 쌓는다 — 되묻고 카드 완성</div>
   <div class="dgrid">
-    <figure class="shot play" data-clip="demo/video2" data-n="1" data-rate="2.5"><img class="fa" src="demo/video2.jpg" alt="질문에 답하기 → 세 칸 카드 저장"><img class="fb" alt=""><video muted playsinline preload="auto" poster="demo/video2.jpg"><source src="demo/video2.mp4"></video><span class="rec">▶ 시연 영상 · 질문에 답하기 → 세 칸 카드 저장 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
-    <div class="dtext"><span class="no">2 / 4 단계</span><h2>되묻는 질문에 답하면 세 칸 카드</h2><p>동료와 어떻게 맞췄는지, 그때 마음을 답하면 업적·역량·조직적합도가 채워져요. 점장님께 들은 '10분 → 6분'은 추정으로 표시되고 문장에는 '약'이 붙어요.</p><div class="press"><i>2</i><span>누를 곳<br><b>「답변 보내기」 → 「카드 저장」</b></span></div></div>
+    <figure class="shot play" data-clip="demo/video2" data-n="1" data-rate="2.5"><img class="fa" src="demo/video2.jpg" alt="질문에 답하기 → 세 칸 카드 저장"><img class="fb" alt=""><span class="vp" data-zoom="0:.27,.64,1.7;10.5:.5,.5,1;18:.48,.55,1.3"><video muted playsinline preload="auto" poster="demo/video2.jpg"><source src="demo/video2.mp4"></video></span><span class="rec">▶ 시연 영상 · 질문에 답하기 → 세 칸 카드 저장 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
+    <div class="dtext"><span class="no">2 / 4 단계</span><h2>되묻는 질문에 답하면 세 칸 카드</h2><p>추정 숫자에는 '약'이 붙어요.</p><div class="press"><i>2</i><span>누를 곳<br><b>「답변 보내기」 → 「카드 저장」</b></span></div></div>
   </div>
 </section>
 
 <section class="slide demo">
   <div class="kick">시연 3 · 꺼낸다 — AI 면접 준비</div>
   <div class="dgrid">
-    <figure class="shot play" data-clip="demo/video3" data-n="1" data-rate="2.5"><img class="fa" src="demo/video3.jpg" alt="이 카드로 면접 준비 → 답변 초안"><img class="fb" alt=""><video muted playsinline preload="auto" poster="demo/video3.jpg"><source src="demo/video3.mp4"></video><span class="rec">▶ 시연 영상 · 이 카드로 면접 준비 → 답변 초안 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
-    <div class="dtext"><span class="no">3 / 4 단계</span><h2>카드의 사실로만 답변 초안</h2><p>질문을 고르면 AI가 서론·본론·결론으로 30초 남짓한 답변과 예상 꼬리질문을 만들어요. 카드에 없는 숫자나 감정은 지어내지 않아요.</p><div class="press"><i>3</i><span>누를 곳<br><b>「이 질문 준비하기」</b></span></div></div>
+    <figure class="shot play" data-clip="demo/video3" data-n="1" data-rate="2.5"><img class="fa" src="demo/video3.jpg" alt="이 카드로 면접 준비 → 답변 초안"><img class="fb" alt=""><span class="vp" data-zoom="0:.5,.5,1;10:.72,.7,1.6;17.5:.72,.58,1.75;21.5:.72,.36,1.75"><video muted playsinline preload="auto" poster="demo/video3.jpg"><source src="demo/video3.mp4"></video></span><span class="rec">▶ 시연 영상 · 이 카드로 면접 준비 → 답변 초안 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
+    <div class="dtext"><span class="no">3 / 4 단계</span><h2>카드의 사실로만 답변 초안</h2><p>카드의 사실로만 답해요.</p><div class="press"><i>3</i><span>누를 곳<br><b>「이 질문 준비하기」</b></span></div></div>
   </div>
 </section>
 
 <section class="slide demo">
   <div class="kick">시연 4 · 꺼낸다 — AI 자소서</div>
   <div class="dgrid">
-    <figure class="shot play" data-clip="demo/video4" data-n="1" data-rate="2.5"><img class="fa" src="demo/video4.jpg" alt="문항 넣기 → 맞는 카드로 초안"><img class="fb" alt=""><video muted playsinline preload="auto" poster="demo/video4.jpg"><source src="demo/video4.mp4"></video><span class="rec">▶ 시연 영상 · 문항 넣기 → 맞는 카드로 초안 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
-    <div class="dtext"><span class="no">4 / 4 단계</span><h2>문항을 넣으면 맞는 카드로 초안</h2><p>문항이 묻는 역량을 분석하고, 맞는 카드를 골라 500자 초안을 써요. 카드 한 장이 면접과 자소서에 다시 쓰여요.</p><div class="press"><i>4</i><span>누를 곳<br><b>「문항 분석하기」</b></span></div></div>
+    <figure class="shot play" data-clip="demo/video4" data-n="1" data-rate="2.5"><img class="fa" src="demo/video4.jpg" alt="문항 넣기 → 맞는 카드로 초안"><img class="fb" alt=""><span class="vp" data-zoom="0:.5,.5,1;5:.25,.62,1.7;11.5:.5,.5,1;13.5:.72,.37,1.8"><video muted playsinline preload="auto" poster="demo/video4.jpg"><source src="demo/video4.mp4"></video></span><span class="rec">▶ 시연 영상 · 문항 넣기 → 맞는 카드로 초안 <em>· 가상 인물 서윤 · 예시 · AI 답은 미리 받아 재생</em></span><span class="prog"><i></i></span></figure>
+    <div class="dtext"><span class="no">4 / 4 단계</span><h2>문항을 넣으면 맞는 카드로 초안</h2><p>같은 카드로 500자 초안.</p><div class="press"><i>4</i><span>누를 곳<br><b>「문항 분석하기」</b></span></div></div>
   </div>
 </section>
 
@@ -231,7 +233,7 @@ h1 .ln{display:inline-block}
     <div class="panel" data-step="1">
       <div class="stat" style="font-size:96px">2<small>시간+</small> <small style="color:var(--mut,#64748b)">→</small> <small>약 </small>30<small>분</small></div>
       <p class="big" style="font-size:26px">지원 1건 서류 준비에 <b>87%가 2시간 이상</b> 썼는데, 카드에서 꺼내 쓰면 경험 입력부터 자소서 문항 1개까지 <b>약 30분</b></p>
-      <p class="mut" style="font-size:18px">설문: 지원해 본 47명 중 2~5시간 51% · 5시간 이상 36%</p>
+      <p class="mut" style="font-size:18px">설문: 지원해 본 47명 중 2~5시간 51% · 5시간 이상 36%<br>약 30분은 카드 1장 · 문항 1개를 한 번 해 본 시간</p>
     </div>
     <div class="panel" data-step="2">
       <p class="mut" style="font-size:20px;font-weight:700;color:var(--navy);margin:0 0 14px">동기 사용 후기</p>
@@ -239,6 +241,7 @@ h1 .ln{display:inline-block}
       <p class="big" style="font-size:28px;margin:0">"이직 준비할 때 질문마다 <b>꺼낼 경험을 고르는 시간이 줄었어요</b>"</p>
     </div>
   </div>
+  <p class="rule" data-step="3" style="padding:10px 24px;font-size:23px;margin:14px 60px -6px 0">다음 계획 · <b>주간 한 줄 기록</b>으로 기록하지 않는 습관부터 도울게요</p>
 </section>
 
 <section class="slide end">
@@ -270,7 +273,8 @@ h1 .ln{display:inline-block}
   function stopClip(){tm.forEach(clearTimeout);tm=[]}
   document.querySelectorAll('.play video').forEach(v=>{const f=v.closest('.play'),bar=f.querySelector('.prog i');
     v.addEventListener('loadeddata',()=>{f.classList.add('hasv');if(f.closest('.slide').classList.contains('on'))playClip(f.closest('.slide'),false)});
-    v.addEventListener('timeupdate',()=>{if(f.classList.contains('hasv')&&v.duration){bar.style.transition='none';bar.style.width=(v.currentTime/v.duration*100)+'%'}})});
+    const vp=f.querySelector('.vp'),Z=vp.dataset.zoom.split(';').map(x=>x.split(/[:,]/).map(Number));
+    v.addEventListener('timeupdate',()=>{let z=Z[0];for(const k of Z)if(v.currentTime>=k[0])z=k;const[,x,y,m]=z,c=a=>Math.min(Math.max(a,.5/m),1-.5/m);v.style.transform=`scale(${m}) translate(${(.5-c(x))*100}%,${(.5-c(y))*100}%)`;if(f.classList.contains('hasv')&&v.duration){bar.style.transition='none';bar.style.width=(v.currentTime/v.duration*100)+'%'}})});
   function playClip(s,still){stopClip();document.querySelectorAll('.play video').forEach(v=>v.pause());const f=s.querySelector('.play');if(!f)return;
     const v=f.querySelector('video');
     if(v&&(f.classList.contains('hasv')||v.readyState>=2)){f.classList.add('hasv');v.currentTime=0;v.playbackRate=+f.dataset.rate||1;v.play().catch(()=>{});return} // ← 로 돌아오거나 '동작 줄이기'여도 영상은 재생
